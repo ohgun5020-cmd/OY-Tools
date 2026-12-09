@@ -274,7 +274,7 @@ const workflowSteps = [
   {
     number: "01",
     title: "Sobe o arquivo",
-    description: "Importa PSD, AI, EPS, PDF, PPT e SVG.",
+    description: "Importa PSD, AI, EPS, PDF, PPTX e SVG.",
     icon: "file_upload",
     active: true,
   },
@@ -365,7 +365,7 @@ const useCases: UseCase[] = [
     icon: "grid_view",
   },
   {
-    title: "Reedita PPT/PDF",
+    title: "Reedita PPTX/PDF",
     description: "Quando design tipo doc precisa de edit",
     icon: "description",
   },
@@ -453,7 +453,7 @@ const plans: PricingPlan[] = [
   },
 ]
 
-const fileTypes = ["PSD", "AI", "EPS", "PDF", "PPT", "SVG"]
+const fileTypes = ["PSD", "AI", "EPS", "PDF", "PPTX", "SVG"]
 
 const conversionSourceRows = [
   { label: "Copy hero mesclado", width: "w-[190px]", color: "bg-[#d8dce0]" },
@@ -1722,7 +1722,7 @@ function FileImportSection() {
           traz o squad inteiro de arquivos
         </h2>
         <p className="mx-auto mt-6 max-w-[960px] text-[17px] leading-[30px] text-[#5f6368] sm:text-[20px]">
-          Importa PSD, AI, EPS, PDF, PPT e SVG, e deixa camadas e texto editaveis no Figma.
+          Importe arquivos PSD, AI, EPS, PDF, PPTX e SVG no Figma. Os slides de PPTX são importados como imagens.
         </p>
 
         <div className="mt-[52px] overflow-hidden rounded-2xl bg-white text-left shadow-[0_14px_40px_rgba(0,0,0,0.04)]">
@@ -1758,7 +1758,7 @@ function FileImportSection() {
               <div className="h-[206px] rounded-[14px] bg-white p-6">
                 <p className="text-[11px] font-black leading-4 text-[#4d5157]">ANTES</p>
                 <h3 className="mt-1.5 text-[24px] font-black leading-[30px] text-black">arquivos fonte</h3>
-                <p className="mt-0.5 text-[13px] leading-[18px] text-[#9aa0a6]">psd · ai · eps · pdf · ppt · svg</p>
+                <p className="mt-0.5 text-[13px] leading-[18px] text-[#9aa0a6]">psd · ai · eps · pdf · pptx · svg</p>
                 <div className="mt-4 grid gap-1">
                   {conversionSourceRows.map((row, index) => {
                     const isActive = index === activeSourceRowIndex

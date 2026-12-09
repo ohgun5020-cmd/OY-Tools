@@ -281,7 +281,7 @@ const workflowSteps = [
   {
     number: "01",
     title: "쓱 가져오기",
-    description: "PSD, AI, EPS, PDF, PPT, SVG를 불러옵니다.",
+    description: "PSD, AI, EPS, PDF, PPTX, SVG를 불러옵니다.",
     icon: "file_upload",
     active: true,
   },
@@ -372,7 +372,7 @@ const useCases: UseCase[] = [
     icon: "grid_view",
   },
   {
-    title: "PPT/PDF 다시 편집",
+    title: "PPTX/PDF 다시 편집",
     description: "문서형 디자인을 다시 편집할 때",
     icon: "description",
   },
@@ -460,7 +460,7 @@ const plans: PricingPlan[] = [
   },
 ]
 
-const fileTypes = ["PSD", "AI", "EPS", "PDF", "PPT", "SVG"]
+const fileTypes = ["PSD", "AI", "EPS", "PDF", "PPTX", "SVG"]
 
 const conversionSourceRows = [
   { label: "Hero copy merged", width: "w-[190px]", color: "bg-[#d8dce0]" },
@@ -1729,7 +1729,7 @@ function FileImportSection() {
           다양한 파일도 가볍게 데려옵니다
         </h2>
         <p className="mx-auto mt-6 max-w-[960px] text-[17px] leading-[30px] text-[#5f6368] sm:text-[20px]">
-          PSD, AI, EPS, PDF, PPT, SVG까지 불러와 레이어와 텍스트를 Figma에서 다시 만질 수 있게 정리합니다.
+          PSD, AI, EPS, PDF, PPTX, SVG를 Figma로 가져옵니다. PPTX는 슬라이드별 이미지로 가져옵니다.
         </p>
 
         <div className="mt-[52px] overflow-hidden rounded-2xl bg-white text-left shadow-[0_14px_40px_rgba(0,0,0,0.04)]">
@@ -1765,7 +1765,7 @@ function FileImportSection() {
               <div className="h-[206px] rounded-[14px] bg-white p-6">
                 <p className="text-[11px] font-black leading-4 text-[#4d5157]">BEFORE</p>
                 <h3 className="mt-1.5 text-[24px] font-black leading-[30px] text-black">source files</h3>
-                <p className="mt-0.5 text-[13px] leading-[18px] text-[#9aa0a6]">psd · ai · eps · pdf · ppt · svg</p>
+                <p className="mt-0.5 text-[13px] leading-[18px] text-[#9aa0a6]">psd · ai · eps · pdf · pptx · svg</p>
                 <div className="mt-4 grid gap-1">
                   {conversionSourceRows.map((row, index) => {
                     const isActive = index === activeSourceRowIndex

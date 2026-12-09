@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { getAppUrl } from "@/lib/app-url"
+import { getPluginAppUrl } from "@/lib/app-url"
 import { isAdminUser } from "@/lib/admin"
 import {
   authenticateEmailUser,
@@ -24,7 +24,7 @@ function corsHeaders() {
 }
 
 function webLinks(request: Request) {
-  const appUrl = getAppUrl(request)
+  const appUrl = getPluginAppUrl(request)
   return {
     connect: `${appUrl}/plugin/connect`,
     dashboard: `${appUrl}/dashboard`,

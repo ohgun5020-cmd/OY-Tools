@@ -8,7 +8,7 @@ const path = "/psd-converter"
 const pageUrl = absoluteUrl(path)
 const title = "PSD Converter for Figma | PSD 변환·Figma PSD Export | PIGER"
 const description =
-  "PIGER는 PSD to Figma 변환과 Figma to PSD export 흐름을 돕는 Figma 플러그인입니다. PSD, AI, EPS, PDF, PPT, SVG 파일을 레이어, 텍스트, 이미지, 효과까지 다시 편집하기 쉬운 구조로 정리합니다."
+  "PIGER는 PSD to Figma 변환과 Figma to PSD export 흐름을 돕는 Figma 플러그인입니다. PSD, AI, EPS, PDF, PPTX, SVG를 Figma로 가져올 수 있으며, PPTX는 슬라이드별 이미지로 가져옵니다."
 
 const keywords = [
   "PSD Converter Figma",
@@ -45,7 +45,7 @@ const faq = [
   {
     question: "PSD 말고 다른 디자인 파일도 가져올 수 있나요?",
     answer:
-      "PIGER는 PSD뿐 아니라 AI, EPS, PDF, PPT, SVG 파일을 Figma에서 다시 만지기 쉬운 구조로 가져오고 정리하는 워크플로우를 제공합니다.",
+      "PIGER는 PSD와 AI, EPS, PDF, PPTX, SVG를 Figma로 가져와 정리할 수 있습니다. PPTX는 슬라이드별 이미지로 가져옵니다.",
   },
   {
     question: "PSD import와 PSD export 중 어느 쪽 검색어에 맞는 페이지인가요?",
@@ -66,7 +66,7 @@ const howToSteps = [
   },
   {
     title: "PSD 또는 디자인 파일 가져오기",
-    body: "PSD, AI, EPS, PDF, PPT, SVG 같은 소스 파일을 Figma 작업 흐름으로 가져옵니다.",
+    body: "PSD, AI, EPS, PDF, PPTX, SVG 같은 소스 파일을 Figma 작업 흐름으로 가져옵니다.",
   },
   {
     title: "레이어와 텍스트 구조 확인",
@@ -161,7 +161,7 @@ const jsonLd = {
         "Figma to PSD export preparation",
         "Photoshop PSD layer cleanup",
         "Editable text and layer structure checks",
-        "AI, EPS, PDF, PPT, and SVG import cleanup",
+        "AI, EPS, PDF, PPTX, and SVG import cleanup",
         "Image, effect, and handoff review tools",
       ],
       offers: {
@@ -223,7 +223,7 @@ export default function PsdConverterPage() {
       proofPoints={[
         "PSD to Figma import와 Figma to PSD export 검색 의도를 함께 다룹니다.",
         "Figma 플러그인 안에서 변환, 정리, 검수, 전달 준비를 이어갈 수 있습니다.",
-        "PSD뿐 아니라 AI, EPS, PDF, PPT, SVG 파일 정리 흐름까지 연결합니다.",
+        "PSD뿐 아니라 AI, EPS, PDF, PPTX, SVG 파일 정리 흐름까지 연결합니다.",
       ]}
       featureTitle="상위 검색 결과가 다루는 핵심 기능을 PIGER 흐름으로 정리"
       features={[
@@ -249,7 +249,7 @@ export default function PsdConverterPage() {
         },
         {
           title: "대체 파일까지 지원",
-          body: "PSD 외에도 AI, EPS, PDF, PPT, SVG를 Figma 작업 흐름으로 가져와 정리할 수 있게 설계했습니다.",
+          body: "PSD 외에도 AI, EPS, PDF, PPTX, SVG를 Figma 작업 흐름으로 가져와 정리할 수 있게 설계했습니다.",
         },
       ]}
       stepsTitle="PSD Converter를 찾는 사용자가 실제로 필요한 단계"

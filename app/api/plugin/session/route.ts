@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { getAppUrl } from "@/lib/app-url"
+import { getPluginAppUrl } from "@/lib/app-url"
 import { isAdminUser } from "@/lib/admin"
 import { getPsdUsage, getUserByPluginAccessToken } from "@/lib/auth"
 import { getPlanEntitlement } from "@/lib/plan-entitlements"
@@ -32,7 +32,7 @@ export async function OPTIONS() {
 
 export async function GET(request: Request) {
   const user = getUserByPluginAccessToken(getBearerToken(request))
-  const appUrl = getAppUrl(request)
+  const appUrl = getPluginAppUrl(request)
 
   return NextResponse.json(
     {

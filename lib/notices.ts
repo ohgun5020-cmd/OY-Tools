@@ -1,5 +1,7 @@
 import { createHash, createHmac } from "node:crypto"
 
+import { FIGMA_PLUGIN_URL } from "./links"
+
 export type NoticeType = "release" | "update" | "notice" | "maintenance"
 export type NoticeSeverity = "info" | "success" | "warning" | "critical"
 
@@ -47,8 +49,11 @@ type R2UploadConfig = {
   objectKey: string
 }
 
-const fallbackNoticeUrl = "https://pub-8e2f2ec9d22c4c97b52fe244b86bc4cf.r2.dev/notices/pigma-notices.json"
-const fallbackObjectKey = "notices/pigma-notices.json"
+const noticeAssetOrigin = "https://pub-8e2f2ec9d22c4c97b52fe244b86bc4cf.r2.dev"
+const noticeObjectKey = "notices/piger-notices.json"
+const legacyNoticeObjectKey = "notices/pigma-notices.json"
+const noticePublicUrl = `${noticeAssetOrigin}/${noticeObjectKey}`
+const legacyNoticePublicUrl = `${noticeAssetOrigin}/${legacyNoticeObjectKey}`
 const fallbackBucket = "pigma-assets"
 const maxNoticeBytes = 64 * 1024
 const noticeTypes = new Set<NoticeType>(["release", "update", "notice", "maintenance"])
@@ -106,7 +111,7 @@ function normalizeVersionInfo(value: unknown): NoticeVersionInfo {
     minimumSupported: cleanVersion(source.minimumSupported || "2.8.0") || "2.8.0",
     channel: cleanText(source.channel || "stable", 24).toLowerCase() || "stable",
     message: cleanText(source.message, 220),
-    communityUrl: cleanHttpsUrl(source.communityUrl || source.url),
+    communityUrl: cleanHttpsUrl(source.communityUrl || source.url) || FIGMA_PLUGIN_URL,
   }
 }
 
@@ -157,12 +162,26 @@ function uniqueNoticeId(id: string, seenIds: Set<string>) {
   return next
 }
 
+function resolveNoticeLocation() {
+  const publicUrl = process.env.PIGMA_NOTICE_PUBLIC_URL || process.env.NEXT_PUBLIC_PIGMA_NOTICE_URL || legacyNoticePublicUrl
+  const objectKey = process.env.PIGMA_NOTICE_OBJECT_KEY || legacyNoticeObjectKey
+
+  if (
+    (publicUrl === legacyNoticePublicUrl || publicUrl === noticePublicUrl) &&
+    (objectKey === legacyNoticeObjectKey || objectKey === noticeObjectKey)
+  ) {
+    return { publicUrl: noticePublicUrl, objectKey: noticeObjectKey, previousPublicUrl: legacyNoticePublicUrl }
+  }
+
+  return { publicUrl, objectKey, previousPublicUrl: null }
+}
+
 export function getNoticePublicUrl() {
-  return process.env.PIGMA_NOTICE_PUBLIC_URL || process.env.NEXT_PUBLIC_PIGMA_NOTICE_URL || fallbackNoticeUrl
+  return resolveNoticeLocation().publicUrl
 }
 
 export function getNoticeObjectKey() {
-  return process.env.PIGMA_NOTICE_OBJECT_KEY || fallbackObjectKey
+  return resolveNoticeLocation().objectKey
 }
 
 export function createEmptyNoticePayload(): NoticePayload {
@@ -221,10 +240,15 @@ export function normalizeNoticePayload(value: unknown): NoticePayload {
 }
 
 export async function readNoticePayload(): Promise<NoticePayload> {
-  const response = await fetch(getNoticePublicUrl(), {
+  const { publicUrl, previousPublicUrl } = resolveNoticeLocation()
+  const options: RequestInit = {
     cache: "no-store",
     headers: { Accept: "application/json" },
-  }).catch(() => null)
+  }
+  let response = await fetch(publicUrl, options).catch(() => null)
+  if (response?.status === 404 && previousPublicUrl) {
+    response = await fetch(previousPublicUrl, options).catch(() => null)
+  }
   if (!response || !response.ok) {
     return createEmptyNoticePayload()
   }

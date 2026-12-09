@@ -24,7 +24,7 @@ const faq = [
   {
     question: "Is this only for PSD files?",
     answer:
-      "No. PIGER also supports workflows around AI, EPS, PDF, PPT, and SVG imports, then helps turn the result into editable Figma structure before export or review.",
+      "PIGER also imports AI, EPS, PDF, PPTX, and SVG into Figma for export or review. PPTX slides are imported as images.",
   },
 ]
 

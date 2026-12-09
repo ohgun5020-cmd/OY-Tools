@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { getAppUrl } from "@/lib/app-url"
+import { getPluginAppUrl } from "@/lib/app-url"
 import { isAdminUser } from "@/lib/admin"
 import { getPluginConnectionRequest, getPsdUsage } from "@/lib/auth"
 import { getPlanEntitlement } from "@/lib/plan-entitlements"
@@ -22,7 +22,7 @@ function isConnectionPart(value: unknown): value is string {
 }
 
 function webLinks(request: Request) {
-  const appUrl = getAppUrl(request)
+  const appUrl = getPluginAppUrl(request)
   return {
     connect: `${appUrl}/plugin/connect`,
     dashboard: `${appUrl}/dashboard`,

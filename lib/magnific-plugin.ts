@@ -1,4 +1,4 @@
-import { getAppUrl } from "@/lib/app-url"
+import { getPluginAppUrl } from "@/lib/app-url"
 import { getUserByPluginAccessToken, type AuthUser } from "@/lib/auth"
 import { getPlanEntitlement } from "@/lib/plan-entitlements"
 
@@ -114,7 +114,7 @@ export function estimatePrecisionCredits(width: unknown, height: unknown, scaleF
 }
 
 export function webLinks(request: Request) {
-  const appUrl = getAppUrl(request)
+  const appUrl = getPluginAppUrl(request)
   return {
     connect: `${appUrl}/plugin/connect`,
     dashboard: `${appUrl}/dashboard`,

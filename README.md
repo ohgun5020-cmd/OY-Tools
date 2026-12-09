@@ -98,8 +98,8 @@ Admins can manage the same JSON in three ways:
 Set these variables in Railway so `/api/admin/notices` can upload the JSON to R2:
 
 ```bash
-PIGMA_NOTICE_PUBLIC_URL=https://pub-8e2f2ec9d22c4c97b52fe244b86bc4cf.r2.dev/notices/pigma-notices.json
-PIGMA_NOTICE_OBJECT_KEY=notices/pigma-notices.json
+PIGMA_NOTICE_PUBLIC_URL=https://pub-8e2f2ec9d22c4c97b52fe244b86bc4cf.r2.dev/notices/piger-notices.json
+PIGMA_NOTICE_OBJECT_KEY=notices/piger-notices.json
 CLOUDFLARE_R2_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
 CLOUDFLARE_R2_BUCKET=pigma-assets
 CLOUDFLARE_R2_ACCESS_KEY_ID=...
@@ -118,7 +118,7 @@ Notice payload shape:
     "minimumSupported": "2.8.0",
     "channel": "stable",
     "message": "Latest public build is available from the Figma Community listing.",
-    "communityUrl": "https://www.figma.com/community/plugin/1645743599892655504"
+    "communityUrl": "https://www.figma.com/community/plugin/1648522749593358950"
   },
   "items": [
     {

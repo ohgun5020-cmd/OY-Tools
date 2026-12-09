@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react"
 
+import { FIGMA_PLUGIN_URL } from "@/lib/links"
 import type { NoticeItem, NoticePayload, NoticeSeverity, NoticeType, NoticeVersionInfo } from "@/lib/notices"
 
 type NoticeAdminClientProps = {
@@ -16,7 +17,7 @@ const defaultVersionInfo: NoticeVersionInfo = {
   minimumSupported: "2.8.0",
   channel: "stable",
   message: "",
-  communityUrl: "https://www.figma.com/community/plugin/1645743599892655504",
+  communityUrl: FIGMA_PLUGIN_URL,
 }
 
 function createNoticeDraft(): NoticeItem {

@@ -1,3 +1,7 @@
+import { PIGER_WEB_URL } from "./links"
+
+const legacyRailwayOrigin = /^https?:\/\/oy-tools-production\.up\.railway\.app$/i
+
 function normalizeAppUrl(value: string) {
   const url = value.trim().replace(/\/+$/, "")
   if (/^https?:\/\//i.test(url)) {
@@ -64,4 +68,9 @@ export function getAppUrl(request?: Request) {
   }
 
   return "http://localhost:3000"
+}
+
+export function getPluginAppUrl(request: Request) {
+  const appUrl = getAppUrl(request)
+  return legacyRailwayOrigin.test(appUrl) ? PIGER_WEB_URL : appUrl
 }

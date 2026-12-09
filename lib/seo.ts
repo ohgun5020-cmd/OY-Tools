@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
 
+import { PIGER_WEB_URL } from "./links"
+
 export type LocaleCode = "ko" | "en" | "ja" | "es" | "pt-br"
 
-export const SITE_URL = "https://pigerplugin.com"
+export const SITE_URL = PIGER_WEB_URL
 export const SITE_NAME = "PIGER"
 
 export const LOCALE_PATHS: Record<LocaleCode, string> = {
@@ -78,37 +80,37 @@ export const LOCALE_SEO: Record<
   ko: {
     title: "PIGER | PSD·AI·PDF를 Figma 편집 파일로, Figma를 PSD로",
     description:
-      "PIGER는 PSD, AI, EPS, PDF, PPT, SVG를 Figma에서 편집 가능한 레이어로 정리하고 Figma 작업을 PSD-ready 출력으로 변환하는 플러그인입니다.",
+      "PIGER는 PSD, AI, EPS, PDF, PPTX, SVG를 Figma로 가져오고 Figma 작업을 PSD-ready 출력으로 변환하는 플러그인입니다.",
     path: "/",
   },
   en: {
     title: "PIGER | PSD to Figma and Figma to PSD plugin",
     description:
-      "Convert PSD, AI, EPS, PDF, PPT, and SVG into editable Figma layers, export Figma work to PSD-ready files, and clean designs with AI checks.",
+      "Import PSD, AI, EPS, PDF, PPTX, and SVG into Figma, export Figma work to PSD-ready files, and clean designs with AI checks.",
     path: "/en",
   },
   ja: {
     title: "PIGER | PSDをFigma編集データへ、FigmaをPSDへ",
     description:
-      "PSD、AI、EPS、PDF、PPT、SVGをFigmaで編集しやすいレイヤーに整理し、Figma作業をPSD-readyに書き出すデザインワークフロープラグインです。",
+      "PSD、AI、EPS、PDF、PPTX、SVGをFigmaに取り込み、Figma作業をPSD-readyに書き出すデザインワークフロープラグインです。",
     path: "/ja",
   },
   es: {
     title: "PIGER | PSD a Figma y Figma a PSD",
     description:
-      "Convierte PSD, AI, EPS, PDF, PPT y SVG en capas editables de Figma, exporta trabajo de Figma a PSD y limpia diseños con checks IA.",
+      "Importa PSD, AI, EPS, PDF, PPTX y SVG en Figma, exporta trabajo de Figma a PSD y limpia diseños con checks IA.",
     path: "/es",
   },
   "pt-br": {
     title: "PIGER | PSD para Figma e Figma para PSD",
     description:
-      "Converta PSD, AI, EPS, PDF, PPT e SVG em camadas editáveis no Figma, exporte Figma para PSD e limpe designs com checks de IA.",
+      "Importe PSD, AI, EPS, PDF, PPTX e SVG no Figma, exporte Figma para PSD e limpe designs com checks de IA.",
     path: "/pt-br",
   },
 }
 
 const FEATURE_LIST = [
-  "PSD, AI, EPS, PDF, PPT, and SVG import",
+  "PSD, AI, EPS, PDF, PPTX, and SVG import",
   "Editable Figma layer cleanup",
   "Figma to PSD-ready export workflow",
   "AI typo check and inline copy fixes",

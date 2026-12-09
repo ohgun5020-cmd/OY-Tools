@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { getAppUrl } from "@/lib/app-url"
+import { getPluginAppUrl } from "@/lib/app-url"
 import { getUserByPluginAccessToken } from "@/lib/auth"
 import { getPlanEntitlement } from "@/lib/plan-entitlements"
 
@@ -142,7 +142,7 @@ function getOutputText(response: unknown) {
 }
 
 function webLinks(request: Request) {
-  const appUrl = getAppUrl(request)
+  const appUrl = getPluginAppUrl(request)
   return {
     dashboard: `${appUrl}/dashboard`,
     billing: `${appUrl}/dashboard#billing`,
