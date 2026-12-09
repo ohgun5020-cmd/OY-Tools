@@ -11,7 +11,7 @@ const timestampFormat = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",
 })
 
-const refreshIntervalMs = 60_000
+const refreshIntervalMs = 60 * 60_000
 const refreshTimeoutMs = 10_000
 const refreshError = "활동 집계를 새로 고치지 못했습니다. 다시 시도해 주세요."
 
@@ -20,6 +20,7 @@ export default function PluginActivityPanel({ initialActivity }: { initialActivi
   const [error, setError] = useState("")
   const [isRefreshing, setIsRefreshing] = useState(false)
   const activeRequest = useRef<AbortController | null>(null)
+  const nextRefreshAt = useRef(Date.now() + refreshIntervalMs)
 
   const refresh = useCallback(async () => {
     if (activeRequest.current) {
@@ -28,6 +29,7 @@ export default function PluginActivityPanel({ initialActivity }: { initialActivi
 
     const controller = new AbortController()
     activeRequest.current = controller
+    nextRefreshAt.current = Date.now() + refreshIntervalMs
     setIsRefreshing(true)
     const timeout = window.setTimeout(() => controller.abort(), refreshTimeoutMs)
 
@@ -65,17 +67,25 @@ export default function PluginActivityPanel({ initialActivity }: { initialActivi
   }, [])
 
   useEffect(() => {
+    let timer = 0
     const refreshWhenVisible = () => {
-      if (!document.hidden) {
+      window.clearTimeout(timer)
+      if (document.hidden) {
+        return
+      }
+
+      const remainingMs = nextRefreshAt.current - Date.now()
+      if (remainingMs <= 0) {
         void refresh()
       }
+      timer = window.setTimeout(refreshWhenVisible, remainingMs > 0 ? remainingMs : refreshIntervalMs)
     }
 
-    const interval = window.setInterval(refreshWhenVisible, refreshIntervalMs)
+    refreshWhenVisible()
     document.addEventListener("visibilitychange", refreshWhenVisible)
 
     return () => {
-      window.clearInterval(interval)
+      window.clearTimeout(timer)
       document.removeEventListener("visibilitychange", refreshWhenVisible)
       const controller = activeRequest.current
       activeRequest.current = null
@@ -107,25 +117,17 @@ export default function PluginActivityPanel({ initialActivity }: { initialActivi
         </button>
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 sm:gap-4">
-        <div className="rounded-2xl bg-[#f3f7ff] px-4 py-4 ring-1 ring-[#e2ebfb] sm:px-5">
-          <dt className="text-sm font-bold text-[#1d4f99]">최근 5분</dt>
-          <dd className="mt-1 text-3xl font-black tabular-nums text-[#005bff]">
-            {numberFormat.format(activity.lastFiveMinutes)} <span className="text-sm font-bold">계정</span>
-          </dd>
-        </div>
-        <div className="rounded-2xl bg-[#f6f8fb] px-4 py-4 ring-1 ring-[#e7ecf3] sm:px-5">
-          <dt className="text-sm font-bold text-[#60656b]">최근 1시간</dt>
-          <dd className="mt-1 text-3xl font-black tabular-nums">
-            {numberFormat.format(activity.lastHour)} <span className="text-sm font-bold">계정</span>
-          </dd>
-        </div>
+      <dl className="mt-5 rounded-2xl bg-[#f3f7ff] px-4 py-4 ring-1 ring-[#e2ebfb] sm:px-5">
+        <dt className="text-sm font-bold text-[#1d4f99]">최근 1시간</dt>
+        <dd className="mt-1 text-3xl font-black tabular-nums text-[#005bff]">
+          {numberFormat.format(activity.lastHour)} <span className="text-sm font-bold">계정</span>
+        </dd>
       </dl>
 
       <div className="mt-4 space-y-1 text-xs font-medium leading-5 text-[#60656b]">
         <p>
           집계 시각 <time dateTime={activity.measuredAt}>{timestampFormat.format(new Date(activity.measuredAt))}</time>{" "}
-          (한국 시간) · 1분마다 갱신
+          (한국 시간) · 1시간마다 갱신
         </p>
         <p>켜둔 플러그인의 계정 정보 자동 갱신 요청도 집계에 포함됩니다.</p>
       </div>
