@@ -143,6 +143,12 @@ export type AdminUserListItem = AuthUser & {
   billingUpdatedAt: string | null
 }
 
+export type RecentPluginActivity = {
+  lastFiveMinutes: number
+  lastHour: number
+  measuredAt: string
+}
+
 export type GoogleProfile = {
   sub: string
   email: string
@@ -1185,6 +1191,28 @@ export function listUsersForAdmin(limit = 500): AdminUserListItem[] {
       billingUpdatedAt: row.billing_updated_at || null,
     }
   })
+}
+
+export function getRecentPluginActivity(): RecentPluginActivity {
+  const now = Date.now()
+  const measuredAt = new Date(now).toISOString()
+  const fiveMinutesAgo = new Date(now - 5 * 60_000).toISOString()
+  const hourAgo = new Date(now - 60 * 60_000).toISOString()
+
+  const counts = getDb()
+    .prepare(
+      `
+        SELECT COUNT(DISTINCT CASE WHEN last_used_at >= ? THEN user_id END) AS lastFiveMinutes,
+               COUNT(DISTINCT user_id) AS lastHour
+        FROM plugin_tokens
+        WHERE last_used_at BETWEEN ? AND ?
+          AND revoked_at IS NULL
+          AND expires_at > ?
+      `,
+    )
+    .get(fiveMinutesAgo, hourAgo, measuredAt, measuredAt) as Omit<RecentPluginActivity, "measuredAt">
+
+  return { ...counts, measuredAt }
 }
 
 export function setManualUserPlanByEmail(input: { email: string; plan: ManualPlan }) {

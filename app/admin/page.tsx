@@ -3,8 +3,9 @@ import { notFound, redirect } from "next/navigation"
 import { updateManualPlanAction } from "./actions"
 import MemberListClient from "./MemberListClient"
 import NoticeAdminClient from "./NoticeAdminClient"
+import PluginActivityPanel from "./plugin-activity-panel"
 import { isAdminUser } from "@/lib/admin"
-import { getCurrentUser, getUserByEmail, listUsersForAdmin } from "@/lib/auth"
+import { getCurrentUser, getRecentPluginActivity, getUserByEmail, listUsersForAdmin } from "@/lib/auth"
 import { getNoticePublicUrl, readNoticePayload } from "@/lib/notices"
 
 export const dynamic = "force-dynamic"
@@ -72,6 +73,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const error = firstParam(params.error)
   const targetUser = targetEmail ? getUserByEmail(targetEmail) : null
   const noticePayload = await readNoticePayload()
+  const pluginActivity = getRecentPluginActivity()
   const members = listUsersForAdmin()
   const paidMemberCount = members.filter((member) => getPlanTier(member.plan) >= 1).length
   const proMemberCount = members.filter((member) => getPlanTier(member.plan) >= 2 && member.plan !== "admin").length
@@ -108,6 +110,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             {errorMessages[error] || "요청을 처리하지 못했습니다."}
           </div>
         ) : null}
+
+        <PluginActivityPanel initialActivity={pluginActivity} />
 
         <NoticeAdminClient initialPayload={noticePayload} noticePublicUrl={getNoticePublicUrl()} />
 
