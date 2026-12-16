@@ -19,6 +19,19 @@ export default function PrivacyPage() {
             <>
               <p>We collect information you provide directly, including your name, email address, account details, and plan selection.</p>
               <p>
+                When you connect Figma for comment transfer, PIGER processes the OAuth authorization code, account ID
+                and access token. The server keeps a pending connection in memory for up to four minutes. The plugin
+                stores an encrypted connection on your device until you disconnect or the authorization expires.
+                You can also revoke access in your Figma account settings.
+              </p>
+              <p>
+                The comment tool reads file geometry and comments directly from Figma. It posts the comments and
+                replies you select under your connected account, with the original authors’ names in the text.
+                PIGER’s connection server does not receive your files or comments. The plugin saves temporary pin
+                locations and identifiers locally for up to one hour of use. It clears them after a successful paste
+                or when you choose Clear, and discards expired data when you next open the tool.
+              </p>
+              <p>
                 If you upload files or design assets, we process those files to provide conversion, cleanup, review, and
                 related design workflow features.
               </p>
