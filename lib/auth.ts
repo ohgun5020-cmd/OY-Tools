@@ -161,12 +161,16 @@ export type GoogleProfile = {
   picture?: string
 }
 
+export type AuthIssue = "emailTaken" | "googleOnly" | "invalidCredentials"
+
 class AuthInputError extends Error {
+  issue?: AuthIssue
   fieldErrors?: Record<string, string>
 
-  constructor(message: string, fieldErrors?: Record<string, string>) {
+  constructor(message: string, fieldErrors?: Record<string, string>, issue?: AuthIssue) {
     super(message)
     this.name = "AuthInputError"
+    this.issue = issue
     this.fieldErrors = fieldErrors
   }
 }
@@ -575,8 +579,8 @@ function toUser(row: UserRow): AuthUser {
   }
 }
 
-export function authError(message: string, fieldErrors?: Record<string, string>) {
-  return new AuthInputError(message, fieldErrors)
+export function authError(message: string, fieldErrors?: Record<string, string>, issue?: AuthIssue) {
+  return new AuthInputError(message, fieldErrors, issue)
 }
 
 export function isAuthInputError(error: unknown): error is AuthInputError {
@@ -611,7 +615,7 @@ export function createEmailUser(input: { name: string; email: string; password: 
     | undefined
 
   if (existing) {
-    throw authError("이미 가입된 이메일입니다. 로그인으로 이어가주세요.", { email: "이미 가입된 이메일입니다." })
+    throw authError("이미 가입된 이메일입니다. 로그인으로 이어가주세요.", { email: "이미 가입된 이메일입니다." }, "emailTaken")
   }
 
   const id = randomUUID()
@@ -643,15 +647,15 @@ export function authenticateEmailUser(input: { email: string; password: string }
 
   const row = getDb().prepare("SELECT * FROM users WHERE email = ?").get(email) as UserRow | undefined
   if (!row) {
-    throw authError("이메일 또는 비밀번호가 맞지 않습니다.")
+    throw authError("이메일 또는 비밀번호가 맞지 않습니다.", undefined, "invalidCredentials")
   }
 
   if (!row.password_hash) {
-    throw authError("Google 계정으로 가입된 이메일입니다. Google 로그인을 사용해주세요.")
+    throw authError("Google 계정으로 가입된 이메일입니다. Google 로그인을 사용해주세요.", undefined, "googleOnly")
   }
 
   if (!verifyPassword(password, row.password_hash)) {
-    throw authError("이메일 또는 비밀번호가 맞지 않습니다.")
+    throw authError("이메일 또는 비밀번호가 맞지 않습니다.", undefined, "invalidCredentials")
   }
 
   return row.id

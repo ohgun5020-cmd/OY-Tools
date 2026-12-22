@@ -1,75 +1,43 @@
 "use server"
 
 import { redirect } from "next/navigation"
-
+import { accountReturnPath } from "@/lib/account-routes"
 import {
   authenticateEmailUser,
   createEmailUser,
   createSessionCookie,
   deleteCurrentSession,
   isAuthInputError,
+  type AuthIssue,
 } from "@/lib/auth"
 
 export type AuthFormState = {
-  message: string
-  fieldErrors?: Record<string, string>
+  issue?: AuthIssue
+  fields?: string[]
 }
 
-function safeNextPath(value: FormDataEntryValue | null) {
-  const next = typeof value === "string" ? value.trim() : ""
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\") || next.includes("://")) {
-    return "/"
-  }
-
-  return next
-}
-
-export async function signupAction(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  let userId: string
-
+async function submit(mode: "login" | "signup", formData: FormData): Promise<AuthFormState> {
+  const email = String(formData.get("email") || "")
+  const password = String(formData.get("password") || "")
   try {
-    userId = createEmailUser({
-      name: String(formData.get("name") || ""),
-      email: String(formData.get("email") || ""),
-      password: String(formData.get("password") || ""),
-      plan: "free",
-    })
-    await createSessionCookie(userId, true)
+    const userId =
+      mode === "signup"
+        ? createEmailUser({ name: String(formData.get("name") || ""), email, password, plan: "free" })
+        : authenticateEmailUser({ email, password })
+    await createSessionCookie(userId, mode === "signup" || formData.get("remember") === "yes")
   } catch (error) {
-    if (isAuthInputError(error)) {
-      return {
-        message: error.message,
-        fieldErrors: error.fieldErrors,
-      }
-    }
-
-    throw error
+    if (!isAuthInputError(error)) throw error
+    return { issue: error.issue, fields: Object.keys(error.fieldErrors || {}) }
   }
-
-  redirect(safeNextPath(formData.get("next")))
+  redirect(accountReturnPath(formData.get("next")) || "/")
 }
 
-export async function loginAction(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  let userId: string
+export async function signupAction(_prevState: AuthFormState, formData: FormData) {
+  return submit("signup", formData)
+}
 
-  try {
-    userId = authenticateEmailUser({
-      email: String(formData.get("email") || ""),
-      password: String(formData.get("password") || ""),
-    })
-    await createSessionCookie(userId, formData.get("remember") === "yes")
-  } catch (error) {
-    if (isAuthInputError(error)) {
-      return {
-        message: error.message,
-        fieldErrors: error.fieldErrors,
-      }
-    }
-
-    throw error
-  }
-
-  redirect(safeNextPath(formData.get("next")))
+export async function loginAction(_prevState: AuthFormState, formData: FormData) {
+  return submit("login", formData)
 }
 
 export async function logoutAction() {

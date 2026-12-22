@@ -36,7 +36,7 @@
 .piger-site :where(button) {
   letter-spacing: inherit;
 }
-body:has(dialog[open]:is(.pg-menu, .pg-overview)) {
+body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog)) {
   overflow: hidden;
 }
 .pg-brand {
@@ -315,7 +315,7 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview)) {
 }
 .pg-formats .pg-container,
 .pg-formats strong,
-.pg-formats span > span {
+.pg-formats .fi-options {
   display: flex;
   align-items: center;
 }
@@ -332,11 +332,11 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview)) {
   width: 1.26em;
   height: 1.26em;
 }
-.pg-formats span > span {
+.pg-formats .fi-options {
   width: 65%;
   gap: 1.5%;
 }
-.pg-formats b {
+.fi-options button {
   display: grid;
   place-items: center;
   flex: auto;
@@ -350,7 +350,7 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview)) {
     color 0.2s,
     background 0.2s;
 }
-.pg-formats b:hover {
+.fi-options button:hover {
   background: var(--ink);
   color: var(--lime);
 }
@@ -504,10 +504,6 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview)) {
 }
 .pg-overview p strong {
   color: var(--paper);
-}
-.pg-overview video {
-  width: 100%;
-  max-height: 45vh;
 }
 .pg-overview .pg-start {
   margin-top: 22px;
@@ -819,14 +815,14 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview)) {
     font-size: 17px;
     line-height: 1.32;
   }
-  .pg-formats span > span {
+  .pg-formats .fi-options {
     width: 100%;
     margin-top: 19px;
     gap: 2%;
   }
-  .pg-formats b {
+  .fi-options button {
     font-size: clamp(12px, 3.85vw, 18px);
-    height: 36px;
+    height: 42px;
     letter-spacing: -0.02em;
     border-width: 1px;
   }

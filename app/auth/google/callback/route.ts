@@ -2,6 +2,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { getAppUrl } from "@/lib/app-url"
+import { accountReturnPath, authPath } from "@/lib/account-routes"
 import { createSessionCookie, isAuthInputError, upsertGoogleUser, type GoogleProfile } from "@/lib/auth"
 
 export const runtime = "nodejs"
@@ -10,15 +11,6 @@ const stateCookie = "pigma_oauth_state"
 const modeCookie = "pigma_oauth_mode"
 const nextCookie = "pigma_oauth_next"
 
-function safeNextPath(value: string | undefined) {
-  const next = typeof value === "string" ? value.trim() : ""
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\") || next.includes("://")) {
-    return "/"
-  }
-
-  return next
-}
-
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const code = url.searchParams.get("code")
@@ -26,20 +18,20 @@ export async function GET(request: Request) {
   const cookieStore = await cookies()
   const expectedState = cookieStore.get(stateCookie)?.value
   const mode = cookieStore.get(modeCookie)?.value === "signup" ? "signup" : "login"
-  const next = safeNextPath(cookieStore.get(nextCookie)?.value)
+  const next = accountReturnPath(cookieStore.get(nextCookie)?.value)
 
   cookieStore.delete(stateCookie)
   cookieStore.delete(modeCookie)
   cookieStore.delete(nextCookie)
 
   if (!code || !state || !expectedState || state !== expectedState) {
-    redirect(`/${mode}?error=google-auth`)
+    redirect(authPath(mode, next, "google-auth"))
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET
   if (!clientId || !clientSecret) {
-    redirect(`/${mode}?error=google-unconfigured`)
+    redirect(authPath(mode, next, "google-unconfigured"))
   }
 
   const redirectUri = `${getAppUrl(request)}/auth/google/callback`
@@ -58,12 +50,12 @@ export async function GET(request: Request) {
   })
 
   if (!tokenResponse.ok) {
-    redirect(`/${mode}?error=google-auth`)
+    redirect(authPath(mode, next, "google-auth"))
   }
 
   const tokenData = (await tokenResponse.json()) as { access_token?: string }
   if (!tokenData.access_token) {
-    redirect(`/${mode}?error=google-auth`)
+    redirect(authPath(mode, next, "google-auth"))
   }
 
   const profileResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
@@ -73,7 +65,7 @@ export async function GET(request: Request) {
   })
 
   if (!profileResponse.ok) {
-    redirect(`/${mode}?error=google-auth`)
+    redirect(authPath(mode, next, "google-auth"))
   }
 
   const profile = (await profileResponse.json()) as GoogleProfile
@@ -82,12 +74,14 @@ export async function GET(request: Request) {
     userId = upsertGoogleUser(profile)
   } catch (error) {
     if (isAuthInputError(error)) {
-      redirect(`/${mode}?error=${error.fieldErrors?.google === "conflict" ? "google-account-conflict" : "google-auth"}`)
+      redirect(
+        authPath(mode, next, error.fieldErrors?.google === "conflict" ? "google-account-conflict" : "google-auth"),
+      )
     }
 
     throw error
   }
   await createSessionCookie(userId, true)
 
-  redirect(next)
+  redirect(next || "/")
 }

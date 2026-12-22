@@ -25,6 +25,11 @@ export function middleware(request: NextRequest) {
   }
 
   const selectedLocale = normalizeLocale(request.nextUrl.searchParams.get("lang"))
+  // Localized account links share the original sign-in, OAuth and dashboard routes.
+  const accountPath = /^\/(ko|en|ja|es|pt-br)\/(login|signup|dashboard)$/.exec(request.nextUrl.pathname)
+  if (accountPath && (request.method === "GET" || request.method === "HEAD")) {
+    return redirectWithLocale(request, selectedLocale || (accountPath[1] as LocaleCode), "/" + accountPath[2], true)
+  }
   if (selectedLocale) {
     const pathname = shouldUseLocaleHomePath(request.nextUrl.pathname)
       ? LOCALE_PATHS[selectedLocale]

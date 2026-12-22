@@ -1,0 +1,236 @@
+.piger-account {
+  --ink: #10110f;
+  --paper: #fffdef;
+  --accent: #bbff40;
+  --muted: #5b5f58;
+  --edge: #dcded5;
+  --bar: clamp(72px, 5.97vw, 103px);
+  --gutter: 4.03%;
+  --max: 1800px;
+  min-height: 100svh;
+  color: var(--ink);
+  background: #f6f7f4;
+  font:
+    500 16px/1.42 Pretendard,
+    "Yu Gothic",
+    "Malgun Gothic",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.022em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.piger-account:lang(ja) {
+  word-break: normal;
+  line-break: strict;
+}
+.piger-account :is(input, button, a) {
+  letter-spacing: inherit;
+}
+.piger-account :is(button, a, summary) {
+  cursor: pointer;
+  transition:
+    color 0.18s,
+    background 0.18s,
+    transform 0.21s,
+    border-color 0.18s;
+}
+.piger-account :is(a, button, input, summary):focus-visible {
+  outline: 3px solid #467dea;
+  outline-offset: 3px;
+}
+.piger-account :where(svg) {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  stroke-width: 1.8;
+}
+.ac-top {
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: 1px solid #363734;
+}
+.ac-top > div {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3.4vw, 66px);
+  height: calc(var(--bar) - 1px);
+  max-width: var(--max);
+  margin: auto;
+  padding-inline: var(--gutter);
+  font-weight: 600;
+}
+.ac-logo {
+  margin-right: auto;
+}
+.ac-logo img {
+  width: clamp(122px, 10.14vw, 178px);
+  filter: brightness(0) invert(1);
+  height: auto;
+}
+.ac-top :is(a, button):hover {
+  color: var(--accent);
+}
+.ac-locale,
+.ac-home,
+.ac-admin,
+.ac-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  white-space: nowrap;
+}
+.ac-locale svg:last-child {
+  width: 16px;
+}
+.ac-home {
+  padding-inline: 24px;
+  min-width: 138px;
+  border-radius: 40px;
+  border: 1px solid #686a60;
+}
+.ac-top .ac-home:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.ac-primary {
+  border-radius: 100px;
+  min-height: 56px;
+  padding: 12px 26px;
+  gap: 14px;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.ac-primary svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+.ac-primary:hover {
+  background: #a8f41c;
+  transform: translateY(-2px);
+}
+.ac-primary:disabled {
+  cursor: wait;
+  opacity: 0.64;
+}
+body:has(.ac-language-menu[open]) {
+  overflow: hidden;
+}
+.ac-language-menu {
+  background: var(--ink);
+  color: var(--paper);
+  width: min(460px, 92vw);
+  padding: 24px 30px;
+  margin: auto;
+  border: 1px solid #44463d;
+  border-radius: 18px;
+  max-height: 90dvh;
+}
+.ac-language-menu::backdrop {
+  background: #0505058c;
+  backdrop-filter: blur(6px);
+}
+.ac-language-menu header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.ac-language-menu header button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #61635c;
+  display: grid;
+  place-items: center;
+}
+.ac-language-menu h2 {
+  font-size: 27px;
+  font-weight: 650;
+}
+.ac-language-menu > button {
+  width: 100%;
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  font-size: 21px;
+  border-top: 1px solid #393a36;
+}
+.ac-language-menu small {
+  font-size: 14px;
+  color: #b5b6ad;
+  min-width: 24%;
+  text-align: left;
+}
+.ac-language-menu > button svg {
+  margin-left: auto;
+}
+.ac-language-menu > button[aria-current],
+.ac-language-menu > button svg {
+  color: var(--accent);
+}
+@media (max-width: 880px) {
+  .piger-account {
+    --bar: 66px;
+    --gutter: 5.9%;
+  }
+  .ac-logo img {
+    width: 102px;
+  }
+  .ac-top > div {
+    gap: 21px;
+    font-size: 14px;
+  }
+  .ac-top .ac-home {
+    min-width: 0;
+    min-height: 38px;
+    padding-inline: 15px;
+  }
+  .ac-locale {
+    gap: 6px;
+  }
+  .ac-locale svg {
+    width: 18px;
+  }
+  .ac-locale svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 590px) {
+  .ac-home span,
+  .ac-admin span {
+    display: none;
+  }
+  .ac-top .ac-home {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+  .ac-top > div {
+    gap: 16px;
+  }
+  .ac-language-menu {
+    padding: 18px 22px;
+  }
+}
+@media (max-width: 360px) {
+  .ac-top > div {
+    gap: 11px;
+  }
+  .ac-logo img {
+    width: 88px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piger-account * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

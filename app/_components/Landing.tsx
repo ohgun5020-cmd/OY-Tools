@@ -8,7 +8,6 @@ import {
   Copy,
   Globe,
   Image as ImageIcon,
-  Import,
   Layers,
   Menu,
   SpellCheck,
@@ -19,6 +18,9 @@ import type { LocaleCode } from "@/lib/seo"
 import { languages, type LandingCopy } from "./landing-copy"
 import type content from "./feature-catalog.json"
 import ConversionDemo, { AppLogo } from "./ConversionDemo"
+import BrandArrow from "./BrandArrow"
+import FormatGuide from "./FormatGuide"
+import type { Guide } from "./format-copy"
 import Modal from "./Modal"
 import { checkout } from "./checkout"
 
@@ -26,6 +28,7 @@ type Props = {
   locale: LocaleCode
   t: LandingCopy
   catalog: typeof content.ko
+  guide: Guide
   user: { name: string; avatar: string | null; admin: boolean } | null
   beta: boolean
 }
@@ -236,19 +239,6 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
   const close = () => setWhich(null)
   return (
     <>
-      <button className="pg-formats" onClick={() => setWhich(3)} aria-haspopup="dialog">
-        <span className="pg-container">
-          <strong>
-            <Import />
-            {t.importLead}
-          </strong>
-          <span>
-            {["PSD", "AI", "EPS", "PDF", "PPTX", "SVG"].map((k) => (
-              <b key={k}>{k}</b>
-            ))}
-          </span>
-        </span>
-      </button>
       <section id="features" className="pg-features pg-container">
         <p className="pg-index">01　/　{t.features}</p>
         <h2>{t.tools}</h2>
@@ -288,48 +278,26 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
         </div>
       </section>
       {which !== null && (
-        <Modal title={tools[which]?.title || t.steps} className="pg-overview" dismiss={close}>
+        <Modal title={tools[which].title} className="pg-overview" dismiss={close}>
           <header>
-            <h2>{tools[which]?.title || t.steps}</h2>
+            <h2>{tools[which].title}</h2>
             <button onClick={close} aria-label={t.close}>
               <X />
             </button>
           </header>
-          {which === 3 ? (
-            <>
-              <video controls autoPlay muted playsInline aria-label={t.video} src="/assets/psd-figma-demo.mp4" />
-              {catalog.steps.map((s) => (
-                <p key={s.title}>
-                  <strong>{s.title}</strong>
-                  {s.description}
-                </p>
-              ))}
-              <p>{t.pptx}</p>
-              <details>
-                <summary>{t.cases}</summary>
-                {catalog.cases.map((s) => (
-                  <p key={s.title}>
-                    <strong>{s.title}</strong>
-                    {s.description}
+          {catalog.tools
+            .filter((block) => tools[which].groups.includes(block.group))
+            .map((block) => (
+              <section key={block.group}>
+                <h3>{block.title}</h3>
+                {block.actions.map((a) => (
+                  <p key={a.title}>
+                    <strong>{a.title}</strong>
+                    {a.description}
                   </p>
                 ))}
-              </details>
-            </>
-          ) : (
-            catalog.tools
-              .filter((block) => tools[which].groups.includes(block.group))
-              .map((block) => (
-                <section key={block.group}>
-                  <h3>{block.title}</h3>
-                  {block.actions.map((a) => (
-                    <p key={a.title}>
-                      <strong>{a.title}</strong>
-                      {a.description}
-                    </p>
-                  ))}
-                </section>
-              ))
-          )}
+              </section>
+            ))}
           <a className="pg-start" href={FIGMA_PLUGIN_URL} target="_blank" rel="noreferrer">
             <AppLogo />
             {t.start}
@@ -341,7 +309,7 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
   )
 }
 
-export default function Landing({ locale, t, user, catalog, beta }: Props) {
+export default function Landing({ locale, t, user, catalog, beta, guide }: Props) {
   return (
     <main className="piger-site" id="top" lang={locale}>
       <Header locale={locale} t={t} user={user} />
@@ -351,9 +319,7 @@ export default function Landing({ locale, t, user, catalog, beta }: Props) {
             <span>FIG</span>
             <img className="pg-bloom" src="/assets/piger/bloom.webp" alt="" width="410" height="410" />
             <img className="pg-spring" src="/assets/piger/spring.webp" alt="" width="470" height="470" />
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <path d="M6 6L91 91M91 91V11M91 91H11" fill="none" stroke="currentColor" strokeWidth="14" />
-            </svg>
+            <BrandArrow />
             <span>PSD</span>
           </h1>
           <p>
@@ -370,6 +336,7 @@ export default function Landing({ locale, t, user, catalog, beta }: Props) {
         </div>
         <ConversionDemo t={t} />
       </div>
+      <FormatGuide t={t} guide={guide} catalog={catalog} />
       <Features t={t} catalog={catalog} />
       <Pricing locale={locale} t={t} beta={beta} catalog={catalog} />
       <footer className="pg-container pg-footer">

@@ -4,6 +4,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { getAppUrl } from "@/lib/app-url"
+import { accountReturnPath, authPath } from "@/lib/account-routes"
 
 export const runtime = "nodejs"
 
@@ -11,24 +12,15 @@ const stateCookie = "pigma_oauth_state"
 const modeCookie = "pigma_oauth_mode"
 const nextCookie = "pigma_oauth_next"
 
-function safeNextPath(value: string | null) {
-  const next = typeof value === "string" ? value.trim() : ""
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\") || next.includes("://")) {
-    return ""
-  }
-
-  return next
-}
-
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const mode = url.searchParams.get("mode") === "signup" ? "signup" : "login"
-  const next = safeNextPath(url.searchParams.get("next"))
+  const next = accountReturnPath(url.searchParams.get("next"))
   const clientId = process.env.GOOGLE_CLIENT_ID
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET
 
   if (!clientId || !clientSecret) {
-    redirect(`/${mode}?error=google-unconfigured`)
+    redirect(authPath(mode, next, "google-unconfigured"))
   }
 
   const state = randomBytes(32).toString("base64url")
@@ -47,6 +39,7 @@ export async function GET(request: Request) {
     path: "/",
     maxAge: 10 * 60,
   })
+  if (!next) cookieStore.delete(nextCookie)
   if (next) {
     cookieStore.set(nextCookie, next, {
       httpOnly: true,
