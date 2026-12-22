@@ -271,8 +271,8 @@ let available=false, checking=false, releaseTimer;
 function renderRelease(){
   const live=published[locale];
   const status=available?live.status:tr('status');
-  const product=available?'Pogae':'Pogae 0.1.29';
-  $('.ticker').innerHTML=range(2,()=>'<span>'+range(7,()=>'<b>NEW</b>'+product+' &nbsp;·&nbsp; '+status+icon('up'))+'</span>');
+  const product='<strong class="wordmark">Pogae</strong>'+(available?'':' 0.1.29');
+  $('.ticker').innerHTML=range(2,()=>'<span>'+range(7,()=>'<b>NEW</b><span>'+product+' &nbsp;·&nbsp; '+status+'</span>'+icon('up'))+'</span>');
   if(!available)return;
   $('.reel').setAttribute('aria-label',status);
   $('.mast .release span').textContent=live.title;
@@ -280,7 +280,7 @@ function renderRelease(){
   $('.questions summary').textContent=live.question;
   $('.questions p').textContent=live.answer;
   // The release dialog may already be open when the store goes live.
-  $('.announcement .stamp').textContent=product;
+  $('.announcement .release-version').hidden=true;
   $('#release-title').textContent=status;
   $('.announcement p').textContent=live.description;
   $('.announcement .cta span').textContent=live.title;

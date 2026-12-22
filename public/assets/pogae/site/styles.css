@@ -1,4 +1,5 @@
 @font-face{font-family:Pretendard;src:url("assets/PretendardVariable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Outfit;src:url("assets/Outfit-Latin.woff2") format("woff2");font-weight:700;font-display:swap}
 :root{--black:#080808;--yellow:#fff35c;--pink:#ffa8e9;--mint:#60ffb5;--sky:#44ceff;--blue:#0561ff;--paper:#f9f9f8;--header:76px;--line:4px;--night:#282828;--gap:clamp(28px,6cqw,110px)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;container:site / inline-size;background:var(--black);font-family:Pretendard,Arial,sans-serif;color:var(--black);font-weight:500;letter-spacing:-.025em;-webkit-font-smoothing:antialiased}
@@ -30,7 +31,8 @@ button svg,a svg{width:1.25em;height:1.25em;flex-shrink:0}
 @keyframes move{to{transform:translateX(-50%)}}
 .mast{height:var(--header);position:sticky;top:0;z-index:20;background:var(--black);display:flex;gap:var(--line);padding:var(--line) 0;color:white;font-weight:600;letter-spacing:-.028em;font-size:clamp(15px,1.28cqw,20px)}
 .mast a,.mast button{display:flex;align-items:center;justify-content:center;gap:.58em;background:var(--night);border-radius:4px;white-space:nowrap;transition:color .18s,background-color .18s}
-.mast .brand,.brand{background:var(--black);padding:0 clamp(18px,2cqw,44px);gap:9px;font-size:clamp(26px,2.4cqw,40px);font-weight:800;letter-spacing:-.055em}
+.mast .brand,.wordmark{font-family:Outfit,Pretendard,sans-serif;font-weight:700;letter-spacing:-.025em}
+.mast .brand{background:var(--black);padding:0 clamp(18px,2cqw,44px);gap:9px;font-size:clamp(26px,2.4cqw,40px)}
 .brand svg{width:1.05em;height:1.05em}
 .mast nav{display:flex;flex:1;gap:var(--line)}
 .mast nav a{flex:1;gap:.45em}
