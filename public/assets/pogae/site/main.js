@@ -254,6 +254,78 @@ function updateTicker(){
   $('.news-switch').setAttribute("aria-label",tr(paused?'startNews':'stopNews'));
 }
 $('.news-switch').onclick=()=>{$('.news').classList.toggle('paused');updateTicker()};
+const storeUrl='https://chromewebstore.google.com/detail/jpcjecndbkoginanifidancoejcgkkan';
+const published={
+  ko:{
+    title:"무료 설치", status:"Chrome에 무료로 추가",
+    description:"컴퓨터에서 Chrome 웹 스토어를 열고 ‘Chrome에 추가’를 누르세요.",
+    question:"Pogae는 무료인가요?", answer:"네. Chrome 웹 스토어에서 무료로 설치할 수 있어요. Pogae 회원가입이나 별도 결제는 필요 없어요."
+  },
+  en:{
+    title:"Install free", status:"Add to Chrome for free",
+    description:"Open the Chrome Web Store on your computer and select “Add to Chrome”.",
+    question:"Is Pogae free?", answer:"Yes. Install it for free from the Chrome Web Store. You don't need a Pogae account or a subscription."
+  }
+};
+let available=false, checking=false, releaseTimer;
+function renderRelease(){
+  const live=published[locale];
+  const status=available?live.status:tr('status');
+  const product=available?'Pogae':'Pogae 0.1.29';
+  $('.ticker').innerHTML=range(2,()=>'<span>'+range(7,()=>'<b>NEW</b>'+product+' &nbsp;·&nbsp; '+status+icon('up'))+'</span>');
+  if(!available)return;
+  $('.reel').setAttribute('aria-label',status);
+  $('.mast .release span').textContent=live.title;
+  $('.closing [data-release] span').textContent=status;
+  $('.questions summary').textContent=live.question;
+  $('.questions p').textContent=live.answer;
+  // The release dialog may already be open when the store goes live.
+  $('.announcement .stamp').textContent=product;
+  $('#release-title').textContent=status;
+  $('.announcement p').textContent=live.description;
+  $('.announcement .cta span').textContent=live.title;
+}
+function enableInstall(){
+  const storeLink={href:storeUrl,target:'_blank',rel:'noopener noreferrer'};
+  for(const button of $$('button[data-release]')){
+    const link=Object.assign(document.createElement('a'),storeLink);
+    link.className=button.className;
+    link.dataset.release='';
+    const focused=document.activeElement===button;
+    link.append(...button.childNodes);
+    button.replaceWith(link);
+    if(focused)link.focus({preventScroll:true});
+  }
+  Object.assign($('.announcement .cta'),storeLink);
+  available=true;
+  renderRelease();
+}
+async function syncRelease(){
+  if(available||checking)return;
+  clearTimeout(releaseTimer);
+  checking=true;
+  let seconds=60;
+  try{
+    const res=await fetch('/api/pogae/release',{
+      credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)
+    });
+    if(res.ok){
+      const result=await res.json();
+      if(result.state==='available'&&result.url===storeUrl)enableInstall();
+      seconds=Math.max(1,Math.min(300,Number(result.nextCheckSeconds)||60));
+    }
+  }catch{
+    // Keep the release information usable while offline.
+  }finally{
+    checking=false;
+    if(!available&&!document.hidden)releaseTimer=setTimeout(syncRelease,seconds*1000);
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)clearTimeout(releaseTimer);
+  else syncRelease();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)syncRelease()});
 function language(){
   document.documentElement.lang=locale;
   $$('[data-t]').forEach(el=>el.textContent=tr(el.dataset.t));
@@ -265,7 +337,7 @@ function language(){
   $('#links').setAttribute('aria-label',tr('menu'));
   $('.privacy').href='https://pigerplugin.com/assets/pogae/privacy.html#'+locale;
   $('.questions').innerHTML=tr('faq').map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join("");
-  $('.ticker').innerHTML=range(2,()=>'<span>'+range(7,()=>'<b>NEW</b>Pogae 0.1.29 &nbsp;·&nbsp; '+tr('status')+icon('up'))+'</span>');
+  renderRelease();
   updateTicker();stageButtons();labControls();buildGuide();
 }
 $('.lang').onclick=()=>{locale=locale==='ko'?'en':'ko';language()};
@@ -276,5 +348,5 @@ new ResizeObserver(()=>{
   if(compact!==nextCompact){compact=nextCompact;menu(false);buildGuide()}
 }).observe(root);
 reduced.addEventListener('change',()=>{animated=!reduced.matches; startFlow()});
-renderDiagram();language();changeTitle();
+renderDiagram();language();changeTitle();syncRelease();
 })();
