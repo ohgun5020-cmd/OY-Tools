@@ -1,0 +1,225 @@
+"use client"
+
+import {
+  ArrowRight,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Folder,
+  LockKeyhole,
+  Menu,
+  Minus,
+  MoveRight,
+  Plus,
+  RotateCcw,
+  Type,
+} from "lucide-react"
+import { useRef, useState, type CSSProperties } from "react"
+import type { LandingCopy } from "./landing-copy"
+
+export function AppLogo({ ps = false }: { ps?: boolean }) {
+  return (
+    <img
+      className="app-icon"
+      src={ps ? "/assets/piger/adobe-photoshop.svg" : "/assets/piger/figma.svg"}
+      width="256"
+      height={ps ? 250 : 384}
+      alt={ps ? "Photoshop" : "Figma"}
+      draggable={false}
+    />
+  )
+}
+
+const layerNames = ["Loop", "Sculpture", "Info", "Background"]
+const zoomSteps = [50, 65, 75, 86, 100, 115, 130]
+
+export default function ConversionDemo({ t }: { t: LandingCopy }) {
+  const [ps, setPs] = useState(false)
+  const [zoom, setZoom] = useState(3)
+  const [hidden, setHidden] = useState<number[]>([])
+  const [active, setActive] = useState(1)
+  const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null)
+  const action = ps ? t.original : t.toPsd
+  function toggle() {
+    setOffset({ x: 0, y: 0 })
+    setHidden([])
+    setActive(1)
+    setPs(!ps)
+  }
+  return (
+    <section aria-label={t.instruction} className={ps ? "pg-demo is-ps" : "pg-demo"}>
+      <div className="pg-file">
+        <AppLogo ps={ps} />
+        Loop_01.{ps ? "psd" : "fig"}
+      </div>
+      <div className="pg-zoom">
+        <button disabled={!zoom} aria-label={t.zoomOut} onClick={() => setZoom(zoom - 1)}>
+          <Minus />
+        </button>
+        <button
+          onClick={() => {
+            setOffset({ x: 0, y: 0 })
+            setZoom(3)
+          }}
+          title="86%"
+        >
+          {zoomSteps[zoom]}%
+        </button>
+        <button disabled={zoom === zoomSteps.length - 1} aria-label={t.zoomIn} onClick={() => setZoom(zoom + 1)}>
+          <Plus />
+        </button>
+      </div>
+      <div
+        className="pg-artboards"
+        style={
+          { "--zoom": zoomSteps[zoom] / 86, "--dx": offset.x + "px", "--dy": offset.y + "px" } as CSSProperties
+        }
+      >
+        <button
+          className="pg-poster"
+          aria-label={action}
+          title={t.instruction}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return
+            drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y, moved: false }
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={(e) => {
+            const d = drag.current
+            if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return
+            const x = e.clientX - d.x,
+              y = e.clientY - d.y
+            if (Math.abs(x) + Math.abs(y) < 5 && !d.moved) return
+            d.moved = true
+            const max = e.currentTarget.clientWidth * 0.57
+            const clamp = (v: number) => Math.min(max, Math.max(-max, v))
+            setOffset({ x: clamp(d.ox + x), y: clamp(d.oy + y) })
+          }}
+          onPointerCancel={() => {
+            drag.current = null
+          }}
+          onClick={(e) => {
+            if (!e.detail || !drag.current?.moved) toggle()
+            drag.current = null
+          }}
+        >
+          <span className="pg-art-name">
+            {ps ? "Loop_01.psd  @ " + zoomSteps[zoom] + "%  (RGB/8)" : "01  /  Poster"}
+          </span>
+          <span className="pg-paper" style={{ background: hidden.includes(3) ? "transparent" : undefined }}>
+            {!hidden.includes(2) && (
+              <span className="pg-poster-top">
+                LOOP® <span>SOUND FESTIVAL</span>
+              </span>
+            )}
+            {!hidden.includes(0) && (
+              <span className="pg-loop">
+                Loop<sup>®</sup>
+              </span>
+            )}
+            {!hidden.includes(1) && (
+              <img
+                draggable={false}
+                src="/assets/piger/loop.webp"
+                alt=""
+                className="pg-sculpture"
+                width="1080"
+                height="1080"
+                fetchPriority="high"
+              />
+            )}
+            {!hidden.includes(2) && (
+              <span className="pg-poster-bottom">
+                SEOUL, KR <span>09.12—14</span>
+              </span>
+            )}
+          </span>
+          <span className="pg-selected">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        </button>
+        <button className="pg-story" onClick={toggle} aria-label={action} inert={ps} aria-hidden={ps}>
+          <span className="pg-art-name">02 / Story</span>
+          <span className="pg-paper">
+            <span className="pg-poster-top">
+              LOOP® <span>02 / 03</span>
+            </span>
+            <span className="pg-loop">
+              Loop<sup>®</sup>
+            </span>
+            <img
+              className="pg-sculpture"
+              draggable={false}
+              src="/assets/piger/flux.webp"
+              alt=""
+              width="800"
+              height="800"
+            />
+            <span className="pg-poster-bottom">
+              SEOUL <span>09.12—14</span>
+            </span>
+          </span>
+        </button>
+        <span className="pg-pointer" aria-hidden="true">
+          <svg viewBox="0 0 32 38">
+            <path
+              d="M2 2L29 24L15 24L7 35Z"
+              fill="#1275ff"
+              stroke="white"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+          </svg>
+          PIGER
+        </span>
+      </div>
+      <div className="pg-layers" aria-hidden={!ps} inert={!ps}>
+        <div>
+          Layers <Menu />
+        </div>
+        <div>
+          Normal <ChevronDown />
+          <span>Opacity　100%</span>
+        </div>
+        {layerNames.map((name, i) => (
+          <button
+            key={name}
+            aria-pressed={!hidden.includes(i)}
+            data-active={active === i}
+            onClick={() => {
+              setActive(i)
+              setHidden((old) => (old.includes(i) ? old.filter((k) => k !== i) : [...old, i]))
+            }}
+          >
+            {hidden.includes(i) ? <EyeOff /> : <Eye />}
+            {
+              [
+                <Type key="type" />,
+                <img src="/assets/piger/loop.webp" key="img" alt="" />,
+                <Folder key="file" />,
+                <i key="bg" />,
+              ][i]
+            }
+            {name}
+            {i === 3 && <LockKeyhole />}
+          </button>
+        ))}
+      </div>
+      <button className="pg-convert" onClick={toggle} aria-label={action}>
+        <span>
+          <AppLogo ps={ps} />
+          <ArrowRight />
+          <AppLogo ps={!ps} />
+        </span>
+        <strong aria-live="polite">
+          {action}
+          {ps ? <RotateCcw /> : <MoveRight />}
+        </strong>
+      </button>
+    </section>
+  )
+}

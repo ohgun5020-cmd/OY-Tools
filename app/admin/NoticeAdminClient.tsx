@@ -1,388 +1,593 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useState } from "react"
+import { ArrowRight, ArrowUpRight, Check, CircleCheck, Info, Plus, Send, Trash2 } from "lucide-react"
+import type { NoticeItem, NoticeLocaleContent, NoticePayload, NoticeVersionInfo } from "@/lib/notices"
+import { languages } from "../_components/landing-copy"
+import Modal from "../_components/Modal"
 
-import { FIGMA_PLUGIN_URL } from "@/lib/links"
-import type { NoticeItem, NoticePayload, NoticeSeverity, NoticeType, NoticeVersionInfo } from "@/lib/notices"
-
-type NoticeAdminClientProps = {
-  initialPayload: NoticePayload
-  noticePublicUrl: string
+const langLabels: Record<string, string> = {
+  ko: "한국어",
+  en: "영어",
+  ja: "일본어",
+  es: "스페인어",
+  "pt-br": "포르투갈어 (BR)",
+}
+const types = { release: "릴리스", update: "업데이트", notice: "공지", maintenance: "점검" }
+const levels = { info: "일반", success: "성공", warning: "주의", critical: "긴급" }
+const codes = Object.keys(languages)
+const empty = { title: "", body: "", bullets: [] }
+const kst = (iso: string) => (iso ? new Date(Date.parse(iso) + 9 * 3600000).toISOString().slice(0, 16) : "")
+const display = (iso: string) => kst(iso).replace("T", " ").replaceAll("-", ".") + " KST"
+type Props = { versionOnly: boolean; notify: (message: string) => void }
+function textOf(item: NoticeItem, lang: string, base: string) {
+  return lang === base ? item : { ...empty, ...item.locales?.[lang] }
+}
+function complete(text: Partial<NoticeLocaleContent>) {
+  return Boolean(text.title?.trim() && text.body?.trim())
+}
+function hasCopy(text: Partial<NoticeLocaleContent>) {
+  return Boolean(text.title?.trim() || text.body?.trim() || text.bullets?.some((v) => v.trim()))
 }
 
-const noticeTypes: NoticeType[] = ["release", "update", "notice", "maintenance"]
-const noticeSeverities: NoticeSeverity[] = ["info", "success", "warning", "critical"]
-const defaultVersionInfo: NoticeVersionInfo = {
-  latest: "2.8.0",
-  minimumSupported: "2.8.0",
-  channel: "stable",
-  message: "",
-  communityUrl: FIGMA_PLUGIN_URL,
+export default function NoticeAdminClient(props: Props) {
+  const [initial, setInitial] = useState<NoticePayload | null>(null)
+  const [url, setUrl] = useState("")
+  const [error, setError] = useState("")
+  const [retry, setRetry] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    setError("")
+    fetch("/api/admin/notices?editor=1", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        const json = await response.json()
+        if (!response.ok || !json.payload) throw new Error()
+        setInitial(json.payload)
+        setUrl(json.noticeUrl)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setError("기존 공지를 불러오지 못했습니다. 저장소 연결과 로그인 상태를 확인해 주세요.")
+      })
+    return () => controller.abort()
+  }, [retry])
+  if (!initial)
+    return (
+      <section className="pa-empty pa-panel" role="status">
+        {error ? (
+          <>
+            {error}{" "}
+            <button className="pa-btn" onClick={() => setRetry((v) => v + 1)}>
+              다시 시도
+            </button>
+          </>
+        ) : (
+          "공지와 버전 정보를 불러오는 중…"
+        )}
+      </section>
+    )
+  return <Editor {...props} initial={initial} url={url} />
 }
 
-function createNoticeDraft(): NoticeItem {
-  const timestamp = new Date().toISOString()
-  const compactTimestamp = timestamp.replace(/\D/g, "").slice(0, 17)
-  return {
-    id: `notice-${compactTimestamp}`,
-    type: "release",
-    severity: "success",
-    title: "Piger update",
-    body: "A short release note for Piger users.",
-    bullets: ["Write one clear change per line.", "Keep notices short and friendly."],
-    publishedAt: timestamp,
-    visible: true,
+function Editor({ initial, versionOnly, notify, url }: Props & { initial: NoticePayload; url: string }) {
+  const [saved, setSaved] = useState(initial)
+  const [items, setItems] = useState(initial.items)
+  const [version, setVersion] = useState(initial.version)
+  const [index, setIndex] = useState(0)
+  const [lang, setLang] = useState("ko")
+  const [confirm, setConfirm] = useState<"notices" | "version" | "delete" | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  const item = items[index]
+  const base = saved.defaultLocale
+  const current = item ? textOf(item, lang, base) : empty
+  const changed = JSON.stringify(items) !== JSON.stringify(saved.items)
+  const edited = JSON.stringify(version) !== JSON.stringify(saved.version)
+  const finished = item ? codes.filter((k) => complete(textOf(item, k, base))).length : 0
+  useEffect(() => {
+    if (!changed && !edited) return
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = true
+    }
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [changed, edited])
+  function update(patch: Partial<NoticeItem>) {
+    setItems((prev) => prev.map((n, i) => (i === index ? { ...n, ...patch } : n)))
   }
-}
-
-function normalizePayload(payload: NoticePayload): NoticePayload {
-  return {
-    schemaVersion: 1,
-    updatedAt: payload.updatedAt || new Date().toISOString(),
-    defaultLocale: payload.defaultLocale || "en",
-    version: normalizeVersionInfo(payload.version),
-    items: Array.isArray(payload.items) ? payload.items : [],
+  function translate(patch: Partial<NoticeLocaleContent>) {
+    if (lang === base) {
+      const locales = { ...item.locales }
+      if (locales[base]) locales[base] = { ...locales[base], ...patch }
+      update({ ...patch, locales })
+    } else update({ locales: { ...item.locales, [lang]: { ...current, ...patch } } })
   }
-}
-
-function normalizeVersionInfo(version?: Partial<NoticeVersionInfo> | null): NoticeVersionInfo {
-  return {
-    latest: version?.latest || defaultVersionInfo.latest,
-    minimumSupported: version?.minimumSupported || defaultVersionInfo.minimumSupported,
-    channel: version?.channel || defaultVersionInfo.channel,
-    message: version?.message || "",
-    communityUrl: version?.communityUrl || defaultVersionInfo.communityUrl,
+  function add() {
+    setItems([
+      {
+        ...empty,
+        id: "notice-" + Date.now(),
+        type: "update",
+        severity: "info",
+        publishedAt: new Date().toISOString(),
+        visible: true,
+      },
+      ...items,
+    ])
+    setIndex(0)
+    setLang(base)
+    setError("")
   }
-}
-
-function toLocalDateTime(value: string) {
-  const date = new Date(value || "")
-  if (Number.isNaN(date.getTime())) {
-    return new Date().toISOString().slice(0, 16)
-  }
-  const offset = date.getTimezoneOffset()
-  return new Date(date.getTime() - offset * 60 * 1000).toISOString().slice(0, 16)
-}
-
-function fromLocalDateTime(value: string) {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString()
-}
-
-function hasVisibleNoticeContent(payload: NoticePayload) {
-  return payload.items.some(
-    (item) =>
-      item.visible !== false &&
-      (item.title.trim() || item.body.trim() || item.bullets.some((bullet) => bullet.trim())),
-  )
-}
-
-function hasVersionContent(version: NoticeVersionInfo) {
-  return Boolean(version.latest.trim() || version.minimumSupported.trim() || version.message.trim())
-}
-
-export default function NoticeAdminClient({ initialPayload, noticePublicUrl }: NoticeAdminClientProps) {
-  const [payload, setPayload] = useState<NoticePayload>(() => normalizePayload(initialPayload))
-  const [selectedId, setSelectedId] = useState(() => initialPayload.items[0]?.id || "")
-  const [status, setStatus] = useState("Notices are ready to edit.")
-  const [isSaving, setIsSaving] = useState(false)
-
-  const selectedItem = useMemo(
-    () => payload.items.find((item) => item.id === selectedId) || payload.items[0] || null,
-    [payload.items, selectedId],
-  )
-  const version = normalizeVersionInfo(payload.version)
-
-  function updateItem(id: string, next: Partial<NoticeItem>) {
-    setPayload((current) => ({
-      ...current,
-      items: current.items.map((item) => (item.id === id ? { ...item, ...next } : item)),
-    }))
-  }
-
-  function addNotice() {
-    const draft = createNoticeDraft()
-    setPayload((current) => ({ ...current, items: [draft, ...current.items] }))
-    setSelectedId(draft.id)
-    setStatus("New notice draft added.")
-  }
-
-  function updateVersion(next: Partial<NoticeVersionInfo>) {
-    setPayload((current) => ({
-      ...current,
-      version: { ...normalizeVersionInfo(current.version), ...next },
-    }))
-  }
-
-  function deleteNotice(id: string) {
-    const nextItems = payload.items.filter((item) => item.id !== id)
-    setPayload((current) => {
-      return { ...current, items: current.items.filter((item) => item.id !== id) }
-    })
-    setSelectedId(nextItems[0]?.id || "")
-    setStatus("Notice removed locally. Press Save to publish.")
-  }
-
-  function saveNotices() {
-    if (
-      !hasVisibleNoticeContent(payload) &&
-      !hasVersionContent(payload.version) &&
-      !window.confirm("Publish with no visible notices or version info? This will hide the notice list in the plugin.")
+  function review(mode: "version" | "notices") {
+    setError("")
+    if (mode === "notices") {
+      const ids = new Set<string>()
+      for (const [i, n] of items.entries()) {
+        const fail = (msg: string, language = base) => {
+          setIndex(i)
+          setLang(language)
+          setError(msg)
+        }
+        if (!n.id.trim() || ids.has(n.id)) return fail("공지 ID가 비어 있거나 중복됩니다.")
+        ids.add(n.id)
+        if (!n.publishedAt) return fail("게시 일시를 입력해 주세요.")
+        if (!hasCopy(n) || (n.visible && !complete(n))) return fail("기본 언어의 제목과 본문을 작성해 주세요.")
+        for (const k of codes) {
+          const text = textOf(n, k, base)
+          if (n.visible && hasCopy(text) && !complete(text))
+            return fail("작성 중인 번역의 제목과 본문을 완성하거나 비워 주세요.", k)
+          if (text.bullets.length > 8 || text.bullets.some((line) => line.length > 160))
+            return fail("변경 사항은 한 줄 160자, 최대 8줄입니다.", k)
+        }
+        if (n.url && !validUrl(n.url)) return fail("링크는 https://로 시작해야 합니다.")
+      }
+    } else if (
+      ![version.latest, version.minimumSupported].every((v) => /^[0-9][a-zA-Z0-9.+_-]{0,31}$/.test(v)) ||
+      !version.channel.trim() ||
+      !validUrl(version.communityUrl)
     ) {
-      setStatus("Empty publish cancelled.")
+      setError("버전 번호, 배포 채널과 HTTPS 링크를 확인해 주세요.")
       return
     }
-    setIsSaving(true)
-    setStatus("Publishing notices to R2...")
-    void (async () => {
-      try {
-        const response = await fetch("/api/admin/notices", {
-          method: "PUT",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        })
-        const data = (await response.json().catch(() => null)) as { payload?: NoticePayload; error?: string } | null
-        if (!response.ok || !data?.payload) {
-          throw new Error(data?.error || `Notice publish failed with ${response.status}.`)
-        }
-        setPayload(normalizePayload(data.payload))
-        setSelectedId(data.payload.items[0]?.id || "")
-        setStatus("Published. Plugin users will see it after refresh or cache expiry.")
-      } catch (error) {
-        setStatus(error instanceof Error ? error.message : "Notice publish failed.")
-      } finally {
-        setIsSaving(false)
-      }
-    })()
+    setConfirm(mode)
   }
-
+  async function save() {
+    if (busy || !confirm) return
+    if (confirm === "delete") {
+      setItems(items.filter((_, i) => index !== i))
+      setIndex(0)
+      setConfirm(null)
+      setError("")
+      return
+    }
+    const isVersion = confirm === "version"
+    setBusy(true)
+    setError("")
+    try {
+      const response = await fetch("/api/admin/notices", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(isVersion ? { ...saved, version } : { ...saved, items }),
+      })
+      const data = await response.json()
+      if (!response.ok || !data.payload) throw new Error(data.error || "저장할 수 없습니다.")
+      const fresh: NoticePayload = data.payload
+      setSaved(fresh)
+      if (isVersion) setVersion(fresh.version)
+      else {
+        setItems(fresh.items)
+        setIndex(Math.min(index, Math.max(fresh.items.length - 1, 0)))
+      }
+      notify(isVersion ? "플러그인에 표시할 버전을 저장했어요." : "공지를 저장했어요. 캐시 갱신 후 반영됩니다.")
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "저장하지 못했습니다. 다시 시도해 주세요.")
+    } finally {
+      setBusy(false)
+      setConfirm(null)
+    }
+  }
+  const isDelete = confirm === "delete"
+  const isVersion = confirm === "version"
+  const heading = isDelete
+    ? "공지 목록에서 삭제할까요?"
+    : isVersion
+      ? "버전 정보를 저장할까요?"
+      : "공지를 게시할까요?"
+  const action = isDelete ? "목록에서 삭제" : isVersion ? "버전 정보 저장" : "공지 게시"
   return (
-    <section className="mt-6 rounded-3xl bg-white p-7 shadow-[0_18px_44px_rgba(15,24,42,0.06)] ring-1 ring-[#e7ecf3]">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-xs font-black tracking-[0.18em] text-[#005bff]">NOTICE CENTER</p>
-          <h2 className="mt-2 text-[28px] font-black leading-tight">Release notes</h2>
-          <p className="mt-2 max-w-[620px] text-sm font-bold leading-6 text-[#60656b]">
-            Same JSON format for the website, plugin admin panel, and Codex uploads. Keep the default copy in English,
-            then add locale variants when needed.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={addNotice}
-            className="inline-flex h-10 items-center justify-center rounded-xl border border-[#d9e3f0] bg-white px-4 text-sm font-black text-[#152033] transition hover:-translate-y-0.5"
-          >
-            Add notice
-          </button>
-          <button
-            type="button"
-            onClick={saveNotices}
-            disabled={isSaving}
-            className="inline-flex h-10 items-center justify-center rounded-xl bg-[#005bff] px-4 text-sm font-black text-white transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSaving ? "Saving..." : "Save to R2"}
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-4 rounded-2xl border border-[#e1e9f4] bg-[#f8fbff] p-4 text-xs font-bold leading-5 text-[#5e6a78]">
-        Public JSON:{" "}
-        <a className="text-[#005bff] underline-offset-4 hover:underline" href={noticePublicUrl} target="_blank" rel="noreferrer">
-          {noticePublicUrl}
-        </a>
-        <br />
-        Status: {status}
-      </div>
-
-      <div className="mt-5 grid gap-4 rounded-3xl border border-[#e3ebf5] bg-[#fbfdff] p-5">
-        <div>
-          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#7d8aa0]">Version status</p>
-          <p className="mt-1 text-sm font-bold text-[#5e6a78]">
-            This updates the Settings footer only. The actual Figma plugin package version still comes from the published plugin build.
-          </p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-            Latest
-            <input
-              value={version.latest}
-              onChange={(event) => updateVersion({ latest: event.target.value })}
-              className="h-11 rounded-xl border border-[#dfe6ef] bg-white px-3 text-sm font-bold normal-case text-[#111827] outline-none focus:border-[#005bff]"
-            />
-          </label>
-          <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-            Minimum
-            <input
-              value={version.minimumSupported}
-              onChange={(event) => updateVersion({ minimumSupported: event.target.value })}
-              className="h-11 rounded-xl border border-[#dfe6ef] bg-white px-3 text-sm font-bold normal-case text-[#111827] outline-none focus:border-[#005bff]"
-            />
-          </label>
-          <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-            Channel
-            <input
-              value={version.channel}
-              onChange={(event) => updateVersion({ channel: event.target.value })}
-              className="h-11 rounded-xl border border-[#dfe6ef] bg-white px-3 text-sm font-bold normal-case text-[#111827] outline-none focus:border-[#005bff]"
-            />
-          </label>
-          <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-            Community URL
-            <input
-              value={version.communityUrl}
-              onChange={(event) => updateVersion({ communityUrl: event.target.value })}
-              className="h-11 rounded-xl border border-[#dfe6ef] bg-white px-3 text-sm font-bold normal-case text-[#111827] outline-none focus:border-[#005bff]"
-            />
-          </label>
-        </div>
-        <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-          Footer message
-          <textarea
-            value={version.message}
-            onChange={(event) => updateVersion({ message: event.target.value })}
-            rows={2}
-            className="rounded-xl border border-[#dfe6ef] bg-white px-3 py-3 text-sm font-bold leading-6 normal-case text-[#111827] outline-none focus:border-[#005bff]"
-          />
-        </label>
-      </div>
-
-      <div className="mt-5 grid gap-5 lg:grid-cols-[240px_1fr]">
-        <aside className="grid content-start gap-2">
-          {payload.items.length ? (
-            payload.items.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedId(item.id)}
-                className={`rounded-2xl border p-4 text-left transition ${
-                  selectedItem?.id === item.id
-                    ? "border-[#005bff] bg-[#f0f6ff]"
-                    : "border-[#e3ebf5] bg-white hover:border-[#b8c8dc]"
-                }`}
-              >
-                <span className="text-[11px] font-black uppercase tracking-[0.12em] text-[#7d8aa0]">{item.type}</span>
-                <strong className="mt-1 block truncate text-sm font-black text-[#111827]">{item.title || "Untitled notice"}</strong>
-                <span className="mt-1 block text-xs font-bold text-[#7d8aa0]">{item.visible ? "Visible" : "Hidden"}</span>
-              </button>
-            ))
-          ) : (
-            <div className="rounded-2xl border border-dashed border-[#c8d5e6] p-4 text-sm font-bold text-[#758396]">
-              No notices yet.
+    <>
+      {error && (
+        <p className="pa-warning" role="alert">
+          <Info />
+          {error}
+        </p>
+      )}
+      {versionOnly ? (
+        <VersionForm
+          version={version}
+          change={setVersion}
+          cancel={() => {
+            setVersion(saved.version)
+            setError("")
+          }}
+          submit={() => review("version")}
+          edited={edited}
+        />
+      ) : (
+        <>
+          <header className="pa-heading">
+            <div>
+              <h1>공지 관리</h1>
+              <p>언어별 문구를 작성하고 플러그인에 표시될 내용을 확인하세요.</p>
             </div>
-          )}
-        </aside>
-
-        {selectedItem ? (
-          <div className="grid gap-4 rounded-3xl border border-[#e3ebf5] bg-[#fbfdff] p-5">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-                ID
-                <input
-                  value={selectedItem.id}
-                  onChange={(event) => {
-                    const nextId = event.target.value
-                    const previousId = selectedItem.id
-                    updateItem(previousId, { id: nextId })
-                    setSelectedId(nextId)
+            <button className="pa-btn dark" disabled={!changed} onClick={() => review("notices")}>
+              게시 전 확인 <ArrowRight />
+            </button>
+          </header>
+          <div className="pa-edit">
+            <section className="pa-panel pa-fields">
+              <div className="pa-notice-choice">
+                <select
+                  aria-label="공지 선택"
+                  value={index}
+                  disabled={!item}
+                  onChange={(e) => {
+                    setIndex(+e.target.value)
+                    setError("")
                   }}
-                  className="h-11 rounded-xl border border-[#dfe6ef] bg-white px-3 text-sm font-bold normal-case text-[#111827] outline-none focus:border-[#005bff]"
-                />
-              </label>
-              <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-                Published
-                <input
-                  type="datetime-local"
-                  value={toLocalDateTime(selectedItem.publishedAt)}
-                  onChange={(event) => updateItem(selectedItem.id, { publishedAt: fromLocalDateTime(event.target.value) })}
-                  className="h-11 rounded-xl border border-[#dfe6ef] bg-white px-3 text-sm font-bold normal-case text-[#111827] outline-none focus:border-[#005bff]"
-                />
-              </label>
-              <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-                Type
-                <select
-                  value={selectedItem.type}
-                  onChange={(event) => updateItem(selectedItem.id, { type: event.target.value as NoticeType })}
-                  className="h-11 rounded-xl border border-[#dfe6ef] bg-white px-3 text-sm font-black normal-case text-[#111827] outline-none focus:border-[#005bff]"
                 >
-                  {noticeTypes.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
+                  {items.map((n, i) => (
+                    <option key={i} value={i}>
+                      {n.visible ? "" : "[숨김] "}
+                      {textOf(n, lang, base).title || n.title || "새 공지 " + (i + 1)}
                     </option>
                   ))}
                 </select>
-              </label>
-              <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-                Severity
-                <select
-                  value={selectedItem.severity}
-                  onChange={(event) => updateItem(selectedItem.id, { severity: event.target.value as NoticeSeverity })}
-                  className="h-11 rounded-xl border border-[#dfe6ef] bg-white px-3 text-sm font-black normal-case text-[#111827] outline-none focus:border-[#005bff]"
-                >
-                  {noticeSeverities.map((severity) => (
-                    <option key={severity} value={severity}>
-                      {severity}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-              Title
-              <input
-                value={selectedItem.title}
-                onChange={(event) => updateItem(selectedItem.id, { title: event.target.value })}
-                className="h-11 rounded-xl border border-[#dfe6ef] bg-white px-3 text-sm font-bold normal-case text-[#111827] outline-none focus:border-[#005bff]"
-              />
-            </label>
-
-            <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-              Body
-              <textarea
-                value={selectedItem.body}
-                onChange={(event) => updateItem(selectedItem.id, { body: event.target.value })}
-                rows={3}
-                className="rounded-xl border border-[#dfe6ef] bg-white px-3 py-3 text-sm font-bold leading-6 normal-case text-[#111827] outline-none focus:border-[#005bff]"
-              />
-            </label>
-
-            <label className="grid gap-2 text-xs font-black tracking-[0.12em] text-[#7a828b]">
-              Bullets, one per line
-              <textarea
-                value={selectedItem.bullets.join("\n")}
-                onChange={(event) => updateItem(selectedItem.id, { bullets: event.target.value.split(/\r?\n/).filter(Boolean) })}
-                rows={4}
-                className="rounded-xl border border-[#dfe6ef] bg-white px-3 py-3 text-sm font-bold leading-6 normal-case text-[#111827] outline-none focus:border-[#005bff]"
-              />
-            </label>
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <label className="inline-flex items-center gap-2 text-sm font-black text-[#152033]">
-                <input
-                  type="checkbox"
-                  checked={selectedItem.visible}
-                  onChange={(event) => updateItem(selectedItem.id, { visible: event.target.checked })}
-                  className="size-4"
-                />
-                Visible in plugin
-              </label>
-              <button
-                type="button"
-                onClick={() => deleteNotice(selectedItem.id)}
-                className="inline-flex h-10 items-center justify-center rounded-xl border border-[#ffd2d2] bg-[#fff7f7] px-4 text-sm font-black text-[#c22f2f]"
-              >
-                Delete notice
-              </button>
-            </div>
+                <button className="pa-btn" onClick={add} disabled={items.length >= 24}>
+                  새 공지 <Plus />
+                </button>
+              </div>
+              {!item ? (
+                <p className="pa-empty">등록된 공지가 없습니다. 새 공지를 추가해 주세요.</p>
+              ) : (
+                <>
+                  <div className="pa-langs">
+                    {codes.map((k) => (
+                      <button
+                        key={k}
+                        onClick={() => setLang(k)}
+                        aria-pressed={lang === k}
+                        aria-label={langLabels[k]}
+                      >
+                        <CircleCheck className={complete(textOf(item, k, base)) ? "done" : ""} />
+                        <span>{langLabels[k]}</span>
+                        <b>{k.toUpperCase()}</b>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="pa-notice-options">
+                    <label>
+                      유형
+                      <select
+                        value={item.type}
+                        onChange={(e) => update({ type: e.target.value as NoticeItem["type"] })}
+                      >
+                        {Object.entries(types).map(([v, l]) => (
+                          <option key={v} value={v}>
+                            {l}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      중요도
+                      <select
+                        value={item.severity}
+                        onChange={(e) => update({ severity: e.target.value as NoticeItem["severity"] })}
+                      >
+                        {Object.entries(levels).map(([v, l]) => (
+                          <option key={v} value={v}>
+                            {l}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      게시 일시 · KST
+                      <input
+                        type="datetime-local"
+                        value={kst(item.publishedAt)}
+                        onChange={(e) =>
+                          update({
+                            publishedAt: e.target.value ? new Date(e.target.value + "+09:00").toISOString() : "",
+                          })
+                        }
+                      />
+                    </label>
+                  </div>
+                  <label>
+                    제목
+                    <input
+                      maxLength={140}
+                      value={current.title}
+                      onChange={(e) => translate({ title: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    본문
+                    <textarea
+                      rows={3}
+                      maxLength={900}
+                      value={current.body}
+                      onChange={(e) => translate({ body: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    주요 변경 사항 <small>한 줄에 한 항목씩 최대 8개</small>
+                    <textarea
+                      rows={3}
+                      value={current.bullets.join("\n")}
+                      onChange={(e) => translate({ bullets: e.target.value.split("\n") })}
+                    />
+                  </label>
+                  <div className="pa-visibility">
+                    <button
+                      role="switch"
+                      aria-checked={item.visible}
+                      onClick={() => update({ visible: !item.visible })}
+                    >
+                      <i />
+                      게시 후 플러그인에 표시
+                    </button>
+                    <strong>{finished} / 5개 언어 작성 완료</strong>
+                  </div>
+                  <details>
+                    <summary>공지 ID와 링크 설정</summary>
+                    <label>
+                      공지 ID
+                      <input maxLength={80} value={item.id} onChange={(e) => update({ id: e.target.value })} />
+                    </label>
+                    <label>
+                      연결 주소
+                      <input
+                        type="url"
+                        maxLength={500}
+                        placeholder="https://"
+                        value={item.url || ""}
+                        onChange={(e) => update({ url: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      링크 문구
+                      <input
+                        maxLength={48}
+                        value={item.cta || ""}
+                        onChange={(e) => update({ cta: e.target.value })}
+                      />
+                    </label>
+                  </details>
+                  <button className="pa-delete" onClick={() => setConfirm("delete")}>
+                    <Trash2 />
+                    공지 삭제
+                  </button>
+                </>
+              )}
+            </section>
+            {item && (
+              <aside className="pa-panel pa-review">
+                <h2>
+                  플러그인 미리보기 <b>{lang.toUpperCase()}</b>
+                </h2>
+                <div className="pa-preview">
+                  <PreviewHeader version={saved.version.latest} />
+                  <b>{item.type.toUpperCase()}</b>
+                  {!hasCopy(current) && lang !== base && <small> 기본 언어 표시</small>}
+                  <h3>{current.title || item.title || "제목"}</h3>
+                  <p>{current.body || item.body || "본문"}</p>
+                  <ul>
+                    {(current.bullets.length ? current.bullets : item.bullets).map((v, i) =>
+                      v ? <li key={i}>{v}</li> : null,
+                    )}
+                  </ul>
+                  {item.url && validUrl(item.url) && (
+                    <a href={item.url} rel="noreferrer" target="_blank">
+                      {item.cta || "자세히 보기"} <ArrowUpRight />
+                    </a>
+                  )}
+                </div>
+                <h3>언어별 작성 상태</h3>
+                {codes.map((k) => {
+                  const text = textOf(item, k, base),
+                    ready = complete(text)
+                  return (
+                    <button key={k} onClick={() => setLang(k)} aria-pressed={lang === k}>
+                      {langLabels[k]}
+                      {k === base && <small>기본 언어</small>}
+                      <span className={ready ? "done" : ""}>
+                        {ready ? (
+                          <>
+                            <Check />
+                            완료
+                          </>
+                        ) : hasCopy(text) ? (
+                          "작성 중"
+                        ) : (
+                          "미작성"
+                        )}
+                      </span>
+                    </button>
+                  )
+                })}
+              </aside>
+            )}
           </div>
-        ) : (
-          <div className="rounded-3xl border border-dashed border-[#c8d5e6] bg-[#fbfdff] p-6 text-sm font-bold text-[#758396]">
-            Add a notice to start editing.
+          <p className="pa-notes">
+            공지는 저장 시 바로 반영되며 게시 일시는 표시용입니다. 번역을 지원하지 않는 플러그인에는 기본 언어가
+            표시됩니다.{" "}
+            <a href={url} target="_blank" rel="noreferrer">
+              공개 JSON ↗
+            </a>
+          </p>
+        </>
+      )}
+      {confirm && (
+        <Modal
+          className="pa-modal pa-confirm"
+          title={heading}
+          dismiss={() => {
+            if (!busy) setConfirm(null)
+          }}
+        >
+          <h2>{heading}</h2>
+          <p>{isVersion ? version.latest : item?.title || item?.id || "공지 목록 비우기"}</p>
+          {isDelete ? (
+            <p>공지 게시를 완료하면 공개 목록에서도 삭제됩니다.</p>
+          ) : isVersion ? (
+            <p>설정 화면의 안내만 바뀝니다. 플러그인 빌드는 배포되지 않습니다.</p>
+          ) : (
+            <>
+              <dl>
+                <div>
+                  <dt>공개 대상</dt>
+                  <dd>전체 사용자</dd>
+                </div>
+                <div>
+                  <dt>공개 공지</dt>
+                  <dd>
+                    {items.filter((n) => n.visible).length}개 / 전체 {items.length}개
+                  </dd>
+                </div>
+                <div>
+                  <dt>기본 언어</dt>
+                  <dd>{langLabels[base] || base}</dd>
+                </div>
+                {item && (
+                  <div>
+                    <dt>선택한 공지</dt>
+                    <dd>
+                      {finished}개 언어 · {item.visible ? "공개" : "숨김"}
+                    </dd>
+                  </div>
+                )}
+                {item && (
+                  <div>
+                    <dt>게시 일시</dt>
+                    <dd>{display(item.publishedAt)}</dd>
+                  </div>
+                )}
+              </dl>
+              <p>
+                {items.some((n) => n.visible)
+                  ? "작성한 모든 공지 변경 사항을 저장합니다. 플러그인을 새로 고치거나 캐시가 만료되면 반영됩니다."
+                  : "모든 공지가 사용자에게 보이지 않게 됩니다."}
+              </p>
+            </>
+          )}
+          <div className="pa-actions">
+            <button className="pa-btn" disabled={busy} onClick={() => setConfirm(null)}>
+              돌아가기
+            </button>
+            <button className="pa-btn dark" onClick={save} disabled={busy}>
+              {busy ? "저장 중…" : action}
+              {isDelete ? <Trash2 /> : <Send />}
+            </button>
           </div>
-        )}
+        </Modal>
+      )}
+    </>
+  )
+}
+
+function validUrl(value: string) {
+  try {
+    return new URL(value).protocol === "https:"
+  } catch {
+    return false
+  }
+}
+function PreviewHeader({ version }: { version: string }) {
+  return (
+    <header>
+      <img src="/assets/piger-wordmark.svg" alt="PIGER" />v{version}
+    </header>
+  )
+}
+function VersionForm({
+  version: v,
+  change,
+  cancel,
+  submit,
+  edited,
+}: {
+  version: NoticeVersionInfo
+  change: (v: NoticeVersionInfo) => void
+  cancel: () => void
+  submit: () => void
+  edited: boolean
+}) {
+  function field(key: keyof NoticeVersionInfo, label: string, maxLength = 32) {
+    return (
+      <label>
+        {label}
+        <input value={v[key]} maxLength={maxLength} onChange={(e) => change({ ...v, [key]: e.target.value })} />
+      </label>
+    )
+  }
+  return (
+    <>
+      <header className="pa-heading">
+        <div>
+          <h1>버전 관리</h1>
+          <p>플러그인 설정 하단에 표시할 버전과 업데이트 안내를 관리합니다.</p>
+        </div>
+      </header>
+      <div className="pa-edit">
+        <section className="pa-panel pa-fields">
+          <h2>
+            버전 정보 <b>{v.channel}</b>
+          </h2>
+          <div className="pa-notice-options">
+            {field("latest", "최신 버전")}
+            {field("minimumSupported", "최소 지원 버전")}
+          </div>
+          {field("channel", "배포 채널", 24)}
+          {field("communityUrl", "Figma Community 링크", 500)}
+          <label>
+            업데이트 안내
+            <textarea
+              rows={4}
+              value={v.message}
+              maxLength={220}
+              onChange={(e) => change({ ...v, message: e.target.value })}
+            />
+          </label>
+          <div className="pa-actions">
+            <button className="pa-btn" onClick={cancel}>
+              취소
+            </button>
+            <button className="pa-btn dark" disabled={!edited} onClick={submit}>
+              버전 정보 저장 <Check />
+            </button>
+          </div>
+        </section>
+        <div>
+          <aside className="pa-preview">
+            <h2>플러그인 미리보기</h2>
+            <PreviewHeader version={v.latest} />
+            <h3>업데이트 안내</h3>
+            <p>{v.message}</p>
+            {validUrl(v.communityUrl) && (
+              <a href={v.communityUrl} rel="noreferrer" target="_blank">
+                업데이트하기 <ArrowUpRight />
+              </a>
+            )}
+          </aside>
+          <p className="pa-notes">
+            <Info />이 설정은 플러그인 안의 안내만 바꿉니다. 실제 플러그인 배포는 Figma에서 진행하세요.
+          </p>
+        </div>
       </div>
-    </section>
+    </>
   )
 }

@@ -3,9 +3,10 @@ import { existsSync, mkdirSync } from "node:fs"
 import path from "node:path"
 import { DatabaseSync } from "node:sqlite"
 
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 
 import { FREE_ACCOUNT_BETA_PERIOD_ACTIVE } from "./beta-flags"
+import { isLocaleCode, type LocaleCode } from "./seo"
 
 export const SESSION_COOKIE = "pigma_session"
 const PASSWORD_PREFIX = "scrypt"
@@ -23,6 +24,7 @@ type PaidPlan = "basic" | "pro" | "basic_yearly" | "pro_yearly"
 type ManualPlan = "free" | PaidPlan | "admin"
 
 type UserRow = {
+  web_locale: string | null
   id: string
   name: string
   email: string
@@ -136,17 +138,19 @@ export type AuthUser = {
   createdAt: string
 }
 
-export type AdminUserListItem = AuthUser & {
-  psdUsage: PsdUsageState
+export type AdminUserListItem = Pick<AuthUser, "id" | "name" | "email" | "plan" | "planStatus" | "provider" | "createdAt"> & {
+  locale: string | null
+  psdUsage: Pick<PsdUsageState, "limit" | "used" | "period">
   activeSessions: number
   activePluginTokens: number
-  billingUpdatedAt: string | null
 }
 
 export type RecentPluginActivity = {
   lastFiveMinutes: number
   lastHour: number
   measuredAt: string
+  hours: { start: number; count: number | null }[]
+  languages: { locale: string | null; total: number; active: number }[]
 }
 
 export type GoogleProfile = {
@@ -247,6 +251,17 @@ function migrate(database: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS plugin_tokens_user_id_idx ON plugin_tokens(user_id);
     CREATE INDEX IF NOT EXISTS plugin_tokens_expires_at_idx ON plugin_tokens(expires_at);
 
+    CREATE TABLE IF NOT EXISTS plugin_active_hours (
+      hour INTEGER NOT NULL,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      PRIMARY KEY (hour, user_id)
+    ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS plugin_activity_start (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      hour INTEGER NOT NULL
+    );
+    INSERT OR IGNORE INTO plugin_activity_start VALUES(1, unixepoch() / 3600);
+
     CREATE TABLE IF NOT EXISTS plugin_connection_requests (
       id TEXT PRIMARY KEY,
       secret_hash TEXT NOT NULL,
@@ -284,6 +299,7 @@ function migrate(database: DatabaseSync) {
 
   ensureColumn(database, "users", "password_hash", "ALTER TABLE users ADD COLUMN password_hash TEXT")
   ensureColumn(database, "users", "plan", "ALTER TABLE users ADD COLUMN plan TEXT NOT NULL DEFAULT 'free'")
+  ensureColumn(database, "users", "web_locale", "ALTER TABLE users ADD COLUMN web_locale TEXT")
   ensureColumn(database, "users", "provider", "ALTER TABLE users ADD COLUMN provider TEXT NOT NULL DEFAULT 'email'")
   ensureColumn(database, "users", "google_id", "ALTER TABLE users ADD COLUMN google_id TEXT UNIQUE")
   ensureColumn(database, "users", "avatar_url", "ALTER TABLE users ADD COLUMN avatar_url TEXT")
@@ -719,7 +735,7 @@ export async function createSessionCookie(userId: string, remember = false) {
   })
 }
 
-export async function getCurrentUser() {
+export async function getCurrentUser(preferredLocale?: LocaleCode) {
   const cookieStore = await cookies()
   const token = cookieStore.get(SESSION_COOKIE)?.value
   if (!token) {
@@ -734,7 +750,12 @@ export async function getCurrentUser() {
     LIMIT 1
   `).get(hashToken(token), nowIso()) as UserRow | undefined
 
-  return row ? toUser(row) : null
+  if (!row) return null
+  const locale = preferredLocale || (await headers()).get("x-pigma-locale") || cookieStore.get("pigma-locale")?.value
+  if (locale && isLocaleCode(locale) && row.web_locale !== locale) {
+    getDb().prepare("UPDATE users SET web_locale = ? WHERE id = ?").run(locale, row.id)
+  }
+  return toUser(row)
 }
 
 export async function deleteCurrentSession() {
@@ -798,6 +819,11 @@ export function getUserByPluginAccessToken(token: string) {
   }
 
   database.prepare("UPDATE plugin_tokens SET last_used_at = ? WHERE token_hash = ?").run(timestamp, tokenHash)
+  const hour = Math.floor(Date.parse(timestamp) / 3_600_000)
+  const activity = database
+    .prepare("INSERT OR IGNORE INTO plugin_active_hours (hour, user_id) VALUES (?, ?)")
+    .run(hour, row.id)
+  if (activity.changes) database.prepare("DELETE FROM plugin_active_hours WHERE hour < ?").run(hour - 23)
   return toUser(row)
 }
 
@@ -1157,38 +1183,45 @@ export function getUserByEmail(email: string) {
   return row ? toUser(row) : null
 }
 
-export function listUsersForAdmin(limit = 500): AdminUserListItem[] {
-  const safeLimit = Math.max(1, Math.min(1000, Math.floor(Number(limit) || 500)))
-  const database = getDb()
-  const timestamp = nowIso()
-  const rows = database
+export function listUsersForAdmin(): AdminUserListItem[] {
+  const now = new Date()
+  const timestamp = now.toISOString()
+  const rows = getDb()
     .prepare(
       `
-        SELECT *
-        FROM users
-        ORDER BY datetime(created_at) DESC, email ASC
-        LIMIT ?
-      `,
+    SELECT u.id, u.name, u.email, u.plan, u.plan_status, u.provider, u.created_at, u.web_locale,
+      u.pending_plan, u.pending_plan_effective_at,
+      (SELECT COUNT(*) FROM sessions WHERE user_id = u.id AND expires_at > ?) AS sessions,
+      (SELECT COUNT(*) FROM plugin_tokens WHERE user_id = u.id AND revoked_at IS NULL AND expires_at > ?) AS tokens,
+      (SELECT SUM(amount) FROM psd_usage_events WHERE user_id = u.id AND plan = 'free') AS lifetime,
+      (SELECT SUM(amount) FROM psd_usage_events WHERE user_id = u.id AND period_type = 'year' AND period_key = ?) AS year,
+      (SELECT SUM(amount) FROM psd_usage_events WHERE user_id = u.id AND period_type = 'month' AND period_key = ?) AS month
+    FROM users u ORDER BY u.created_at DESC, u.email ASC
+  `,
     )
-    .all(safeLimit) as UserRow[]
+    .all(timestamp, timestamp, getPsdPeriod("year", now).periodKey, getPsdPeriod("month", now).periodKey) as Array<
+    UserRow & { sessions: number; tokens: number; lifetime: number; year: number; month: number }
+  >
 
   return rows.map((row) => {
-    const user = toUser(row)
-    const activeSessions = database
-      .prepare("SELECT COUNT(*) AS count FROM sessions WHERE user_id = ? AND expires_at > ?")
-      .get(user.id, timestamp) as { count: number } | undefined
-    const activePluginTokens = database
-      .prepare(
-        "SELECT COUNT(*) AS count FROM plugin_tokens WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ?",
-      )
-      .get(user.id, timestamp) as { count: number } | undefined
-
+    const plan = resolvePendingPlan(row, now) || "free"
+    const { limit, period } = getPsdQuotaConfig({ plan, createdAt: row.created_at })
+    const used =
+      period === "day"
+        ? getPsdUsageWithDatabase(getDb(), { id: row.id, plan, createdAt: row.created_at }).used
+        : Math.max(0, Number(row[period]) || 0)
     return {
-      ...user,
-      psdUsage: getPsdUsageWithDatabase(database, user),
-      activeSessions: Number(activeSessions?.count || 0),
-      activePluginTokens: Number(activePluginTokens?.count || 0),
-      billingUpdatedAt: row.billing_updated_at || null,
+      id: row.id,
+      email: row.email,
+      name: row.name || row.email.split("@")[0],
+      provider: row.provider,
+      createdAt: row.created_at,
+      plan,
+      planStatus: row.plan_status || plan,
+      locale: row.web_locale,
+      activeSessions: row.sessions,
+      activePluginTokens: row.tokens,
+      psdUsage: { used, limit, period },
     }
   })
 }
@@ -1196,23 +1229,48 @@ export function listUsersForAdmin(limit = 500): AdminUserListItem[] {
 export function getRecentPluginActivity(): RecentPluginActivity {
   const now = Date.now()
   const measuredAt = new Date(now).toISOString()
-  const fiveMinutesAgo = new Date(now - 5 * 60_000).toISOString()
-  const hourAgo = new Date(now - 60 * 60_000).toISOString()
-
-  const counts = getDb()
+  const hourAgo = new Date(now - 3_600_000).toISOString()
+  const db = getDb()
+  const languageRows = db
     .prepare(
       `
-        SELECT COUNT(DISTINCT CASE WHEN last_used_at >= ? THEN user_id END) AS lastFiveMinutes,
-               COUNT(DISTINCT user_id) AS lastHour
-        FROM plugin_tokens
-        WHERE last_used_at BETWEEN ? AND ?
-          AND revoked_at IS NULL
-          AND expires_at > ?
-      `,
+    SELECT u.web_locale AS locale, COUNT(*) AS total, COUNT(a.user_id) AS active
+    FROM users AS u LEFT JOIN (
+      SELECT DISTINCT user_id FROM plugin_tokens
+      WHERE last_used_at BETWEEN ? AND ? AND revoked_at IS NULL AND expires_at > ?
+    ) AS a ON u.id = a.user_id
+    GROUP BY u.web_locale ORDER BY active DESC, total DESC
+  `,
     )
-    .get(fiveMinutesAgo, hourAgo, measuredAt, measuredAt) as Omit<RecentPluginActivity, "measuredAt">
-
-  return { ...counts, measuredAt }
+    .all(hourAgo, measuredAt, measuredAt) as RecentPluginActivity["languages"]
+  // SQLite rows have a null prototype. React needs plain objects for server-to-client props.
+  const languages = languageRows.map(({ locale, total, active }) => ({ locale, total, active }))
+  const recent = db
+    .prepare(
+      `SELECT COUNT(DISTINCT user_id) AS count FROM plugin_tokens
+    WHERE last_used_at BETWEEN ? AND ? AND revoked_at IS NULL AND expires_at > ?`,
+    )
+    .get(new Date(now - 300_000).toISOString(), measuredAt, measuredAt) as { count: number }
+  const hour = Math.floor(now / 3_600_000)
+  const start = db.prepare("SELECT hour FROM plugin_activity_start WHERE id = 1").get() as { hour: number }
+  const rows = db
+    .prepare(
+      `SELECT hour, COUNT(*) AS count FROM plugin_active_hours
+    WHERE hour BETWEEN ? AND ? GROUP BY hour`,
+    )
+    .all(hour - 23, hour) as { hour: number; count: number }[]
+  const counts = new Map(rows.map((row) => [row.hour, row.count]))
+  const hours = Array.from({ length: 24 }, (_, i) => {
+    const h = hour - 23 + i
+    return { start: h * 3_600_000, count: h < start.hour ? null : (counts.get(h) ?? 0) }
+  })
+  return {
+    lastFiveMinutes: recent.count,
+    lastHour: languages.reduce((n, r) => n + r.active, 0),
+    languages,
+    hours,
+    measuredAt,
+  }
 }
 
 export function setManualUserPlanByEmail(input: { email: string; plan: ManualPlan }) {

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation"
 
-import { getCurrentUser, setManualUserPlanByEmail } from "@/lib/auth"
+import { getCurrentUser, getUserByEmail, setManualUserPlanByEmail } from "@/lib/auth"
 import { isAdminUser } from "@/lib/admin"
 
 const allowedPlans = new Set(["free", "basic", "basic_yearly", "pro", "pro_yearly", "admin"])
@@ -18,8 +18,12 @@ export async function updateManualPlanAction(formData: FormData) {
     redirect("/dashboard")
   }
 
-  const email = String(formData.get("email") || "").trim().toLowerCase()
-  const plan = String(formData.get("plan") || "").trim().toLowerCase()
+  const email = String(formData.get("email") || "")
+    .trim()
+    .toLowerCase()
+  const plan = String(formData.get("plan") || "")
+    .trim()
+    .toLowerCase()
 
   if (!email) {
     redirectWithState({ error: "email", email, plan })
@@ -29,6 +33,11 @@ export async function updateManualPlanAction(formData: FormData) {
     redirectWithState({ error: "plan", email, plan: "pro" })
   }
 
+  const member = getUserByEmail(email)
+  if (!member) redirectWithState({ error: "not-found", email, plan })
+  if (member.id !== formData.get("memberId") || member.plan !== formData.get("previousPlan")) {
+    redirectWithState({ error: "changed", email, plan })
+  }
   const updatedUser = setManualUserPlanByEmail({
     email,
     plan: plan as "free" | "basic" | "basic_yearly" | "pro" | "pro_yearly" | "admin",

@@ -239,7 +239,11 @@ export function normalizeNoticePayload(value: unknown): NoticePayload {
   }
 }
 
-export async function readNoticePayload(): Promise<NoticePayload> {
+export async function readNoticePayload(strict = false): Promise<NoticePayload> {
+  function unreadable() {
+    if (strict) throw new Error("Could not read existing notices.")
+    return createEmptyNoticePayload()
+  }
   const { publicUrl, previousPublicUrl } = resolveNoticeLocation()
   const options: RequestInit = {
     cache: "no-store",
@@ -250,18 +254,20 @@ export async function readNoticePayload(): Promise<NoticePayload> {
     response = await fetch(previousPublicUrl, options).catch(() => null)
   }
   if (!response || !response.ok) {
-    return createEmptyNoticePayload()
+    return response?.status === 404 ? createEmptyNoticePayload() : unreadable()
   }
 
   const text = await response.text()
   if (text.length > maxNoticeBytes) {
-    return createEmptyNoticePayload()
+    return unreadable()
   }
 
   try {
-    return normalizeNoticePayload(JSON.parse(text))
+    const value = JSON.parse(text)
+    if (strict && !Array.isArray(value?.items)) return unreadable()
+    return normalizeNoticePayload(value)
   } catch {
-    return createEmptyNoticePayload()
+    return unreadable()
   }
 }
 

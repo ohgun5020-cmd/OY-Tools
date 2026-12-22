@@ -38,10 +38,19 @@ export async function OPTIONS() {
 export async function GET(request: Request) {
   const user = await getAdminUser(request)
   if (!user) {
-    return NextResponse.json({ error: "Admin authentication is required." }, { status: 401, headers: corsHeaders() })
+    return NextResponse.json(
+      { error: "Admin authentication is required." },
+      { status: 401, headers: corsHeaders() },
+    )
   }
 
-  const payload = await readNoticePayload()
+  const payload = await readNoticePayload(new URL(request.url).searchParams.has("editor")).catch(() => null)
+  if (!payload) {
+    return NextResponse.json(
+      { error: "기존 공지를 불러오지 못했습니다. 다시 시도해 주세요." },
+      { status: 502, headers: corsHeaders() },
+    )
+  }
   return NextResponse.json(
     {
       noticeUrl: getNoticePublicUrl(),
@@ -54,7 +63,10 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   const user = await getAdminUser(request)
   if (!user) {
-    return NextResponse.json({ error: "Admin authentication is required." }, { status: 401, headers: corsHeaders() })
+    return NextResponse.json(
+      { error: "Admin authentication is required." },
+      { status: 401, headers: corsHeaders() },
+    )
   }
 
   let body: unknown
