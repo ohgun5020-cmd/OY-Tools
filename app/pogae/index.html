@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Pogae로 웹페이지 전체 또는 원하는 부분을 복사해 Figma에서 편집하세요. PC와 모바일 화면을 각각의 프레임으로 가져올 수 있습니다.">
+  <link rel="canonical" href="https://pigerplugin.com/pogae">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pigerplugin.com/pogae">
+  <meta property="og:title" content="Pogae by PIGER — Web to Figma">
+  <meta property="og:description" content="PC와 모바일 웹페이지를 복사하고 Figma에서 레이어별로 편집하세요.">
+  <meta property="og:image" content="https://pigerplugin.com/assets/pogae/site/assets/ko-1.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="800">
+  <title>Pogae by PIGER — Web to Figma</title>
+  <link rel="icon" href="/assets/pogae/site/assets/icon-128.png">
+  <link rel="stylesheet" href="/assets/pogae/site/styles.css">
+  <script src="/assets/pogae/site/main.js" defer></script>
+</head>
+<body id="top">
+  <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="mark" viewBox="0 0 38 36"><path d="M1 26 19 17 37 26 19 35Z" fill="#708aff"/><path d="M1 18 19 9 37 18 19 27Z" fill="#b1c0ff"/><path d="M1 10 19 1 37 10 19 19Z" fill="#b7ff94"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.4"/><path d="M7 12h10m-4.3-4.3L17 12l-4.3 4.3"/></g></symbol>
+      <symbol id="spark" viewBox="0 0 24 24"><path d="m11 2.5 2.7 7.7 7.3 2.6-7.2 2.6L11 23l-2.6-7.6L1 12.8l7.5-2.6z" stroke="black" stroke-width="1.8" stroke-linejoin="round" fill="#fff24d"/><path d="M20 0v7m-3.5-3.5h7" stroke="#000" stroke-width="2"/></symbol>
+      <symbol id="eyes" viewBox="0 0 30 23"><g stroke="#000" stroke-width="1.5" fill="#fff"><ellipse cx="8" cy="11.5" rx="6.25" ry="9.75"/><ellipse cx="22" cy="11.5" rx="6.25" ry="9.75"/></g><g fill="#000"><ellipse cx="6.7" cy="13" rx="3.4" ry="5.5"/><ellipse cx="20.7" cy="13" rx="3.4" ry="5.5"/></g></symbol>
+      <symbol id="up" viewBox="0 0 20 20"><path d="M3 17 17 3M3 3h14v14" fill="none" stroke="currentColor" stroke-width="2.3"/></symbol>
+      <symbol id="chrome" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="4.6"/><path d="M12 7.4h9.25M16 14.3 11.2 22.5M8 14.3 3.25 6.1"/></g></symbol>
+      <symbol id="cursor" viewBox="0 0 40 42"><path d="M3 2 36 20l-14 2-6 15Z" fill="#0868fd" stroke="#fff" stroke-linejoin="round" stroke-width="2.8"/></symbol>
+      <symbol id="globe" viewBox="0 0 22 22"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="9.6"/><ellipse cx="11" cy="11" rx="4.3" ry="9.6"/><path d="M1.5 11h19"/></g></symbol>
+      <symbol id="play" viewBox="0 0 20 20"><path d="M4 2 17 10 4 18Z" fill="currentColor"/></symbol>
+      <symbol id="pause" viewBox="0 0 20 20"><path d="M6 3v14m8-14v14" stroke="currentColor" stroke-width="4"/></symbol>
+    </defs>
+  </svg>
+  <a href="#hero" class="skip" data-t="skip">본문 바로가기</a>
+  <aside class="news">
+    <button type="button" data-release class="reel" aria-label="출시 안내" data-label="newsTitle"><span class="ticker" aria-hidden="true"></span></button>
+    <button class="news-switch" type="button" data-label="stopNews" aria-label="공지 멈춤"><svg><use href="#pause"/></svg></button>
+  </aside>
+  <header class="mast">
+    <a class="brand" href="#top" aria-label="Pogae"><svg aria-hidden="true"><use href="#mark"/></svg>Pogae</a>
+    <nav id="links" aria-label="메뉴">
+      <a href="#flow"><span data-t="navFlow">변환 과정</span><i></i></a>
+      <a href="#lab"><span data-t="navLab">편집 체험</span><i></i></a>
+      <a href="#guide"><span data-t="navGuide">사용법</span><i></i></a>
+      <a href="#faq">FAQ<i></i></a>
+      <a href="https://pigerplugin.com/" target="_blank" rel="noopener" class="piger">PIGER <svg><use href="#up"/></svg></a>
+    </nav>
+    <button class="lang" type="button" aria-label="English" lang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span>EN</span></button>
+    <button class="release" data-release type="button"><svg><use href="#chrome"/></svg><span data-t="newsTitle">출시 안내</span></button>
+    <button class="fold" type="button" aria-controls="links" aria-expanded="false" aria-label="메뉴" data-label="menu"><i></i></button>
+  </header>
+  <main>
+    <section id="hero">
+      <div class="intro">
+        <a class="sticker" href="https://pigerplugin.com/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#spark"/></svg>Pogae by PIGER</a>
+        <h1><span data-t="lineA">웹에서 복사하고</span><br><span class="selectword"><i></i><span data-t="highlight">Figma</span><i></i></span><span data-t="lineB">에서 편집하세요</span><span class="dot">.</span></h1>
+        <p class="lead"><span data-t="leadA">웹페이지 전체나 필요한 부분만 레이어로 가져오세요.</span><br><span data-t="leadB">PC와 모바일을 한 번에 복사할 수 있어요.</span></p>
+        <div class="intro-actions">
+          <a class="cta pink" href="#flow"><span data-t="flowCta">변환 과정 보기</span><svg><use href="#eyes"/></svg></a>
+          <a class="cta yellow" href="#lab"><span data-t="labCta">직접 편집해 보기</span><svg><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <div id="flow" role="region" data-label="navFlow" aria-label="변환 과정">
+        <div class="scene" aria-hidden="true">
+          <div class="pipeline"></div>
+          <div class="single"></div>
+        </div>
+        <div class="flow-buttons" role="group" aria-label="단계" data-label="steps"></div>
+        <div class="flow-meta"><p class="flow-copy"></p><button class="toggle" type="button" aria-label="자동 재생 멈춤"><svg><use href="#pause"/></svg></button></div>
+      </div>
+    </section>
+    <section id="lab" class="page-section">
+      <div class="lab-head">
+        <div><span class="stamp yellow">01 / Playground</span><h2><span data-t="labA">레이어 하나만</span><br><span data-t="labB">바꿔 보세요.</span></h2></div>
+        <p data-t="labDesc">제목을 고치거나 배경색을 골라 보세요. 다른 요소는 그대로 남아요. 실제 복사 결과를 바탕으로 만든 편집 예시입니다.</p>
+      </div>
+      <div class="workbench">
+        <div class="canvas">
+          <div class="board">
+            <div class="canvas-title"><span>⌗ &nbsp;Index Studio</span><span>01 / 03</span></div>
+            <div class="poster" data-active="title">
+              <div class="studio"><strong>Index Studio</strong><i></i></div>
+              <div class="poster-content">
+                <button class="poster-type" data-focus="title" type="button" data-label="title" aria-label="제목"><small>EXHIBITION &nbsp; / &nbsp; 01</small><span id="poster-title">Soft Form</span></button>
+                <button class="art" data-focus="art" type="button" data-label="art" aria-label="그래픽"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="controls-top"><b>Layers</b><button type="button" class="reset"><span aria-hidden="true">↺</span> <span data-t="reset">초기화</span></button></div>
+          <label for="name" data-t="title">제목</label>
+          <div class="title-input"><b>T</b><input id="name" maxlength="17" value="Soft Form" autocomplete="off" spellcheck="false"></div>
+          <fieldset><legend data-t="art">그래픽</legend><div class="shapes"></div></fieldset>
+          <fieldset><legend data-t="bg">배경색</legend><div class="swatches"></div></fieldset>
+        </div>
+      </div>
+    </section>
+    <section id="guide" class="page-section">
+      <span class="stamp pink">02 / Quick start</span>
+      <h2 data-t="guideTitle">웹에서 Figma까지.</h2>
+      <div class="guide-layout">
+        <div class="how-steps"></div>
+        <button class="shot" type="button" aria-label="화면 확대" data-label="zoom"><img src="/assets/pogae/site/assets/ko-1.png" alt="PC와 모바일 화면 복사 예시" width="1280" height="800"><span><svg aria-hidden="true"><use href="#up"/></svg></span></button>
+      </div>
+    </section>
+    <section id="faq" class="page-section">
+      <div><span class="stamp sky">03 / FAQ</span><h2 data-t="faqTitle">자주 묻는 질문</h2></div>
+      <div class="questions"></div>
+    </section>
+    <section class="closing">
+      <svg aria-hidden="true"><use href="#mark"/></svg>
+      <h2>Pogae <span>by</span> <a href="https://pigerplugin.com/" target="_blank" rel="noopener"><img src="/assets/pogae/site/assets/piger-wordmark.svg" alt="PIGER"></a></h2>
+      <button class="cta yellow" data-release type="button"><svg aria-hidden="true"><use href="#chrome"/></svg><span data-t="status">Chrome 웹 스토어 심사 중</span></button>
+    </section>
+  </main>
+  <footer>
+    <div><span>© Pogae</span><span data-t="independent">Pogae는 Figma, Inc.와 제휴 관계가 없는 독립 확장 프로그램입니다.</span></div>
+    <a class="privacy" href="https://pigerplugin.com/assets/pogae/privacy.html" data-t="privacy">개인정보처리방침</a>
+    <a href="mailto:ohgun5020@gmail.com" data-t="support">문의하기</a>
+    <a href="#top" class="top" aria-label="맨 위로" data-label="top">↑</a>
+  </footer>
+  <dialog class="announcement" aria-labelledby="release-title">
+    <form method="dialog"><button aria-label="닫기" data-label="close">×</button></form>
+    <span class="stamp yellow">Pogae 0.1.29</span>
+    <h2 id="release-title" data-t="status">Chrome 웹 스토어 심사 중</h2>
+    <p data-t="releaseDesc">Google 심사를 통과하면 Chrome 웹 스토어에서 무료로 설치할 수 있어요. 지금은 아래 예시로 레이어 편집을 체험해 보세요.</p>
+    <a href="#lab" class="cta pink"><span data-t="labCta">직접 편집해 보기</span><svg><use href="#arrow"/></svg></a>
+  </dialog>
+  <dialog class="viewer" data-label="zoom" aria-label="화면 확대">
+    <form method="dialog"><button aria-label="닫기" data-label="close">×</button></form><img alt="">
+  </dialog>
+</body>
+</html>
