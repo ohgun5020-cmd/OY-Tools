@@ -20,6 +20,7 @@ import type content from "./feature-catalog.json"
 import ConversionDemo, { AppLogo } from "./ConversionDemo"
 import BrandArrow from "./BrandArrow"
 import FormatGuide from "./FormatGuide"
+import ProductFilm from "./ProductFilm"
 import type { Guide } from "./format-copy"
 import Modal from "./Modal"
 import { checkout } from "./checkout"
@@ -327,11 +328,15 @@ export default function Landing({ locale, t, user, catalog, beta, guide }: Props
               <span key={part}>{part}</span>
             ))}
           </p>
-          <a className="pg-start" href={FIGMA_PLUGIN_URL} target="_blank" rel="noreferrer">
-            <AppLogo />
-            {t.start}
-            <ArrowUpRight />
-          </a>
+          <div className="pg-intro-actions">
+            <a className="pg-start" href={FIGMA_PLUGIN_URL} target="_blank" rel="noreferrer" aria-label={t.start}>
+              <AppLogo />
+              <span className="pg-start-full">{t.start}</span>
+              <span className="pg-start-short">{t.try}</span>
+              <ArrowUpRight />
+            </a>
+            <ProductFilm locale={locale} t={t} />
+          </div>
           <small>{beta ? t.beta : t.quota}</small>
         </div>
         <ConversionDemo t={t} />

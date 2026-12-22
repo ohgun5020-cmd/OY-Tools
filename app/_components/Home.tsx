@@ -8,6 +8,7 @@ import catalog from "./feature-catalog.json"
 import Landing from "./Landing"
 import "./landing.css"
 import "./format-guide.css"
+import "./film.css"
 
 export default async function Home({ locale }: { locale: LocaleCode }) {
   const user = await getCurrentUser(locale)

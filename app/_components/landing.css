@@ -36,7 +36,7 @@
 .piger-site :where(button) {
   letter-spacing: inherit;
 }
-body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog)) {
+body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog, .pg-film)) {
   overflow: hidden;
 }
 .pg-brand {
@@ -280,14 +280,54 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog)) {
   font-size: 20px;
   min-height: 56px;
 }
-.pg-intro .pg-start {
+.pg-intro-actions {
   position: absolute;
   left: 8.06%;
   top: 75.74%;
   height: 9.65%;
+  width: 85%;
+  display: flex;
+  gap: 1.95cqw;
+  white-space: nowrap;
+}
+.pg-intro-actions > .pg-start {
   min-height: 0;
-  min-width: 44.72%;
+  min-width: 44.72cqw;
   font-size: max(15px, 2.92cqw);
+}
+.pg-start-short {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .piger-site:is(:lang(es), :lang(pt-br), :lang(ja)) .pg-start-full {
+    display: none;
+  }
+  .piger-site:is(:lang(es), :lang(pt-br), :lang(ja)) .pg-start-short {
+    display: inline;
+  }
+}
+.pg-watch {
+  color: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.62em;
+  padding: 0 1.35em;
+  border-radius: 60px;
+  border: 1px solid #71746c;
+  line-height: 1;
+  font-weight: 600;
+  font-size: max(15px, 2.75cqw);
+}
+.pg-watch svg {
+  color: var(--lime);
+  width: 0.92em;
+  height: 0.92em;
+}
+.pg-watch:hover {
+  color: var(--lime);
+  border-color: var(--lime);
+  transform: translateY(-3px);
 }
 .pg-start .app-icon {
   height: 1.24em;
@@ -671,6 +711,13 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog)) {
   .pg-intro p {
     font-size: 4.3cqw;
   }
+  .pg-intro-actions > .pg-start {
+    gap: 0.5em;
+    padding-inline: 1em;
+  }
+  .pg-watch {
+    padding-inline: 1em;
+  }
   .pg-formats strong,
   .pg-tool-list span {
     font-size: 14px;
@@ -790,12 +837,23 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog)) {
   .piger-site:lang(ja) .pg-intro p {
     font-size: 4.45cqw;
   }
-  .pg-intro .pg-start {
+  .pg-intro-actions {
     top: 75.25%;
     height: 13.64%;
     width: 88.2%;
     left: 5.9%;
-    font-size: 4.36cqw;
+    gap: 2.25cqw;
+  }
+  .pg-intro-actions > .pg-start {
+    flex: 1;
+    padding: 0 2.65cqw;
+    font-size: 4.14cqw;
+    gap: 1.66cqw;
+  }
+  .pg-watch {
+    padding-inline: 3.75cqw;
+    font-size: 3.92cqw;
+    gap: 0.45em;
   }
   .pg-intro small {
     left: 0;
