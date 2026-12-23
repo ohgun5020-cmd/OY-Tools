@@ -103,7 +103,10 @@
     locale.setAttribute('aria-expanded',String(open));presentNav(languages,open);
     if(open)showNav(false)
   }
-  locale.addEventListener('click',()=>showLanguages(languages.hidden));
+  locale.addEventListener('click',()=>{
+    showLanguages(languages.hidden);
+    if(!languages.hidden&&document.activeElement!==locale)locale.focus({preventScroll:true});
+  });
   navToggle.addEventListener('click',()=>showNav(menu.hidden));
   document.addEventListener('click',e=>{
     if(!menu.hidden&&!navToggle.contains(e.target)){
@@ -113,8 +116,8 @@
     if(!languages.hidden&&!locale.contains(e.target))showLanguages(false)
   });
   document.addEventListener('keydown',ev=>{
-    if(ev.key==='Escape'&&!menu.hidden){showNav(false);navToggle.focus()}
-    if(ev.key==='Escape'&&!languages.hidden){showLanguages(false);locale.focus()}
+    if(ev.key==='Escape'&&!menu.hidden){showNav(false);navToggle.focus({preventScroll:true})}
+    if(ev.key==='Escape'&&!languages.hidden){showLanguages(false);locale.focus({preventScroll:true})}
   });
   document.addEventListener('focusin',e=>{
     if(!e.target.closest('.mast'))showNav(false);
@@ -124,7 +127,12 @@
     if(!['ArrowDown','ArrowUp'].includes(e.key))return;
     e.preventDefault();showLanguages(true);
     const el=$$('.language-choice'),idx=el.indexOf(document.activeElement);
-    el[idx===-1?(e.key==='ArrowDown'?0:2):(idx+(e.key==='ArrowDown'?1:2))%3].focus()
+    const option=el[idx===-1?(e.key==='ArrowDown'?0:2):(idx+(e.key==='ArrowDown'?1:2))%3];
+    // Keep the page at the current section while navigating the sticky language menu.
+    option.focus({preventScroll:true});
+    const item=option.getBoundingClientRect(),panel=languages.getBoundingClientRect();
+    if(item.top<panel.top)languages.scrollTop+=item.top-panel.top;
+    else if(item.bottom>panel.bottom)languages.scrollTop+=item.bottom-panel.bottom;
   });
   function source(v){return [...v.querySelectorAll('source')].find(s=>!s.media||matchMedia(s.media).matches)?.src}
   function decorate(){
