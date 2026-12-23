@@ -153,6 +153,22 @@
   background: #14151899;
   transform-origin: left;
 }
+/* Leave room for the layer hierarchy, dimensions and color codes. */
+.pg-overview.pg-layer-gallery {
+  width: min(930px, 94vw);
+}
+@media (min-width: 641px) {
+  .pg-layer-gallery .pg-action-example {
+    grid-template-columns: clamp(200px, 31vw, 300px) minmax(0, 1fr) auto;
+  }
+  .pg-layer-gallery .pg-action-copy {
+    font-size: clamp(15px, 1.7vw, 16px);
+    line-height: 1.55;
+  }
+  .pg-layer-gallery [data-playing="true"] strong {
+    color: var(--lime);
+  }
+}
 @media (max-width: 640px) {
   .pg-overview.pg-action-gallery {
     max-height: 92dvh;
@@ -192,6 +208,20 @@
   }
   .pg-action-example[data-playing="true"] strong {
     color: var(--lime);
+  }
+}
+@media (min-width: 480px) and (max-width: 590px) and (min-height: 500px) {
+  .pg-layer-gallery .pg-action-example {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pg-layer-gallery .pg-mini {
+    grid-column: 1 / -1;
+  }
+  .pg-layer-gallery .pg-action-copy {
+    font-size: 15px;
+  }
+  .pg-layer-gallery .pg-action-copy strong {
+    font-size: 18px;
   }
 }
 @media (max-width: 479px) {

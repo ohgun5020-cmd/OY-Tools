@@ -7,18 +7,18 @@
         "actions": [
           {
             "id": "unlock",
-            "title": "잠긴 레이어 해제",
-            "description": "선택한 프레임 안의 잠긴 레이어를 한 번에 풀어요."
+            "title": "잠긴 레이어 한 번에 해제",
+            "description": "레이어를 하나씩 고를 필요 없어요. 프레임만 선택해 안에 있는 모든 레이어의 잠금을 풀어요."
           },
           {
             "id": "detach",
-            "title": "인스턴스 분리",
-            "description": "원본 컴포넌트는 그대로 두고 선택한 버튼만 따로 수정해요."
+            "title": "컴포넌트 한 번에 분리",
+            "description": "선택한 프레임 안의 컴포넌트와 인스턴스를 모두 일반 프레임으로 바꿔요. 중첩된 항목도 함께 분리해요."
           },
           {
             "id": "split",
-            "title": "긴 프레임 나누기",
-            "description": "긴 상세 페이지를 여러 프레임으로 나눠 따로 내보내세요."
+            "title": "PSD 변환 전 긴 프레임 나누기",
+            "description": "높이가 10,000px 이상이면 PSD 변환 중 문제가 생길 수 있어요. 원본은 그대로 두고 긴 프레임을 구간별로 나눠 보세요."
           },
           {
             "id": "rename",
@@ -27,13 +27,13 @@
           },
           {
             "id": "autolayout",
-            "title": "오토레이아웃 해제",
-            "description": "선택한 프레임과 그 안의 레이어를 자유롭게 옮길 수 있게 해요."
+            "title": "오토레이아웃 전체 해제",
+            "description": "전달받은 시안을 수정하기 어렵다면 선택한 프레임과 모든 하위 프레임의 오토레이아웃을 한 번에 풀어 보세요."
           },
           {
             "id": "hidden",
-            "title": "숨긴 레이어 삭제",
-            "description": "선택한 범위에서 눈 아이콘을 꺼 둔 레이어를 지워요."
+            "title": "숨긴 레이어 한 번에 삭제",
+            "description": "작업 중 눈 아이콘을 꺼 둔 레이어를 일일이 찾을 필요 없어요. 선택한 프레임에서 한 번에 지워 파일을 가볍게 만들어요."
           },
           {
             "id": "guides",
@@ -53,13 +53,13 @@
           },
           {
             "id": "button",
-            "title": "버튼 크기 맞춤",
-            "description": "문구가 길어져도 좌우 여백에 맞게 버튼을 늘려요."
+            "title": "문구에 맞는 버튼 황금비 찾기",
+            "description": "글자 크기와 문구 길이에 맞춰 상하좌우 여백을 계산하고 버튼의 폭과 높이를 자동으로 맞춰요."
           },
           {
             "id": "round",
-            "title": "모서리 둥글기 조정",
-            "description": "여러 도형의 모서리를 같은 반경으로 맞춰요."
+            "title": "모서리 둥글기 자동 맞춤",
+            "description": "도형마다 폭과 높이를 계산해 크기와 비율에 어울리도록 모서리를 둥글게 다듬어요."
           },
           {
             "id": "skew",
@@ -68,8 +68,8 @@
           },
           {
             "id": "swatches",
-            "title": "비슷한 색 묶기",
-            "description": "조금씩 다른 선과 면, 글자 색을 한 가지로 통일해요."
+            "title": "비슷한 색을 대표색으로 통일",
+            "description": "비슷한 색을 가장 많이 쓴 색 하나로 묶어 퍼블리싱할 때 일일이 대조해야 할 색상값을 줄여요."
           }
         ]
       },
@@ -215,6 +215,45 @@
         ]
       }
     ],
+    "artwork": {
+      "frame": "프레임 01",
+      "headline": "제목",
+      "image": "이미지",
+      "button": "버튼",
+      "card": "이벤트 카드",
+      "live": "공연",
+      "buy": "예매 ↗",
+      "poster": "포스터",
+      "draft": "시안",
+      "originalHeight": "12,000 px",
+      "partHeight": "4,000 px",
+      "smallButton": {
+        "label": "확인",
+        "width": 83,
+        "height": 44
+      },
+      "largeButton": {
+        "label": "티켓 예매",
+        "width": 140,
+        "height": 55
+      },
+      "unlock": {
+        "command": "전체 해제",
+        "result": "3개 해제"
+      },
+      "detach": {
+        "command": "모두 분리",
+        "result": "3개 분리"
+      },
+      "autolayout": {
+        "command": "전체 해제",
+        "result": "3개 해제"
+      },
+      "hidden": {
+        "command": "2개 삭제",
+        "result": "2개 삭제됨"
+      }
+    },
     "steps": [
       {
         "title": "파일 선택",
@@ -287,18 +326,18 @@
         "actions": [
           {
             "id": "unlock",
-            "title": "Unlock layers",
-            "description": "Unlock all locked layers inside a selected frame."
+            "title": "Unlock every layer at once",
+            "description": "Select a frame to unlock all the layers inside it. No need to select them one by one."
           },
           {
             "id": "detach",
-            "title": "Detach instances",
-            "description": "Edit a single button without changing its main component."
+            "title": "Detach all components",
+            "description": "Turn every component and instance in the selected frame into a regular frame, including nested ones."
           },
           {
             "id": "split",
-            "title": "Split long frames",
-            "description": "Divide a long page into frames you can export separately."
+            "title": "Split tall frames before PSD export",
+            "description": "Designs 10,000 px tall or more can cause issues during PSD export. Split the design into sections while keeping the original frame intact."
           },
           {
             "id": "rename",
@@ -307,13 +346,13 @@
           },
           {
             "id": "autolayout",
-            "title": "Remove auto layout",
-            "description": "Free the items in a frame so you can move them individually."
+            "title": "Remove all auto layout",
+            "description": "Editing someone else’s design? Remove auto layout from the selected frame and every nested frame in one go."
           },
           {
             "id": "hidden",
-            "title": "Delete hidden layers",
-            "description": "Remove hidden layers from the selection and keep visible artwork."
+            "title": "Delete hidden layers in bulk",
+            "description": "Select a frame to delete all its hidden layers at once. Reduce file size without tracking down each layer."
           },
           {
             "id": "guides",
@@ -333,13 +372,13 @@
           },
           {
             "id": "button",
-            "title": "Fit buttons to text",
-            "description": "Resize a button to give longer labels room on both sides."
+            "title": "Fit buttons to their labels",
+            "description": "Automatically adjust the button’s padding, width and height to match the font size and label length."
           },
           {
             "id": "round",
-            "title": "Match corner radii",
-            "description": "Set the same radius across several shapes."
+            "title": "Auto-size corner radii",
+            "description": "Each shape gets a corner radius based on its width and height for a balanced, modern look."
           },
           {
             "id": "skew",
@@ -348,8 +387,8 @@
           },
           {
             "id": "swatches",
-            "title": "Group similar colors",
-            "description": "Use one color for near-identical fills, strokes, and text."
+            "title": "Merge similar colors",
+            "description": "Use the most common shade in each group of similar colors. Developers have fewer color codes to compare when building the page."
           }
         ]
       },
@@ -495,6 +534,45 @@
         ]
       }
     ],
+    "artwork": {
+      "frame": "Frame 01",
+      "headline": "Headline",
+      "image": "Artwork",
+      "button": "Button",
+      "card": "Event card",
+      "live": "Live",
+      "buy": "Buy ↗",
+      "poster": "Poster",
+      "draft": "Draft",
+      "originalHeight": "12,000 px",
+      "partHeight": "4,000 px",
+      "smallButton": {
+        "label": "Go",
+        "width": 75,
+        "height": 41
+      },
+      "largeButton": {
+        "label": "Get tickets",
+        "width": 163,
+        "height": 52
+      },
+      "unlock": {
+        "command": "Unlock all",
+        "result": "3 unlocked"
+      },
+      "detach": {
+        "command": "Detach all",
+        "result": "3 detached"
+      },
+      "autolayout": {
+        "command": "Remove all",
+        "result": "3 removed"
+      },
+      "hidden": {
+        "command": "Delete 2",
+        "result": "2 deleted"
+      }
+    },
     "steps": [
       {
         "title": "Choose a file",
@@ -567,18 +645,18 @@
         "actions": [
           {
             "id": "unlock",
-            "title": "ロックを解除",
-            "description": "選択したフレーム内のレイヤーをまとめてロック解除します。"
+            "title": "レイヤーのロックを一括解除",
+            "description": "レイヤーを一つずつ選ぶ必要はありません。フレームを選ぶだけで、中のロックをまとめて解除できます。"
           },
           {
             "id": "detach",
-            "title": "インスタンスを切り離す",
-            "description": "元のコンポーネントを変えずにボタンだけを編集します。"
+            "title": "コンポーネントを一括でフレームに変換",
+            "description": "選択したフレーム内のコンポーネントとインスタンスを、入れ子になったものも含めて通常のフレームに変換します。"
           },
           {
             "id": "split",
-            "title": "長いフレームを分割",
-            "description": "縦長のページを分けて個別に書き出せます。"
+            "title": "PSD書き出し前に縦長のフレームを分割",
+            "description": "高さが10,000px以上のデザインは、PSD書き出し時に問題が起きることがあります。元のフレームを残したまま、セクションごとに分割できます。"
           },
           {
             "id": "rename",
@@ -587,13 +665,13 @@
           },
           {
             "id": "autolayout",
-            "title": "自動レイアウトを解除",
-            "description": "フレーム内の要素を個別に動かせるようにします。"
+            "title": "オートレイアウトを一括解除",
+            "description": "引き継いだデザインを編集しづらいときは、選択したフレームとすべての子フレームのオートレイアウトをまとめて解除できます。"
           },
           {
             "id": "hidden",
-            "title": "非表示レイヤーを削除",
-            "description": "選択範囲にある非表示のレイヤーだけを削除します。"
+            "title": "非表示レイヤーを一括削除",
+            "description": "作業中に隠したレイヤーを一つずつ探す必要はありません。選択したフレーム内の非表示レイヤーをまとめて削除し、ファイルを軽くします。"
           },
           {
             "id": "guides",
@@ -613,13 +691,13 @@
           },
           {
             "id": "button",
-            "title": "ボタンの幅を調整",
-            "description": "文言が長くなっても左右の余白を確保します。"
+            "title": "文字に合わせてボタンのサイズを調整",
+            "description": "文字の大きさとラベルの長さから上下左右の余白を計算し、ボタンの幅と高さを自動で調整します。"
           },
           {
             "id": "round",
-            "title": "角丸を統一",
-            "description": "選択した図形の角の半径をそろえます。"
+            "title": "図形のサイズに合わせて角丸を調整",
+            "description": "それぞれの図形の幅と高さから角丸の半径を計算し、バランスのよい丸みに仕上げます。"
           },
           {
             "id": "skew",
@@ -628,8 +706,8 @@
           },
           {
             "id": "swatches",
-            "title": "近い色をまとめる",
-            "description": "わずかに異なる塗りや線、文字の色を統一します。"
+            "title": "近い色を代表色に統一",
+            "description": "似た色をグループごとに最もよく使われている色に統一し、実装時に確認するカラーコードを減らします。"
           }
         ]
       },
@@ -775,6 +853,45 @@
         ]
       }
     ],
+    "artwork": {
+      "frame": "フレーム01",
+      "headline": "見出し",
+      "image": "画像",
+      "button": "ボタン",
+      "card": "イベントカード",
+      "live": "ライブ",
+      "buy": "購入↗",
+      "poster": "ポスター",
+      "draft": "下書き",
+      "originalHeight": "12,000 px",
+      "partHeight": "4,000 px",
+      "smallButton": {
+        "label": "進む",
+        "width": 84,
+        "height": 43
+      },
+      "largeButton": {
+        "label": "予約する",
+        "width": 141,
+        "height": 54
+      },
+      "unlock": {
+        "command": "一括解除",
+        "result": "3件解除"
+      },
+      "detach": {
+        "command": "一括解除",
+        "result": "3件解除"
+      },
+      "autolayout": {
+        "command": "一括解除",
+        "result": "3件解除"
+      },
+      "hidden": {
+        "command": "2件削除",
+        "result": "2件削除済み"
+      }
+    },
     "steps": [
       {
         "title": "ファイルを選択",
@@ -847,18 +964,18 @@
         "actions": [
           {
             "id": "unlock",
-            "title": "Desbloquear capas",
-            "description": "Desbloquea todas las capas del marco seleccionado."
+            "title": "Desbloquear todas las capas",
+            "description": "Selecciona solo el marco y desbloquea todas sus capas sin tener que elegirlas una por una."
           },
           {
             "id": "detach",
-            "title": "Separar instancias",
-            "description": "Edita un botón sin cambiar el componente principal."
+            "title": "Desvincular todos los componentes",
+            "description": "Convierte en marcos normales todos los componentes e instancias del marco seleccionado, incluidos los anidados."
           },
           {
             "id": "split",
-            "title": "Dividir marcos largos",
-            "description": "Divide una página larga en marcos que puedas exportar por separado."
+            "title": "Dividir marcos antes de exportar a PSD",
+            "description": "Los diseños de 10 000 px de alto o más pueden dar problemas al exportarlos a PSD. Divide el marco en secciones sin modificar el original."
           },
           {
             "id": "rename",
@@ -867,13 +984,13 @@
           },
           {
             "id": "autolayout",
-            "title": "Quitar diseño automático",
-            "description": "Mueve cada elemento del marco por separado."
+            "title": "Quitar el diseño automático",
+            "description": "¿Editas un diseño de otra persona? Quita el diseño automático del marco seleccionado y de todos los marcos anidados a la vez."
           },
           {
             "id": "hidden",
-            "title": "Borrar capas ocultas",
-            "description": "Elimina solo las capas ocultas de la selección."
+            "title": "Eliminar capas ocultas en bloque",
+            "description": "Reduce el peso del archivo. Elimina las capas ocultas del marco seleccionado sin buscarlas una por una."
           },
           {
             "id": "guides",
@@ -893,13 +1010,13 @@
           },
           {
             "id": "button",
-            "title": "Ajustar botones",
-            "description": "Adapta el ancho del botón al texto y conserva los márgenes."
+            "title": "Ajustar el botón al texto",
+            "description": "El ancho, la altura y el espacio interior del botón se ajustan al tamaño de la fuente y a la longitud del texto."
           },
           {
             "id": "round",
-            "title": "Igualar esquinas",
-            "description": "Aplica el mismo radio a varias formas."
+            "title": "Redondear esquinas automáticamente",
+            "description": "El radio se adapta al ancho y la altura de cada forma para darle un acabado moderno y equilibrado."
           },
           {
             "id": "skew",
@@ -908,8 +1025,8 @@
           },
           {
             "id": "swatches",
-            "title": "Agrupar colores similares",
-            "description": "Unifica tonos casi idénticos en rellenos, trazos y texto."
+            "title": "Unificar tonos similares",
+            "description": "Cada grupo de tonos similares adopta el color más usado. Así tendrás menos códigos HEX que comparar al implementar el diseño."
           }
         ]
       },
@@ -1055,6 +1172,45 @@
         ]
       }
     ],
+    "artwork": {
+      "frame": "Marco 01",
+      "headline": "Título",
+      "image": "Imagen",
+      "button": "Botón",
+      "card": "Tarjeta de evento",
+      "live": "Hoy",
+      "buy": "Ver ↗",
+      "poster": "Póster",
+      "draft": "Borrador",
+      "originalHeight": "12 000 px",
+      "partHeight": "4000 px",
+      "smallButton": {
+        "label": "Ver",
+        "width": 78,
+        "height": 41
+      },
+      "largeButton": {
+        "label": "Entradas",
+        "width": 147,
+        "height": 52
+      },
+      "unlock": {
+        "command": "Desbloquear",
+        "result": "3 capas"
+      },
+      "detach": {
+        "command": "Desvincular",
+        "result": "3 marcos"
+      },
+      "autolayout": {
+        "command": "Quitar todo",
+        "result": "3 marcos"
+      },
+      "hidden": {
+        "command": "Eliminar 2",
+        "result": "2 eliminadas"
+      }
+    },
     "steps": [
       {
         "title": "Elige el archivo",
@@ -1127,18 +1283,18 @@
         "actions": [
           {
             "id": "unlock",
-            "title": "Desbloquear camadas",
-            "description": "Desbloqueie todas as camadas do quadro selecionado."
+            "title": "Desbloquear todas as camadas",
+            "description": "Selecione apenas o quadro para desbloquear todas as camadas dentro dele, sem precisar escolher uma por uma."
           },
           {
             "id": "detach",
-            "title": "Desvincular instâncias",
-            "description": "Edite um botão sem alterar o componente principal."
+            "title": "Desvincular todos os componentes",
+            "description": "Converta todos os componentes e instâncias do quadro selecionado em quadros comuns, inclusive os aninhados."
           },
           {
             "id": "split",
-            "title": "Dividir quadros longos",
-            "description": "Separe uma página longa em quadros para exportá-los individualmente."
+            "title": "Dividir quadros antes de exportar para PSD",
+            "description": "Em designs com 10.000 px de altura ou mais, a exportação para PSD pode falhar. Divida o quadro em seções sem alterar o original."
           },
           {
             "id": "rename",
@@ -1147,13 +1303,13 @@
           },
           {
             "id": "autolayout",
-            "title": "Remover layout automático",
-            "description": "Mova cada elemento do quadro de forma independente."
+            "title": "Remover o layout automático",
+            "description": "Vai editar o design de outra pessoa? Remova de uma só vez o layout automático do quadro selecionado e de todos os quadros internos."
           },
           {
             "id": "hidden",
-            "title": "Excluir camadas ocultas",
-            "description": "Apague apenas as camadas ocultas da seleção."
+            "title": "Excluir camadas ocultas em lote",
+            "description": "Deixe o arquivo mais leve. Exclua as camadas ocultas do quadro selecionado sem precisar procurar uma por uma."
           },
           {
             "id": "guides",
@@ -1173,13 +1329,13 @@
           },
           {
             "id": "button",
-            "title": "Ajustar botões",
-            "description": "Adapte a largura do botão ao texto mantendo as margens."
+            "title": "Ajustar o botão ao texto",
+            "description": "A largura, a altura e o espaçamento interno do botão se ajustam ao tamanho da fonte e ao comprimento do texto."
           },
           {
             "id": "round",
-            "title": "Igualar cantos",
-            "description": "Aplique o mesmo raio a várias formas."
+            "title": "Arredondar os cantos automaticamente",
+            "description": "O raio se adapta à largura e à altura de cada forma para dar um acabamento moderno e equilibrado."
           },
           {
             "id": "skew",
@@ -1188,8 +1344,8 @@
           },
           {
             "id": "swatches",
-            "title": "Agrupar cores semelhantes",
-            "description": "Unifique tons quase idênticos nos textos, traços e preenchimentos."
+            "title": "Unificar tons semelhantes",
+            "description": "Cada grupo de tons semelhantes adota a cor mais usada. Assim, há menos códigos HEX para conferir ao implementar o design."
           }
         ]
       },
@@ -1335,6 +1491,45 @@
         ]
       }
     ],
+    "artwork": {
+      "frame": "Quadro 01",
+      "headline": "Título",
+      "image": "Imagem",
+      "button": "Botão",
+      "card": "Card do evento",
+      "live": "Hoje",
+      "buy": "Ver ↗",
+      "poster": "Pôster",
+      "draft": "Rascunho",
+      "originalHeight": "12.000 px",
+      "partHeight": "4.000 px",
+      "smallButton": {
+        "label": "Ver",
+        "width": 78,
+        "height": 41
+      },
+      "largeButton": {
+        "label": "Ingressos",
+        "width": 155,
+        "height": 55
+      },
+      "unlock": {
+        "command": "Desbloquear",
+        "result": "3 camadas"
+      },
+      "detach": {
+        "command": "Desvincular",
+        "result": "3 quadros"
+      },
+      "autolayout": {
+        "command": "Remover tudo",
+        "result": "3 quadros"
+      },
+      "hidden": {
+        "command": "Excluir 2",
+        "result": "2 excluídas"
+      }
+    },
     "steps": [
       {
         "title": "Escolha um arquivo",

@@ -11,11 +11,13 @@ const duration = 3600
 
 function Preview({
   id,
+  artwork,
   active,
   playing,
   finish,
 }: {
   id: string
+  artwork: typeof catalog.ko.artwork
   active: boolean
   playing: boolean
   finish: () => void
@@ -45,7 +47,7 @@ function Preview({
   const showProgress = active && (playing || phase > 0)
   return (
     <span className="pg-mini">
-      <ActionArtwork action={id} p={showProgress ? phase : 0.93} />
+      <ActionArtwork action={id} labels={artwork} p={showProgress ? phase : 0.93} />
       {showProgress && <span className="pg-mini-time" style={{ transform: "scaleX(" + phase + ")" }} />}
     </span>
   )
@@ -54,11 +56,12 @@ function Preview({
 type Props = {
   title: string
   t: LandingCopy
+  artwork: typeof catalog.ko.artwork
   blocks: typeof catalog.ko.tools
   close: () => void
 }
 
-export default function ActionExamples({ title, t, blocks, close }: Props) {
+export default function ActionExamples({ title, t, blocks, artwork, close }: Props) {
   const header = useRef<HTMLElement>(null)
   const visible = useRef<string[]>([])
   const [track, setTrack] = useState({ id: "", run: 0 })
@@ -200,6 +203,7 @@ export default function ActionExamples({ title, t, blocks, close }: Props) {
               >
                 <Preview
                   id={id}
+                  artwork={artwork}
                   key={active ? track.run : "still"}
                   active={active}
                   playing={active && !paused && inFront}

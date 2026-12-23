@@ -78,3 +78,19 @@ test("each language offers the same public examples and plans", () => {
     )
   }
 })
+
+test("localized layer demos keep the frame totals and button examples consistent", () => {
+  const numberIn = (label) => Number(label.replace(/\D/g, ""))
+  for (const [locale, { artwork }] of Object.entries(catalog)) {
+    for (const id of ["unlock", "detach", "autolayout", "hidden"]) {
+      const { command, result } = artwork[id]
+      assert.ok(command.trim() && result.trim(), locale + " " + id)
+      assert.equal(numberIn(result), id === "hidden" ? 2 : 3, locale + " " + id)
+    }
+    assert.ok(numberIn(artwork.originalHeight) >= 10000, locale)
+    assert.equal(numberIn(artwork.originalHeight), 3 * numberIn(artwork.partHeight), locale)
+    const { smallButton, largeButton } = artwork
+    assert.ok(largeButton.label.length > smallButton.label.length, locale)
+    assert.ok(largeButton.width > smallButton.width && largeButton.height > smallButton.height, locale)
+  }
+})

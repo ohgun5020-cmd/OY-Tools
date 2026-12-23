@@ -74,10 +74,15 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
         </div>
       </section>
       {which !== null && (
-        <Modal title={tools[which].title} className="pg-overview pg-action-gallery" dismiss={close}>
+        <Modal
+          title={tools[which].title}
+          className={"pg-overview pg-action-gallery" + (tools[which].groups.includes("layers") ? " pg-layer-gallery" : "")}
+          dismiss={close}
+        >
           <ActionExamples
             title={tools[which].title}
             t={t}
+            artwork={catalog.artwork}
             blocks={catalog.tools.filter((block) => tools[which].groups.includes(block.group))}
             close={close}
           />
