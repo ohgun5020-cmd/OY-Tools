@@ -10,11 +10,12 @@ import {
   Menu,
   Minus,
   MoveRight,
+  PenLine,
   Plus,
   RotateCcw,
   Type,
 } from "lucide-react"
-import { useRef, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import type { LandingCopy } from "./landing-copy"
 
 export function AppLogo({ ps = false }: { ps?: boolean }) {
@@ -35,16 +36,63 @@ const zoomSteps = [50, 65, 75, 86, 100, 115, 130]
 
 export default function ConversionDemo({ t }: { t: LandingCopy }) {
   const [ps, setPs] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [title, setTitle] = useState("Loop")
+  const headline = title.trim() || "Loop"
+  const titleField = useRef<HTMLInputElement>(null)
+  const editButton = useRef<HTMLButtonElement>(null)
+  const titleRef = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!editing) return
+    titleField.current?.focus({ preventScroll: true })
+    titleField.current?.select()
+  }, [editing])
   const [zoom, setZoom] = useState(3)
   const [hidden, setHidden] = useState<number[]>([])
   const [active, setActive] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null)
   const action = ps ? t.original : t.toPsd
+  const titleVisible = !hidden.includes(0)
+
+  // Measure the unscaled text so zooming and dragging do not change the fit.
+  useEffect(() => {
+    const line = titleRef.current
+    const word = line?.firstElementChild
+    if (!line || !(word instanceof HTMLElement) || !editing) return
+    const fit = () => {
+      const ratio = Math.min(1, line.clientWidth / Math.max(1, word.offsetWidth))
+      word.style.transform = "scale(" + ratio + ")"
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(word)
+    observer.observe(line)
+    return () => {
+      observer.disconnect()
+      word.style.removeProperty("transform")
+    }
+  }, [editing, headline, titleVisible])
+
+  function editTitle() {
+    setActive(0)
+    setHidden((old) => old.filter((index) => index !== 0))
+    setTitle("Live")
+    setEditing(true)
+  }
+
+  function resetTitle() {
+    setTitle("Loop")
+    setEditing(false)
+    setHidden((old) => old.filter((index) => index !== 0))
+    requestAnimationFrame(() => editButton.current?.focus({ preventScroll: true }))
+  }
   function toggle() {
     setOffset({ x: 0, y: 0 })
     setHidden([])
     setActive(1)
+    setEditing(false)
+    setTitle("Loop")
     setPs(!ps)
   }
   return (
@@ -52,6 +100,7 @@ export default function ConversionDemo({ t }: { t: LandingCopy }) {
       <div className="pg-file">
         <AppLogo ps={ps} />
         Loop_01.{ps ? "psd" : "fig"}
+        {ps && <span>{t.example}</span>}
       </div>
       <div className="pg-zoom">
         <button disabled={!zoom} aria-label={t.zoomOut} onClick={() => setZoom(zoom - 1)}>
@@ -113,9 +162,9 @@ export default function ConversionDemo({ t }: { t: LandingCopy }) {
                 LOOP® <span>SOUND FESTIVAL</span>
               </span>
             )}
-            {!hidden.includes(0) && (
-              <span className="pg-loop">
-                Loop<sup>®</sup>
+            {titleVisible && (
+              <span ref={titleRef} className={editing ? "pg-loop pg-new-title" : "pg-loop"}>
+                <span>{headline}</span><sup>®</sup>
               </span>
             )}
             {!hidden.includes(1) && (
@@ -204,10 +253,45 @@ export default function ConversionDemo({ t }: { t: LandingCopy }) {
                 <i key="bg" />,
               ][i]
             }
-            {name}
+            <span className="pg-layer-name">{i === 0 ? headline : name}</span>
             {i === 3 && <LockKeyhole />}
           </button>
         ))}
+        {ps && (
+          <div className="pg-edit-layer">
+            {editing ? (
+              <>
+                <input
+                  ref={titleField}
+                  aria-label={t.titleInput}
+                  value={title}
+                  maxLength={8}
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(event) => {
+                    setHidden((old) => old.filter((i) => i !== 0))
+                    setActive(0)
+                    setTitle(event.currentTarget.value)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing) return
+                    if (event.key === "Escape") resetTitle()
+                    if (event.key === "Enter") event.currentTarget.blur()
+                  }}
+                  onBlur={() => { if (!title.trim()) setTitle("Loop") }}
+                />
+                <button type="button" aria-label={t.resetTitle} title={t.resetTitle} onClick={resetTitle}>
+                  <RotateCcw />
+                </button>
+              </>
+            ) : (
+              <button type="button" ref={editButton} onClick={editTitle}>
+                <PenLine />
+                {t.editTitle}
+              </button>
+            )}
+          </div>
+        )}
       </div>
       <button className="pg-convert" onClick={toggle} aria-label={action}>
         <span>

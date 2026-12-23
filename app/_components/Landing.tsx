@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import {
   ArrowUpRight,
   Check,
@@ -22,11 +22,13 @@ import BrandArrow from "./BrandArrow"
 import FormatGuide from "./FormatGuide"
 import ProductFilm from "./ProductFilm"
 import type { Guide } from "./format-copy"
+import ActionExamples from "./ActionExamples"
 import Modal from "./Modal"
 import { checkout } from "./checkout"
 
 type Props = {
   locale: LocaleCode
+  sample: ReactNode
   t: LandingCopy
   catalog: typeof content.ko
   guide: Guide
@@ -62,6 +64,9 @@ function Header({ locale, t, user }: Pick<Props, "locale" | "t" | "user">) {
   const close = () => setOpen(false)
   const nav = (
     <>
+      <a href="#sample" onClick={close}>
+        {t.sample}
+      </a>
       <a href="#features" onClick={close}>
         {t.features}
       </a>
@@ -151,7 +156,7 @@ function Pricing({ t, locale, beta, catalog }: Pick<Props, "t" | "locale" | "bet
   return (
     <section className="pg-pricing" id="pricing">
       <div className="pg-container">
-        <p className="pg-index">02　/　{t.pricing}</p>
+        <p className="pg-index">03　/　{t.pricing}</p>
         <h2>{t.planTitle}</h2>
         <div className="pg-plans">
           {(["free", "basic", "pro"] as const).map((key, i) => {
@@ -182,7 +187,7 @@ function Pricing({ t, locale, beta, catalog }: Pick<Props, "t" | "locale" | "bet
           </p>
         )}
         <div className="pg-price-note">
-          <span>{beta ? t.beta : t.quota}</span>
+          <span>{beta ? t.beta : t.quota} {t.paidNote}</span>
           <button onClick={() => setCompare(true)} aria-haspopup="dialog">
             {t.learn} <ArrowUpRight />
           </button>
@@ -235,13 +240,13 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
   const tools = [
     { icon: Layers, title: t.layers, info: t.layersInfo, groups: ["layers", "align", "share"] },
     { icon: SpellCheck, title: t.text, info: t.textInfo, groups: ["audit", "text"] },
-    { icon: ImageIcon, title: t.image, info: t.imageInfo, groups: ["image", "generate", "video"] },
+    { icon: ImageIcon, title: t.image, info: t.imageInfo, groups: ["image", "retouch", "video"] },
   ]
   const close = () => setWhich(null)
   return (
     <>
       <section id="features" className="pg-features pg-container">
-        <p className="pg-index">01　/　{t.features}</p>
+        <p className="pg-index">02　/　{t.features}</p>
         <h2>{t.tools}</h2>
         <div className="pg-feature-content">
           <div className="pg-chip-art">
@@ -279,26 +284,13 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
         </div>
       </section>
       {which !== null && (
-        <Modal title={tools[which].title} className="pg-overview" dismiss={close}>
-          <header>
-            <h2>{tools[which].title}</h2>
-            <button onClick={close} aria-label={t.close}>
-              <X />
-            </button>
-          </header>
-          {catalog.tools
-            .filter((block) => tools[which].groups.includes(block.group))
-            .map((block) => (
-              <section key={block.group}>
-                <h3>{block.title}</h3>
-                {block.actions.map((a) => (
-                  <p key={a.title}>
-                    <strong>{a.title}</strong>
-                    {a.description}
-                  </p>
-                ))}
-              </section>
-            ))}
+        <Modal title={tools[which].title} className="pg-overview pg-action-gallery" dismiss={close}>
+          <ActionExamples
+            title={tools[which].title}
+            t={t}
+            blocks={catalog.tools.filter((block) => tools[which].groups.includes(block.group))}
+            close={close}
+          />
           <a className="pg-start" href={FIGMA_PLUGIN_URL} target="_blank" rel="noreferrer">
             <AppLogo />
             {t.start}
@@ -310,7 +302,7 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
   )
 }
 
-export default function Landing({ locale, t, user, catalog, beta, guide }: Props) {
+export default function Landing({ locale, t, user, catalog, beta, guide, sample }: Props) {
   return (
     <main className="piger-site" id="top" lang={locale}>
       <Header locale={locale} t={t} user={user} />
@@ -342,11 +334,12 @@ export default function Landing({ locale, t, user, catalog, beta, guide }: Props
         <ConversionDemo t={t} />
       </div>
       <FormatGuide t={t} guide={guide} catalog={catalog} />
+      {sample}
       <Features t={t} catalog={catalog} />
       <Pricing locale={locale} t={t} beta={beta} catalog={catalog} />
       <section className="pg-container pg-pogae" id="pogae" aria-labelledby="pogae-title">
         <div>
-          <p className="pg-index">03　/　{t.pogae.category}</p>
+          <p className="pg-index">04　/　{t.pogae.category}</p>
           <h2 id="pogae-title">
             <svg viewBox="0 0 38 36" aria-hidden="true">
               <path d="M1 26 19 17 37 26 19 35Z" fill="#708aff" />

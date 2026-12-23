@@ -19,11 +19,11 @@ function PigmaLogo({ className = "" }: { className?: string }) {
 export function SimpleSiteHeader() {
   return (
     <header className="border-b border-black/5 bg-white">
-      <div className="mx-auto flex h-20 max-w-[1120px] items-center justify-between px-6 sm:px-10">
-        <a href="/" className="inline-flex items-center" aria-label="PIGER home">
+      <div className="mx-auto flex min-h-20 max-w-[1120px] flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-10">
+        <a href="/" className="inline-flex shrink-0 items-center" aria-label="PIGER home">
           <PigmaLogo className="h-[18px] w-auto" />
         </a>
-        <nav className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 text-sm font-bold text-[#111]">
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold text-[#111] sm:justify-end sm:gap-x-6">
           <a href="/psd-export" className="transition hover:text-[#005bff]">
             PSD Export
           </a>
@@ -54,7 +54,7 @@ export function SimpleSiteFooter() {
       <div className="mx-auto flex max-w-[1120px] flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-2">
           <PigmaLogo className="h-[18px] w-auto" />
-          <p>PSD to Figma-ready conversion and design workflow tools.</p>
+          <p>Export layered PSD files from Figma and bring them back for editing.</p>
           <p className="max-w-[520px] text-xs leading-5 text-[#8a9096]">
             PIGER is an independent product and is not affiliated with, endorsed by, or sponsored by Figma,
             Adobe, or any related companies.

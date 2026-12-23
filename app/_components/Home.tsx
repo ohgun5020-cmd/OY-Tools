@@ -6,6 +6,7 @@ import { copy } from "./landing-copy"
 import { guides } from "./format-copy"
 import catalog from "./feature-catalog.json"
 import Landing from "./Landing"
+import PsdSample from "./PsdSample"
 import "./landing.css"
 import "./format-guide.css"
 import "./film.css"
@@ -15,6 +16,7 @@ export default async function Home({ locale }: { locale: LocaleCode }) {
   return (
     <Landing
       locale={locale}
+      sample={<PsdSample locale={locale} />}
       t={copy[locale]}
       guide={guides[locale]}
       catalog={catalog[locale]}
