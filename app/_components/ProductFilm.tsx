@@ -75,7 +75,7 @@ function initialFilm(locale: LocaleCode): Film {
 export default function ProductFilm({ locale, t }: Props) {
   const [film, setFilm] = useState<Film | null>(null)
   const [phase, setPhase] = useState<Phase>("poster")
-  const trigger = useRef<HTMLButtonElement>(null)
+  const trigger = useRef<HTMLAnchorElement>(null)
   const cover = useRef<HTMLButtonElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const resume = useRef({ time: 0, speed: 1 })
@@ -131,7 +131,9 @@ export default function ProductFilm({ locale, t }: Props) {
       setPhase("poster")
       setFilm(location.hash === "#demo" ? initialFilm(locale) : null)
     }
-    fromLink()
+    // A click can reach the server-rendered link before React has attached.
+    // Honor its hash on mount without cancelling a tap that already started play().
+    if (location.hash === "#demo") fromLink()
     window.addEventListener("hashchange", fromLink)
     return () => window.removeEventListener("hashchange", fromLink)
   }, [locale])
@@ -186,10 +188,26 @@ export default function ProductFilm({ locale, t }: Props) {
 
   return (
     <>
-      <button ref={trigger} className="pg-watch" type="button" aria-haspopup="dialog" onClick={launch}>
+      <a
+        ref={trigger}
+        className="pg-watch"
+        href="#demo"
+        role="button"
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          launch()
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== " ") return
+          event.preventDefault()
+          if (!event.repeat) launch()
+        }}
+      >
         <Play aria-hidden="true" fill="currentColor" />
         {l.watch}
-      </button>
+      </a>
       {film && (
         <Modal className={film.portrait ? "pg-film pg-film-tall" : "pg-film"} title={l.title} dismiss={close}>
           <header>
