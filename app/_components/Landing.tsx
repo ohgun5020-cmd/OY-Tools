@@ -76,7 +76,7 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
       {which !== null && (
         <Modal
           title={tools[which].title}
-          className={"pg-overview pg-action-gallery" + (tools[which].groups.includes("layers") ? " pg-layer-gallery" : "")}
+          className="pg-overview pg-action-gallery"
           dismiss={close}
         >
           <ActionExamples

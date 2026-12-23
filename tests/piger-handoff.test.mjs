@@ -94,3 +94,77 @@ test("localized layer demos keep the frame totals and button examples consistent
     assert.ok(largeButton.width > smallButton.width && largeButton.height > smallButton.height, locale)
   }
 })
+
+test("localized artwork includes usable copy and geometry for each text example", () => {
+  const language = { ko: "KO", en: "EN", ja: "JA", es: "ES", "pt-br": "PT-BR" }
+  for (const [locale, { artwork: { demo } }] of Object.entries(catalog)) {
+    assert.deepEqual(Object.keys(demo).sort(), Object.keys(catalog.ko.artwork.demo).sort(), locale)
+    for (const [key, value] of Object.entries(demo)) {
+      if (key !== "bounds") assert.ok(value.trim(), locale + " " + key)
+    }
+    assert.equal(demo.target, language[locale])
+    assert.notEqual(demo.source, demo.target)
+    assert.notEqual(demo.sourceTitle, demo.show)
+    assert.notEqual(demo.sourceButton, demo.book)
+    assert.notEqual(demo.typo, demo.correct)
+    assert.equal(demo.decimal, ["es", "pt-br"].includes(locale) ? "," : ".")
+    for (const [key, limit] of Object.entries({ discount: 200, show: 148, day: 118, book: 106 })) {
+      assert.ok(demo.bounds[key] > 0 && demo.bounds[key] <= limit, locale + " " + key)
+    }
+  }
+})
+
+test("all gallery scenes render, including localized outcomes for reduced motion", async (t) => {
+  const { registerHooks } = await import("node:module")
+  const { createElement } = await import("react")
+  const { renderToStaticMarkup } = await import("react-dom/server")
+  const { transpileModule, JsxEmit, ModuleKind, ScriptTarget } = await import("typescript")
+  const components = new URL("../app/_components/", import.meta.url).href
+  const hooks = registerHooks({
+    resolve(specifier, context, next) {
+      if (context.parentURL?.startsWith(components) && specifier.startsWith("./") && !specifier.includes(".", 1)) {
+        return next(specifier + ".tsx", context)
+      }
+      return next(specifier, context)
+    },
+    load(url, context, next) {
+      if (!url.startsWith(components) || !url.endsWith(".tsx")) return next(url, context)
+      const { outputText } = transpileModule(readFileSync(new URL(url), "utf8"), {
+        compilerOptions: { jsx: JsxEmit.ReactJSX, module: ModuleKind.ESNext, target: ScriptTarget.ES2020 },
+        fileName: url,
+      })
+      return { format: "module", shortCircuit: true, source: outputText }
+    },
+  })
+  t.after(() => hooks.deregister())
+  const { default: Artwork } = await import("../app/_components/ActionArtwork.tsx")
+  for (const [locale, { artwork: labels, tools }] of Object.entries(catalog)) {
+    const d = labels.demo
+    const expected = {
+      rename: [d.final + "-01", labels.draft + "-03"],
+      pin: [d.quick, d.pinTool],
+      comments: [d.copy, d.paste],
+      proof: [d.typo, d.correct],
+      fix: [d.correct, d.corrected],
+      clear: [d.correct, d.cleared],
+      translate: [d.target, d.show, d.book],
+      save: ["ZIP", "3 → 2"],
+      ocr: [d.correct],
+      sharpen: [d.detail, d.strength],
+      tone: [d.brightness],
+      reference: ["Dribbble", "Behance", "Pinterest"],
+      gif: ["loop.gif"],
+      apng: ["loop-apng.png"],
+    }
+    for (const { id: action } of tools.flatMap(({ actions }) => actions)) {
+      const render = (p) => renderToStaticMarkup(createElement(Artwork, { action, p, labels }))
+      const result = render(0.93)
+      const name = locale + " " + action
+      assert.match(result, /<rect\b/, name)
+      assert.doesNotMatch(result, /NaN|undefined|Infinity/, name)
+      assert.notEqual(render(0), result, name)
+      for (const label of expected[action] ?? []) assert.ok(result.includes(label), name + " " + label)
+      if (action === "translate") assert.ok(render(0).includes(d.sourceTitle), name)
+    }
+  }
+})

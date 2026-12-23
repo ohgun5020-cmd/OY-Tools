@@ -1,5 +1,5 @@
 .pg-overview.pg-action-gallery {
-  width: min(830px, 94vw);
+  width: min(930px, 94vw);
   max-height: min(88dvh, 960px);
   padding-inline: clamp(18px, 3vw, 34px);
   background: #121311;
@@ -73,7 +73,7 @@
 }
 .pg-action-example {
   display: grid;
-  grid-template-columns: clamp(184px, 25vw, 238px) minmax(0, 1fr) auto;
+  grid-template-columns: clamp(200px, 31vw, 300px) minmax(0, 1fr) auto;
   gap: clamp(18px, 3vw, 30px);
   text-align: left;
   align-items: center;
@@ -90,9 +90,9 @@
 .pg-action-copy {
   display: grid;
   gap: 7px;
-  font-size: 15px;
-  color: #bdc1b7;
-  line-height: 1.5;
+  font-size: clamp(15px, 1.7vw, 16px);
+  color: #c6c9c0;
+  line-height: 1.55;
   text-wrap: pretty;
 }
 .pg-action-copy:lang(ko) {
@@ -153,21 +153,8 @@
   background: #14151899;
   transform-origin: left;
 }
-/* Leave room for the layer hierarchy, dimensions and color codes. */
-.pg-overview.pg-layer-gallery {
-  width: min(930px, 94vw);
-}
-@media (min-width: 641px) {
-  .pg-layer-gallery .pg-action-example {
-    grid-template-columns: clamp(200px, 31vw, 300px) minmax(0, 1fr) auto;
-  }
-  .pg-layer-gallery .pg-action-copy {
-    font-size: clamp(15px, 1.7vw, 16px);
-    line-height: 1.55;
-  }
-  .pg-layer-gallery [data-playing="true"] strong {
-    color: var(--lime);
-  }
+.pg-action-example[data-playing="true"] strong {
+  color: var(--lime);
 }
 @media (max-width: 640px) {
   .pg-overview.pg-action-gallery {
@@ -206,21 +193,20 @@
     width: 27px;
     height: 27px;
   }
-  .pg-action-example[data-playing="true"] strong {
-    color: var(--lime);
-  }
 }
-@media (min-width: 480px) and (max-width: 590px) and (min-height: 500px) {
-  .pg-layer-gallery .pg-action-example {
+@media (min-width: 480px) and (max-width: 640px) and (min-height: 500px) {
+  .pg-action-example {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .pg-layer-gallery .pg-mini {
+  .pg-mini {
     grid-column: 1 / -1;
+    max-width: 440px;
+    margin-inline: auto;
   }
-  .pg-layer-gallery .pg-action-copy {
+  .pg-action-copy {
     font-size: 15px;
   }
-  .pg-layer-gallery .pg-action-copy strong {
+  .pg-action-copy strong {
     font-size: 18px;
   }
 }
