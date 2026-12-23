@@ -311,6 +311,7 @@ footer{padding:8.6vw var(--edge) 6vw}.contact-title h2{font-size:19px}.to-top{fo
 }
 .art .clip.product+.watch {left:3.2cqw;bottom:3.2cqw;width:min(8.4cqw,52px)}
 .art.vx {background:#09090a}
+.work-btn:hover .art.vx .clip {transform:none}
 .art.homeplus {background:#efc7b9}
 @media(max-width:700px){.art .clip.product+.watch {width:14.8cqw;left:6cqw;bottom:5.5cqw}}
 
