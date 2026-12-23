@@ -95,6 +95,16 @@
   line-height: 1.5;
   text-wrap: pretty;
 }
+.pg-action-copy:lang(ko) {
+  word-break: keep-all;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.pg-action-copy:lang(ja) {
+  word-break: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
 .pg-action-copy strong {
   color: var(--paper);
   font-size: 21px;
