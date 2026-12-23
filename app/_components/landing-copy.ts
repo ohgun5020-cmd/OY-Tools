@@ -168,7 +168,7 @@ export const copy = {
     imageInfo: "画像から色を抽出し、動画をGIFやAPNGに変換。",
     planTitle: "料金プランを選択",
     month: "月",
-    free: "ベータ期間中はPSD書き出し無制限",
+    free: "ベータ中はPSD無制限",
     basic: "月50回のPSD書き出し・レイヤー整理",
     pro: "月300回のPSD書き出し・校正と翻訳",
     try: "無料で始める",

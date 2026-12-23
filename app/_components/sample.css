@@ -2,6 +2,13 @@
   background: var(--paper);
   color: var(--ink);
 }
+.pg-sample:lang(ja) {
+  word-break: normal;
+  line-break: strict;
+}
+.pg-sample:lang(ja) h2 {
+  line-height: 1.2;
+}
 .pg-sample .pg-container {
   padding-block: clamp(40px, 5vw, 86px) clamp(34px, 4.1vw, 72px);
 }
@@ -163,7 +170,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.6em;
-  padding: 1em 0;
+  padding: 1em 0.28em 1em 0;
   cursor: pointer;
   font-size: clamp(18px, 1.6vw, 30px);
   font-weight: 600;
