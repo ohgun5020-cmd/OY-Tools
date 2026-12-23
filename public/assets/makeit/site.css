@@ -715,3 +715,63 @@ footer{padding:8.6vw var(--edge) 6vw}.contact-title h2{font-size:19px}.to-top{fo
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   .mast .nav-glass,.mast #languages,.mast #mobile-menu {background:rgba(255,255,255,.96)}
 }
+
+/* Keep the original caption's footprint in both states. */
+.rail .tagline {
+  --mark-w:clamp(96px,7.5vw,168px);
+  --mark-x:calc(50% - var(--mark-w) / 2);
+  --lead:0px;
+  position:relative;min-height:44px;padding-left:var(--lead);
+  border-radius:12px;
+}
+.rail .tagline::before {content:"";width:.56em;flex:none}
+.rail .tagline i {
+  position:absolute;top:50%;left:var(--lead);transform:translateY(-50%);
+  pointer-events:none;z-index:1;
+}
+.rail .nav-wordmark {
+  position:absolute;top:50%;left:var(--mark-x);width:var(--mark-w);height:auto;
+  object-fit:contain;pointer-events:none;opacity:0;visibility:hidden;
+  transform:translateY(calc(-50% + 5px)) scale(.98);
+}
+.rail .tagline.is-scrolled .nav-caption {opacity:0;visibility:hidden}
+.rail .tagline.is-scrolled .nav-wordmark {
+  opacity:1;visibility:visible;transform:translateY(-50%);
+}
+/* Center of the orange 'i' dot in the original SVG viewBox. */
+.rail .tagline.is-scrolled i {
+  left:calc(var(--mark-x) + var(--mark-w) * .8661);top:calc(50% - var(--mark-w) * .07634);
+  transform:translate(-50%,-50%) scale(.4);opacity:0;
+}
+@media (max-width:700px) {
+  .rail .tagline {--lead:3px;--mark-x:var(--lead);--mark-w:clamp(84px,23.6vw,101px)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* A feathered leading edge follows the dot as the two labels trade places. */
+  .rail .nav-caption,.rail .nav-wordmark {
+    mask-image:linear-gradient(to right,#000 43.6%,transparent 56.4%);
+    mask-size:230% 100%;mask-repeat:no-repeat;
+  }
+  .rail .nav-caption {mask-image:linear-gradient(to left,#000 43.6%,transparent 56.4%)}
+  .rail .nav-caption,.rail .nav-wordmark {mask-position:100% 0}
+  .rail .is-scrolled .nav-caption,.rail .is-scrolled .nav-wordmark {mask-position:0 0}
+  .tagline.is-ready .nav-caption {
+    transition:opacity .21s ease-out .14s,mask-position .26s cubic-bezier(.25,.46,.34,1) .14s,visibility 0s .13s;
+  }
+  .tagline.is-ready.is-scrolled .nav-caption {
+    transition:opacity .17s ease-in,mask-position .24s var(--flow),visibility 0s .19s;
+  }
+  .tagline.is-ready i {
+    transition:left .32s var(--flow) .055s,top .37s var(--flow) .05s,transform .3s var(--flow) .06s,opacity .026s .012s;
+  }
+  .tagline.is-ready.is-scrolled i {
+    transition:left .238s var(--flow) .024s,top .27s var(--settle),transform .25s var(--flow),opacity .05s .262s;
+  }
+  .tagline.is-ready .nav-wordmark {
+    transition:opacity .14s ease-in,transform .19s ease-in,mask-position .18s ease-out,visibility 0s .19s;
+  }
+  .tagline.is-ready.is-scrolled .nav-wordmark {
+    transition:opacity .24s ease-out .115s,transform .36s var(--settle) .08s,
+      mask-position .275s cubic-bezier(.34,.05,.22,1) .132s,visibility 0s;
+  }
+}

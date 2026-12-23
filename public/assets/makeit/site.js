@@ -947,3 +947,27 @@ function layout(){
   new ResizeObserver(update).observe(glass);
   quiet.addEventListener('change',update);
 })();
+
+// Switch on the first positive scroll offset, including touch and keyboard scrolling.
+;(() => {
+  const home=document.querySelector('.rail .tagline');
+  if(!home)return;
+  let current;
+  function updateWordmark(){
+    const scrolled=window.scrollY>0;
+    if(current===scrolled)return;
+    current=scrolled;
+    home.classList.toggle('is-scrolled',scrolled);
+  }
+  function restoreWordmark(){
+    home.classList.remove('is-ready');
+    updateWordmark();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      updateWordmark();
+      home.classList.add('is-ready');
+    }));
+  }
+  window.addEventListener('scroll',updateWordmark,{passive:true});
+  window.addEventListener('pageshow',restoreWordmark);
+  restoreWordmark();
+})();
