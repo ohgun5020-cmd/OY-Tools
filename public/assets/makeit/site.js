@@ -187,7 +187,6 @@
    card.querySelector('img').after(canvas);
    const pixels=ctx.createImageData(size,size),data=pixels.data;
    let x=0,y=0,u=0,v=0,start,frame,timer,active=false,last=-100;
-   const tint=[[.32,.49,1],[.77,1,.23],[1,.65,.33],[.65,.45,1]][id];
    // Orthographic rounded solids. Blend the circular and cut-edge normals
    // before reflecting the studio walls and softboxes into the surface.
    function piece(cx,cy,r,angle,cut,tilt,light){
@@ -221,9 +220,9 @@
          L+=ramp(line-.24)*(102-123*line);
          L+=ramp(.115-strip)*ramp(.36-ry)*166;
          L+=ramp(-.68-rz)*95;
-         const rim=ramp(.12-abs(line-.28))*(id===3?139:103);
+         const rim=ramp(.12-abs(line-.28))*46;
          const k=(j*size+i)*4;
-         data[k]=L*.97+rim*tint[0];data[k+1]=L+rim*tint[1];data[k+2]=L*1.04+3+rim*tint[2];
+         data[k]=data[k+1]=data[k+2]=L+rim;
          data[k+3]=max(data[k+3],min(255,d*R*255));
        }
      }
