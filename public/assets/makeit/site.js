@@ -11,7 +11,7 @@
   const previewToggle=$('.preview-toggle'),saveData=!!navigator.connection?.saveData;
   let previewsStopped=reduced.matches||saveData;
   const revision='?v=m02';
-  const clipIndices=new Set([0,1,5,6]);
+  const clipIndices=new Set([0,1,3,4,5,6]);
   function updateToggle(){
     const label=previewsStopped?previewToggle.dataset.play:previewToggle.dataset.pause;
     previewToggle.setAttribute('aria-label',label);previewToggle.title=label;
@@ -90,9 +90,7 @@
     introduce('.piece .art',18,0,720,'cover');
     introduce('.work-caption',9,45,510);
     introduce('.svc-list summary .sname',10,12,580,'',32);
-    introduce('.ai-dark img',15,0,810);
     introduce('.ai-title,.ai-item',12,0,670);
-    introduce('.filmstrip img',12,5,610,'',46);
     introduce('.email,.info',12,25,690);
     introduce('.end-word',0,0,810,'word');
   }
@@ -151,8 +149,8 @@
     showNav(false);showLanguages(false);
     [hero,...clips].forEach((v,idx)=>{
       const suffix=mobile.matches?'-vertical':'';
-      const p=idx<3?(['cover','social','robotics'][idx]+suffix+'.webp'):(v.dataset.poster);
-      if(p)v.poster='/assets/makeit/assets/'+p+(idx===2?'':revision);
+      const p=idx<3?(['cover','social','robotics'][idx]+suffix+'.webp'):(mobile.matches&&v.dataset.mobilePoster||v.dataset.poster);
+      if(p)v.poster='/assets/makeit/assets/'+p+(idx===2||v.dataset.mobilePoster?'':revision);
       if(v.currentSrc&&source(v)!==v.currentSrc)v.load()
     });sync()
   }
@@ -233,11 +231,12 @@
       const v=document.createElement('video');v.controls=true;v.playsInline=true;v.loop=!reel;
       v.setAttribute('aria-label',title);v.muted=!reel||muted;
       const film='film-'+lang+'-'+(portrait?'portrait':'landscape')+'.mp4';
+      const product=!reel&&cards[i].querySelector('.clip.product');
       const sourceName=reel?film:media[i]+(portrait&&i<2?'_mo':'')+'.mp4';
       const still=reel?'cover':i===0?'social':i===1?'robotics':'';
       const posterName=still?still+(portrait?'-vertical':'')+'.webp':i===5?'cinebeam.webp':'work-5.jpg';
-      v.src='/assets/makeit/media/'+sourceName+(i===1?'':revision);
-      v.poster='/assets/makeit/assets/'+posterName+(i===1?'':revision);
+      v.src=product?source(product):'/assets/makeit/media/'+sourceName+(i===1?'':revision);
+      v.poster=product?product.poster:'/assets/makeit/assets/'+posterName+(i===1?'':revision);
       v.addEventListener('error',()=>{if(!v.isConnected||!v.getAttribute('src'))return;
         const a=document.createElement('a');a.href=v.src;a.textContent=ui.altUi[10];a.className='retry';player.replaceChildren(a)
       });
@@ -346,6 +345,162 @@
       else if(task){const d=details[+task[1]-1];d.open=true;d.scrollIntoView({block:'center',behavior:'instant'})}
     }
   }
+  // One uninterrupted row, with the second copy hidden from assistive tech.
+  function startGallery(){
+    const strip=$('.filmstrip'),track=strip.querySelector('.strip-track'),row=track.firstElementChild;
+    const toggle=strip.querySelector('button'),duration=26500;
+    if(!track.animate)return;
+    const copy=row.cloneNode(true);
+    copy.setAttribute('aria-hidden','true');
+    copy.querySelectorAll('img').forEach(img=>img.alt='');
+    track.append(copy);
+    strip.classList.add('running');
+    toggle.hidden=false;
+    const loop=track.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(-100%,0,0)'}],
+      {duration,iterations:Infinity,easing:'linear'});
+    loop.pause();
+    let onScreen=false,paused=reduced.matches||saveData,grip=null,raf=0,loaded=false;
+    const wrap=time=>((time%duration)+duration)%duration;
+    const canRun=()=>onScreen&&loaded&&!document.hidden&&!viewer.open;
+    function syncGallery(){
+      const label=paused?toggle.dataset.play:toggle.dataset.pause;
+      toggle.classList.toggle('paused',paused);
+      toggle.setAttribute('aria-label',label);
+      toggle.title=label;
+      if(!canRun()){
+        cancelAnimationFrame(raf);raf=0;
+        if(grip)strip.classList.remove('grabbing');
+        grip=null;
+      }
+      if(canRun()&&!paused&&!grip&&!raf)loop.play();
+      else loop.pause();
+    }
+    // Decode the original five frames once near the viewport, before travel.
+    const preload=new IntersectionObserver(entries=>{
+      if(!entries.some(e=>e.isIntersecting))return;
+      preload.disconnect();
+      const images=[...track.querySelectorAll('img')];
+      images.forEach(img=>img.loading='eager');
+      Promise.allSettled(images.map(img=>img.decode())).then(()=>{loaded=true;syncGallery()});
+    },{rootMargin:'480px 0px'});
+    preload.observe(strip);
+    new IntersectionObserver(([entry])=>{
+      onScreen=entry.isIntersecting;
+      syncGallery();
+    }).observe(strip);
+    new MutationObserver(syncGallery).observe(viewer,{attributes:true,attributeFilter:['open']});
+    document.addEventListener('visibilitychange',syncGallery);
+    reduced.addEventListener('change',()=>{
+      cancelAnimationFrame(raf);raf=0;paused=reduced.matches||saveData;syncGallery();
+    });
+    toggle.addEventListener('click',()=>{
+      cancelAnimationFrame(raf);raf=0;paused=!paused;syncGallery();
+    });
+    function coast(amount,ms){
+      cancelAnimationFrame(raf);raf=0;
+      loop.pause();
+      const start=performance.now(),from=loop.currentTime;
+      if(reduced.matches){loop.currentTime=wrap(from+amount);syncGallery();return}
+      function tick(now){
+        const t=Math.min(1,(now-start)/ms);
+        // Match the ongoing speed at handoff instead of snapping back to frame one.
+        const cruising=paused?0:ms*t*t;
+        loop.currentTime=wrap(from+amount*(1-(1-t)**3)+cruising*.5);
+        if(t<1)raf=requestAnimationFrame(tick);
+        else{raf=0;syncGallery()}
+      }
+      raf=requestAnimationFrame(tick);
+    }
+    toggle.addEventListener('keydown',e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();coast((e.key==='ArrowLeft'?-1:1)*duration/row.childElementCount,490);
+    });
+    track.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||!canRun())return;
+      cancelAnimationFrame(raf);raf=0;
+      grip={id:e.pointerId,x:e.clientX,time:performance.now(),speed:0};
+      track.setPointerCapture(e.pointerId);
+      strip.classList.add('grabbing');
+      syncGallery();
+    });
+    track.addEventListener('pointermove',e=>{
+      if(!grip||e.pointerId!==grip.id)return;
+      const now=performance.now(),dt=Math.max(6,now-grip.time);
+      const dx=(grip.x-e.clientX)*duration/track.getBoundingClientRect().width;
+      grip.speed=grip.speed*.40+dx/dt*.60;
+      grip.x=e.clientX;grip.time=now;
+      loop.currentTime=wrap(loop.currentTime+dx);
+    });
+    function release(e){
+      if(!grip||e.pointerId!==grip.id)return;
+      strip.classList.remove('grabbing');
+      const v=e.type==='pointerup'&&performance.now()-grip.time<115?grip.speed:0;
+      grip=null;
+      if(!reduced.matches&&Math.abs(v)>.16)coast(Math.max(-duration*.13,Math.min(duration*.13,v*123)),370);
+      else syncGallery();
+    }
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])track.addEventListener(type,release);
+    syncGallery();
+  }
+  startGallery();
+  // The app screens follow scroll position directly, with a short damped catch-up.
+  // A pointer adds parallax, never a requirement to see the interaction.
+  function setupTablet(){
+    const panel=$('.ai-dark');
+    const clamp=n=>Math.min(1,Math.max(0,n));
+    const ramp=n=>clamp(n)**2*(3-2*clamp(n));
+    let visible=false,frame=0,time=0,p=0,aim=0,x=0,y=0,tx=0,ty=0;
+    function draw(now){
+      const dt=time?Math.min(66,now-time):16;
+      time=now;
+      frame=0;
+      const gain=1-Math.exp(-dt/102);
+      p+=(aim-p)*gain;
+      x+=(tx-x)*gain;
+      y+=(ty-y)*gain;
+      const amount=ramp((p-.04)/.68)*(1-ramp((p-.72)/.43));
+      const rise=ramp((p-.25)/.38)*(1-ramp((p-.64)/.35));
+      panel.style.setProperty('--progress',p.toFixed(4));
+      panel.style.setProperty('--spread',amount.toFixed(4));
+      panel.style.setProperty('--lift',(rise*(.92+.08*x)).toFixed(4));
+      panel.style.setProperty('--rx',x.toFixed(4));
+      panel.style.setProperty('--ry',y.toFixed(4));
+      if(Math.max(Math.abs(aim-p),Math.abs(tx-x),Math.abs(ty-y))>.0008)schedule();
+    }
+    function schedule(){
+      if(!frame&&visible&&!reduced.matches&&!document.hidden)frame=requestAnimationFrame(draw);
+    }
+    function update(){
+      if(!visible||reduced.matches)return;
+      const box=panel.getBoundingClientRect();
+      const progress=(innerHeight-box.top)/(innerHeight+box.height);
+      aim=.64*ramp((progress-.06)/.52)+.36*ramp((progress-.69)/.31);
+      schedule();
+    }
+    panel.addEventListener('pointermove',e=>{
+      if(e.pointerType==='touch'||reduced.matches)return;
+      const b=panel.getBoundingClientRect();
+      tx=clamp((e.clientX-b.left)/b.width)*2-1;
+      ty=clamp((e.clientY-b.top)/b.height)*2-1;
+      schedule();
+    });
+    panel.addEventListener('pointerleave',()=>{tx=ty=0;schedule()});
+    const reset=()=>{
+      if(!visible||reduced.matches||document.hidden){
+        cancelAnimationFrame(frame);frame=time=0;tx=ty=0;
+        if(reduced.matches){
+          for(const name of ['progress','spread','lift','rx','ry'])panel.style.removeProperty('--'+name);
+          aim=p=.54;x=y=0;
+        }
+      }else update();
+    };
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;reset()}).observe(panel);
+    reduced.addEventListener('change',reset);
+    document.addEventListener('visibilitychange',reset);
+    window.addEventListener('scroll',update,{passive:true});
+    window.addEventListener('resize',update);
+  }
+  setupTablet();
   introduceSections();
   window.addEventListener('hashchange',deepLink);deepLink();
 })();
