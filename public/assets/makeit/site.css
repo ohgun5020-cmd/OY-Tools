@@ -633,3 +633,85 @@ footer{padding:8.6vw var(--edge) 6vw}.contact-title h2{font-size:19px}.to-top{fo
   #mi-popup {padding-left:396.74px}
   .mi-studio {min-height:100%}
 }
+
+/* The nav stays in normal flow. Its optical layer never covers a control. */
+:root {
+  --nav-h:clamp(74px,5.45vw,124px);
+  --nav-safe:env(safe-area-inset-top,0px);
+  --nav-step:calc(var(--nav-h) + var(--nav-safe));
+  scroll-padding-top:calc(var(--nav-step) + clamp(8px,1.2vw,24px));
+}
+.mast {
+  --frame-gap:clamp(8px,.68vw,16px);
+  position:sticky;top:0;z-index:8;
+  padding-top:var(--nav-safe);
+  padding-inline:max(var(--edge),env(safe-area-inset-left)) max(var(--edge),env(safe-area-inset-right));
+}
+.mast .rail {height:var(--nav-h);position:relative}
+.nav-glass {
+  --inset-y:calc((var(--nav-h) - clamp(36px,2.73vw,62px)) / 2 - var(--frame-gap));
+  position:absolute;pointer-events:none;
+  top:calc(var(--nav-safe) + var(--inset-y));bottom:var(--inset-y);
+  left:calc(max(var(--edge),env(safe-area-inset-left)) - var(--frame-gap));
+  right:calc(max(var(--edge),env(safe-area-inset-right)) - var(--frame-gap));
+  border-radius:999px;
+  background:linear-gradient(178deg,rgb(255 255 255 / .77),rgb(255 255 255 / .71) 65%,rgb(255 255 255 / .76));
+  -webkit-backdrop-filter:blur(13px) saturate(1.12);
+  backdrop-filter:blur(13px) saturate(1.12);
+  box-shadow:0 1px 2px rgb(25 27 23 / .06),0 5px 17px -7px rgb(25 27 23 / .10),
+    inset 0 0 0 1px rgb(255 255 255 / .84),inset 0 -1.4px 2px rgb(35 38 34 / .12);
+}
+.nav-glass::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset .8px 1.2px 1px rgb(255 255 255 / .94),inset -1px -1px 1px rgb(255 255 255 / .53);
+  background:linear-gradient(to bottom,#fff4,transparent 14%,transparent 84%,#fff2);
+}
+.nav-glass svg {position:absolute;inset:0;width:0;height:0}
+.nav-glass.lens-ready {
+  background:linear-gradient(to bottom,rgba(255,255,255,.35),rgba(255,255,255,.64) 20%,rgba(255,255,255,.58) 71%,rgba(255,255,255,.24));
+  backdrop-filter:url("#mi-nav-lens") saturate(1.1)
+}
+.mast .nav-left>a,.mast .nav-right>a:not(.reach),.rail #menuToggle {
+  background-color:rgb(225 226 222 / .46);
+  box-shadow:inset 0 .8px 1px rgb(255 255 255 / .72),inset 0 -.5px .75px rgb(15 18 15 / .045);
+}
+.rail #locale {border-color:rgb(28 30 27 / .14);background-color:rgb(255 255 255 / .3)}
+.rail .reach {box-shadow:inset 0 1px 1.5px rgb(255 255 255 / .2),0 1px 3px #1111}
+.rail .tagline {text-shadow:0 .5px 2px #fff6}
+.rail #locale[aria-expanded="true"],.rail #menuToggle[aria-expanded="true"] {background-color:#fff}
+@media (hover:hover) {
+  .mast .nav-left>a:hover,.mast .nav-right>a:hover {background-color:var(--lime);color:var(--black)}
+  .rail #locale:hover,.rail #menuToggle:hover {background-color:#fff}
+}
+.mast .nav-left>a:active,.mast .nav-right>a:active {background-color:var(--black);color:white}
+.mast #languages,.mast #mobile-menu {
+  overflow:auto;overscroll-behavior:contain;
+  max-height:calc(100vh - var(--nav-step) - 16px);
+  max-height:calc(100dvh - var(--nav-step) - max(16px,env(safe-area-inset-bottom)));
+  border:1px solid #fffd;
+  background-color:rgb(255 255 255 / .81);
+  box-shadow:inset 0 -1px 2px #12121012,0 13px 40px -10px #15171429;
+  -webkit-backdrop-filter:blur(19px) saturate(1.1);
+  backdrop-filter:blur(19px) saturate(1.1);
+}
+.mast #languages {top:calc(100% + var(--frame-gap) + 7px)}
+@media (max-width:700px){
+  :root {--nav-h:58px}
+  .mast {--frame-gap:7px}
+  .nav-glass {--inset-y:4px}
+  .rail .tagline {padding-left:3px}
+  .mast #mobile-menu {
+    left:max(7px,env(safe-area-inset-left));right:max(7px,env(safe-area-inset-right));
+    border-radius:23px;padding:7px clamp(15px,4vw,26px) 10px;
+  }
+  #mobile-menu a:first-child {border-top:0}
+  #mobile-menu a {font-size:clamp(25px,7.85vw,38px);padding:12px 1px;border-color:#16171226}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  .mast .nav-glass,.mast #languages,.mast #mobile-menu {
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:#fafaf8;outline:1px solid #12121030
+  }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .mast .nav-glass,.mast #languages,.mast #mobile-menu {background:rgba(255,255,255,.96)}
+}

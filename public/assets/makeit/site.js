@@ -345,11 +345,12 @@ function layout(){
       const y=heading.getBoundingClientRect().top;
       const loss=details.slice(0,index).reduce((sum,d)=>sum+d.getBoundingClientRect().height-
         d.querySelector('summary').getBoundingClientRect().height-1,0);
-      if(y-loss>=24||loss<1)return;
+      const limit=$('.mast').getBoundingClientRect().bottom+12;
+      if(y-loss>=limit||loss<1)return;
       const end=performance.now()+(reduced.matches?0:590);
       const follow=now=>{
         if(!item.open)return;
-        const diff=heading.getBoundingClientRect().top-y;
+        const diff=heading.getBoundingClientRect().top-Math.max(limit,y);
         if(Math.abs(diff)>.5)window.scrollBy({top:diff,behavior:'instant'});
         if(now<end)pinnedFrame=requestAnimationFrame(follow);
       };
@@ -884,4 +885,65 @@ function layout(){
   window.addEventListener('pageshow',autoPlay);
   for(const modal of document.querySelectorAll('dialog'))
   if(modal)new MutationObserver(()=>modal.open?suspend():autoPlay()).observe(modal,{attributes:true,attributeFilter:['open']});
+})();
+
+// The lens is stationary. Only changes in the bar's size require a new optical map.
+;(() => {
+  const glass=document.querySelector('.nav-glass');
+  if(!glass||!window.ResizeObserver||!window.SVGFEDisplacementMapElement||
+     !CSS.supports('backdrop-filter','url("#mi-nav-lens")'))return;
+  // Some engines parse URL filters but omit the backdrop. Leave their native blur intact.
+  if(!window.chrome&&!navigator.userAgentData?.brands?.some(entry=>entry.brand==='Chromium'))return;
+  const quiet=matchMedia('(prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active)');
+  const bitmap=glass.querySelector('feImage'),bend=glass.querySelector('feDisplacementMap');
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  if(!ctx||!bitmap||!bend)return;
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+  let prev='',timer;
+  function paint(){
+    if(quiet.matches){glass.classList.remove('lens-ready');prev='';return}
+    const {width,height}=glass.getBoundingClientRect(),w=Math.round(width),h=Math.round(height);
+    if(!h||!w||prev===w+'x'+h)return;
+    const r=h/2,lip=Math.min(21,h*.24),index=1.47,depth=lip*1.08;
+    // A capsule is two semicircles and a flat span. Rasterize each end only once.
+    const cols=canvas.width=Math.min(w,2048),rows=canvas.height=h;
+    const line=ctx.createImageData(cols,rows),rgba=line.data;
+    const pixels=new Uint32Array(rgba.buffer);
+    for(let j=0;j<rows;j++){
+      const dy=j+.5-r;
+      for(let i=0;i<cols;i++){
+        const dx=Math.max(0,r-(Math.min(i,cols-1-i)+.5)*w/cols)*(i<cols/2?-1:1);
+        const len=Math.hypot(dx,dy)||.0001,t=(r-len)/lip;
+        const sin=clamp(1-t);
+        // Snell's law at the rounded outer surface. Blue mixes the crisp rim and satin center.
+        const offset=sin?Math.tan(Math.asin(sin)-Math.asin(sin/index))*.45:0;
+        const p=4*(j*cols+i);
+        rgba[p]=255*(.5-offset*dx/len);
+        rgba[p+1]=255*(.5-offset*dy/len);
+        rgba[p+2]=255*(1-smooth((t-.18)/.86));
+        rgba[p+3]=255;
+        if(!dx){
+          const end=cols-i;
+          pixels.fill(pixels[p/4],p/4+1,j*cols+end);
+          i=end-1;
+        }
+      }
+    }
+    ctx.putImageData(line,0,0);
+    bend.setAttribute('scale',(depth/.45).toFixed(2));
+    // Resolve SVG image coordinates in CSS pixels, even when the defs SVG is 0 × 0.
+    bitmap.setAttribute('width',w);
+    bitmap.setAttribute('height',h);
+    bitmap.setAttribute('href',canvas.toDataURL());
+    glass.classList.add('lens-ready');
+    prev=w+'x'+h;
+  }
+  function update(){
+    clearTimeout(timer);
+    if(!prev||quiet.matches)paint();
+    else timer=setTimeout(paint,105);
+  }
+  new ResizeObserver(update).observe(glass);
+  quiet.addEventListener('change',update);
 })();

@@ -31,12 +31,28 @@
 <link rel="icon" href="/assets/makeit/assets/vision-2.png">
 <link rel="preload" href="/assets/makeit/fonts/Outfit-Latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/makeit/fonts/NotoSansKR.woff2?v=studio1" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/makeit/site.css?v=studio1">
-<script src="/assets/makeit/site.js?v=studio1" defer></script>
+<link rel="stylesheet" href="/assets/makeit/site.css?v=glass1">
+<script src="/assets/makeit/site.js?v=glass1" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="mast" data-ui="Navigation"><nav class="rail" aria-label="주 메뉴">
+<header class="mast" data-ui="Navigation">
+<div class="nav-glass" aria-hidden="true">
+ <svg width="0" height="0" focusable="false">
+  <defs>
+   <filter id="mi-nav-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage result="profile" width="100%" height="100%" preserveAspectRatio="none"/>
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" edgeMode="duplicate" result="clear"/>
+    <feDisplacementMap in="clear" in2="profile" scale="36" xChannelSelector="R" yChannelSelector="G" result="refracted"/>
+    <feColorMatrix in="profile" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0" result="edge"/>
+    <feComposite in="refracted" in2="edge" operator="in" result="rim"/>
+    <feGaussianBlur in="SourceGraphic" stdDeviation="11" edgeMode="duplicate" result="frost"/>
+    <feComposite in="rim" in2="frost" operator="over"/>
+   </filter>
+  </defs>
+ </svg>
+</div>
+<nav class="rail" aria-label="주 메뉴">
  <div class="nav-left"><a href="#portfolio">포트폴리오</a><a href="#services">서비스</a><a href="#vision">비전</a></div>
  <a href="#top" class="tagline"><i></i><span>Digital Content &amp; Operations Partner</span></a>
  <div class="nav-right"><div class="language"><button id="locale" aria-label="언어 선택" lang="en" aria-controls="languages" aria-expanded="false" type="button"><span>KO</span><svg xmlns="http://www.w3.org/2000/svg" class="icon chevron-down" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div id="languages" hidden><a class="language-choice" lang="ko" hreflang="ko" href="/makeit" aria-current="page"><span>한국어</span><svg xmlns="http://www.w3.org/2000/svg" class="icon check" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></a><a class="language-choice" lang="en" hreflang="en" href="/makeit/en" ><span>English</span></a><a class="language-choice" lang="es-419" hreflang="es" href="/makeit/es-419" ><span>Español · LATAM</span></a></div></div><a href="#about">회사 소개</a><a class="reach" href="#contact" aria-controls="mi-popup" aria-haspopup="dialog">문의하기 <svg xmlns="http://www.w3.org/2000/svg" class="icon arrow-up-right" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
