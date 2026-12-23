@@ -1,7 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ArrowUpRight, Play, X } from "lucide-react"
+import { flushSync } from "react-dom"
+import { ArrowUpRight, ChevronDown, Globe, Play, X } from "lucide-react"
 import type { LocaleCode } from "@/lib/seo"
 import { FIGMA_PLUGIN_URL } from "@/lib/links"
 import { languages, type LandingCopy } from "./landing-copy"
@@ -12,160 +13,206 @@ const copy = {
     watch: "40초 데모",
     title: "피거 사용법",
     voice: "영상 언어",
-    note: "제품 사용 과정을 재현한 애니메이션입니다.",
-    fallback: "영상 파일 열기",
+    play: "영상 재생",
+    retry: "탭하여 다시 재생",
+    loading: "영상 불러오는 중",
+    note: "사용 과정을 재현한 영상입니다.",
+    fallback: "MP4 열기",
   },
   en: {
     watch: "40s demo",
     title: "PIGER demo",
     voice: "Video language",
-    note: "An animated walkthrough of the plugin.",
-    fallback: "Open video file",
+    play: "Play video",
+    retry: "Tap to retry",
+    loading: "Loading video",
+    note: "Animated walkthrough.",
+    fallback: "Open MP4",
   },
   ja: {
     watch: "40秒で見る",
     title: "PIGERの使い方",
     voice: "動画の言語",
-    note: "操作の流れをアニメーションで再現しています。",
-    fallback: "動画ファイルを開く",
+    play: "動画を再生",
+    retry: "タップして再試行",
+    loading: "動画を読み込み中",
+    note: "操作の再現アニメーションです。",
+    fallback: "MP4を開く",
   },
   es: {
     watch: "Demo · 40 s",
     title: "Demo de PIGER",
     voice: "Idioma del vídeo",
-    note: "Animación que muestra cómo usar el plugin.",
-    fallback: "Abrir vídeo",
+    play: "Reproducir vídeo",
+    retry: "Toca para reintentar",
+    loading: "Cargando vídeo",
+    note: "Demostración animada.",
+    fallback: "Abrir MP4",
   },
   "pt-br": {
     watch: "Demo · 40 s",
     title: "Demo do PIGER",
     voice: "Idioma do vídeo",
-    note: "Uma animação que mostra como usar o plugin.",
-    fallback: "Abrir vídeo",
+    play: "Reproduzir vídeo",
+    retry: "Toque para tentar de novo",
+    loading: "Carregando vídeo",
+    note: "Demonstração animada.",
+    fallback: "Abrir MP4",
   },
 } satisfies Record<LocaleCode, object>
 
 const tracks = Object.keys(languages) as LocaleCode[]
 const base = "/assets/piger/demo/"
 const portraitQuery = "(max-aspect-ratio: 4/5)"
-type Voice = "ko" | "en"
-type Playback = {
-  voice: Voice
-  portrait: boolean
-  autoplay: boolean
-  seconds: number
-  muted: boolean
-  volume: number
-  rate: number
-}
+type Film = { voice: LocaleCode; portrait: boolean }
+type Phase = "poster" | "loading" | "playing" | "paused" | "retry"
 type Props = { locale: LocaleCode; t: LandingCopy }
 
-function openDemo(locale: LocaleCode, autoplay: boolean): Playback {
-  return {
-    voice: locale === "ko" ? "ko" : "en",
-    portrait: window.matchMedia(portraitQuery).matches,
-    autoplay,
-    seconds: 0,
-    muted: false,
-    volume: 1,
-    rate: 1,
-  }
+function initialFilm(locale: LocaleCode): Film {
+  return { voice: locale, portrait: window.matchMedia(portraitQuery).matches }
 }
 
 export default function ProductFilm({ locale, t }: Props) {
-  const [playback, setPlayback] = useState<Playback | null>(null)
-  const [failed, setFailed] = useState(false)
-  const [showCover, setShowCover] = useState(false)
+  const [film, setFilm] = useState<Film | null>(null)
+  const [phase, setPhase] = useState<Phase>("poster")
   const trigger = useRef<HTMLButtonElement>(null)
-  const coverButton = useRef<HTMLButtonElement>(null)
+  const cover = useRef<HTMLButtonElement>(null)
   const video = useRef<HTMLVideoElement>(null)
-  const coverVisible = playback !== null && showCover && !failed
+  const resume = useRef({ time: 0, speed: 1 })
+  const request = useRef(0)
   const l = copy[locale]
-  const stem = playback ? base + playback.voice + (playback.portrait ? "-vertical" : "") : ""
-  // A direct link opens the poster. Sound starts only after a viewer presses play.
+  const stem = film ? base + film.voice + (film.portrait ? "-vertical" : "") : ""
+  const src = stem + ".mp4?v=2"
+  const isOpen = film !== null
+
+  // Only an actual 'playing' event dismisses the recovery UI. Old requests
+  // can still reject after a source switch or after the dialog has closed.
+  const play = useCallback((el: HTMLVideoElement) => {
+    const id = ++request.current
+    const refused = () => {
+      if (id === request.current && video.current === el) setPhase("retry")
+    }
+    setPhase("loading")
+    try {
+      el.play()?.catch(refused)
+    } catch {
+      refused()
+    }
+  }, [])
+
+  function launch() {
+    // Mount and show the dialog, then call play() within this same tap.
+    // A later autoplay attempt on an audible video can be blocked on iOS.
+    resume.current = { time: 0, speed: 1 }
+    flushSync(() => {
+      setFilm(initialFilm(locale))
+      setPhase("loading")
+    })
+    if (video.current) {
+      play(video.current)
+      video.current.focus({ preventScroll: true })
+    }
+  }
+
+  function close() {
+    ++request.current
+    video.current?.pause()
+    setFilm(null)
+    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }))
+    if (location.hash === "#demo")
+      window.history.replaceState(window.history.state, "", location.pathname + location.search)
+  }
+
   useEffect(() => {
+    // A shared link is deliberately silent until the viewer taps Play.
     function fromLink() {
-      if (location.hash === "#demo") {
-        setFailed(false)
-        setShowCover(true)
-        setPlayback(openDemo(locale, false))
-      } else setPlayback(null)
+      ++request.current
+      resume.current = { time: 0, speed: 1 }
+      setPhase("poster")
+      setFilm(location.hash === "#demo" ? initialFilm(locale) : null)
     }
     fromLink()
     window.addEventListener("hashchange", fromLink)
     return () => window.removeEventListener("hashchange", fromLink)
   }, [locale])
   useEffect(() => {
-    if (coverVisible) coverButton.current?.focus({ preventScroll: true })
-  }, [coverVisible])
-  function close() {
-    video.current?.pause()
-    setPlayback(null)
-    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }))
-    if (location.hash === "#demo")
-      window.history.replaceState(window.history.state, "", location.pathname + location.search)
-  }
-  // All cuts share the same timeline, including the separately composed mobile version.
-  const change = useCallback(
-    (voice: Voice, portrait: boolean) => {
-      const el = video.current
-      if (!playback || !el || (playback.voice === voice && playback.portrait === portrait)) return
-      const { currentTime, paused, ended, muted, volume, playbackRate } = el
-      el.pause()
-      setFailed(false)
-      setPlayback({
-        voice,
-        portrait,
-        seconds: ended ? 0 : el.readyState ? currentTime : playback.seconds,
-        autoplay: !paused && !ended,
-        muted,
-        volume,
-        rate: playbackRate,
-      })
-    },
-    [playback],
-  )
+    if (isOpen && (phase === "poster" || phase === "retry")) cover.current?.focus({ preventScroll: true })
+  }, [isOpen, phase])
   useEffect(() => {
-    if (!playback) return
+    if (!isOpen || phase !== "loading") return
+    const timer = window.setTimeout(() => setPhase("retry"), 6500)
+    return () => window.clearTimeout(timer)
+  }, [isOpen, phase, src])
+
+  // Keep one media element so the native player keeps its permissions and
+  // audio settings. All orientations and languages have the same timeline.
+  const change = useCallback(
+    (voice: LocaleCode, portrait: boolean) => {
+      const el = video.current
+      if (!el || !film || (voice === film.voice && portrait === film.portrait)) return
+      const keepPlaying = !el.paused && !el.ended
+      if (el.readyState > 0) {
+        resume.current = { time: el.ended ? 0 : el.currentTime, speed: el.playbackRate }
+      }
+      ++request.current
+      flushSync(() => {
+        setFilm({ voice, portrait })
+        setPhase(keepPlaying ? "loading" : resume.current.time ? "paused" : "poster")
+      })
+      el.load()
+      if (keepPlaying) play(el)
+    },
+    [film, play],
+  )
+
+  useEffect(() => {
+    if (!film) return
     const media = window.matchMedia(portraitQuery)
-    const rotate = () => change(playback.voice, media.matches)
+    const rotate = () => change(film.voice, media.matches)
     media.addEventListener("change", rotate)
     return () => media.removeEventListener("change", rotate)
-  }, [playback, change])
+  }, [film, change])
+
+  function playFromCover() {
+    const el = video.current
+    if (!el) return
+    el.focus({ preventScroll: true })
+    if (el.error || (phase === "retry" && el.readyState < 2 && el.networkState !== el.NETWORK_LOADING)) {
+      if (el.currentTime) resume.current.time = el.currentTime
+      el.load()
+    }
+    play(el)
+  }
+
   return (
     <>
-      <button
-        ref={trigger}
-        className="pg-watch"
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => {
-          setFailed(false)
-          setShowCover(false)
-          setPlayback(openDemo(locale, true))
-        }}
-      >
+      <button ref={trigger} className="pg-watch" type="button" aria-haspopup="dialog" onClick={launch}>
         <Play aria-hidden="true" fill="currentColor" />
         {l.watch}
       </button>
-      {playback && (
-        <Modal className={playback.portrait ? "pg-film pg-film-tall" : "pg-film"} title={l.title} dismiss={close}>
+      {film && (
+        <Modal className={film.portrait ? "pg-film pg-film-tall" : "pg-film"} title={l.title} dismiss={close}>
           <header>
             <h2>{l.title}</h2>
-            <div role="group" aria-label={l.voice}>
-              {(["ko", "en"] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  lang={v}
-                  aria-label={languages[v]}
-                  aria-pressed={v === playback.voice}
-                  onClick={() => change(v, playback.portrait)}
-                >
-                  {v.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            <label className="pg-film-lang">
+              <Globe aria-hidden="true" />
+              <span aria-hidden="true" lang={film.voice}>
+                {languages[film.voice]}
+              </span>
+              <b aria-hidden="true">{film.voice.split("-")[0].toUpperCase()}</b>
+              <ChevronDown aria-hidden="true" />
+              <select
+                aria-label={l.voice}
+                value={film.voice}
+                onChange={(e) => change(e.target.value as LocaleCode, film.portrait)}
+              >
+                {tracks.map((code) => (
+                  <option key={code} value={code} lang={code}>
+                    {languages[code]}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button type="button" aria-label={t.close} onClick={close}>
               <X aria-hidden="true" />
             </button>
@@ -173,61 +220,64 @@ export default function ProductFilm({ locale, t }: Props) {
           <div className="pg-film-screen">
             <video
               ref={video}
-              key={stem}
-              lang={playback.voice}
+              lang={film.voice}
               aria-label={l.title}
-              controls
+              controls={phase !== "poster" && phase !== "retry"}
+              tabIndex={phase === "poster" || phase === "retry" ? -1 : 0}
               playsInline
-              src={stem + ".mp4"}
-              poster={stem + ".webp"}
-              autoPlay={playback.autoplay}
-              muted={playback.muted}
+              poster={stem + ".webp?v=2"}
               preload="metadata"
-              onPlay={() => setShowCover(false)}
-              onError={() => setFailed(true)}
-              onLoadedMetadata={(event) => {
-                const el = event.currentTarget
-                if (playback.seconds > 0) el.currentTime = playback.seconds
-                if (el.volume !== playback.volume) el.volume = playback.volume
-                if (el.playbackRate !== playback.rate) el.playbackRate = playback.rate
+              src={src}
+              onPlaying={() => setPhase("playing")}
+              onWaiting={(e) => {
+                if (!e.currentTarget.paused) setPhase("loading")
+              }}
+              onPause={(e) => {
+                const el = e.currentTarget
+                if (el.paused && el.readyState && !el.error) setPhase(el.currentTime ? "paused" : "poster")
+              }}
+              onError={(e) => {
+                if (e.currentTarget.error) setPhase("retry")
+              }}
+              onLoadedMetadata={(e) => {
+                const el = e.currentTarget
+                const { time, speed } = resume.current
+                if (time > 0) el.currentTime = time
+                if (el.playbackRate !== speed) el.playbackRate = speed
               }}
             >
+              {/* Keep the viewer's subtitle choice independent of the spoken language. */}
               {tracks.map((language) => (
                 <track
-                  kind="subtitles"
                   key={language}
+                  kind="subtitles"
                   label={languages[language]}
                   srcLang={language}
-                  src={base + language + ".vtt"}
-                  default={locale === language && locale !== playback.voice}
+                  src={base + language + ".vtt?v=2"}
                 />
               ))}
             </video>
-            {coverVisible && (
+            {(phase === "poster" || phase === "retry") && (
               <button
-                ref={coverButton}
+                ref={cover}
                 type="button"
                 className="pg-film-play"
-                aria-label={l.watch}
-                onClick={() => {
-                  const el = video.current
-                  if (!el) return
-                  el.focus({ preventScroll: true })
-                  el.play().catch(() => setShowCover(false))
-                }}
+                aria-label={phase === "retry" ? l.retry : l.play}
+                onClick={playFromCover}
               >
                 <Play aria-hidden="true" fill="currentColor" />
               </button>
             )}
+            {phase === "loading" && <span role="status" aria-label={l.loading} className="pg-film-loading" />}
           </div>
           <footer>
-            {failed ? (
-              <a href={stem + ".mp4"} className="pg-film-download">
+            <div className="pg-film-meta">
+              <span role="status">{phase === "retry" ? l.retry : l.note}</span>
+              <a href={src} className="pg-film-download" target="_blank" rel="noopener noreferrer">
                 {l.fallback}
+                <ArrowUpRight aria-hidden="true" />
               </a>
-            ) : (
-              <span>{l.note}</span>
-            )}
+            </div>
             <a className="pg-start" href={FIGMA_PLUGIN_URL} target="_blank" rel="noreferrer">
               <img src="/assets/piger/figma.svg" className="app-icon" alt="" />
               {t.start}

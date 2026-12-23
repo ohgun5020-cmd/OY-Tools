@@ -73,9 +73,25 @@
   left: 50%;
   width: clamp(52px, 18cqw, 80px);
 }
+.pg-film-loading {
+  border-radius: 50%;
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  border: 3px solid #10110f8c;
+  border-top-color: var(--lime);
+  border-right-color: var(--lime);
+  animation: pg-turn 0.95s 0.4s linear infinite;
+  pointer-events: none;
+}
 .pg-film header,
 .pg-film footer,
-.pg-film header div {
+.pg-film-meta,
+.pg-film-lang,
+.pg-film-download {
   display: flex;
   align-items: center;
 }
@@ -83,8 +99,11 @@
 .pg-film footer {
   min-height: var(--film-header);
   padding-inline: var(--film-pad);
-  gap: 16px;
+  gap: 14px;
   border-bottom: 1px solid var(--border);
+}
+.pg-film header {
+  container-type: inline-size;
 }
 .pg-film h2 {
   font-size: 19px;
@@ -93,26 +112,42 @@
   font-weight: 650;
   margin-right: auto;
 }
-.pg-film header div {
-  padding: 3px;
-  border-radius: 40px;
-  background: #2b2c29;
-  gap: 2px;
-}
-.pg-film header button {
-  height: 36px;
-  min-width: 50px;
-  border-radius: 32px;
+.pg-film-lang {
+  position: relative;
+  flex: none;
+  min-height: 40px;
+  gap: 8px;
+  padding: 0 14px;
   font-size: 15px;
-  font-weight: 600;
-}
-.pg-film header button:hover,
-.pg-film-download {
+  font-weight: 650;
   color: var(--lime);
+  background: #252823;
+  border: 1px solid #474c41;
+  border-radius: 40px;
+  white-space: nowrap;
 }
-.pg-film header button[aria-pressed="true"] {
-  color: var(--ink);
-  background: var(--lime);
+.pg-film-lang:hover {
+  border-color: var(--lime);
+}
+.pg-film-lang:has(select:focus-visible) {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+.pg-film-lang svg {
+  width: 17px;
+  height: 17px;
+}
+.pg-film-lang b {
+  display: none;
+}
+.pg-film-lang select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0;
 }
 .pg-film header > button {
   display: grid;
@@ -121,6 +156,10 @@
   width: 40px;
   height: 40px;
   min-width: 40px;
+  border-radius: 50%;
+}
+.pg-film header > button:hover {
+  color: var(--lime);
 }
 .pg-film header > button svg {
   width: 22px;
@@ -132,12 +171,28 @@
   border-top: 1px solid var(--border);
   min-height: var(--film-footer);
 }
-.pg-film footer span,
-.pg-film-download {
-  font-size: 15px;
-  line-height: 1.4;
+.pg-film-meta {
+  gap: 6px 20px;
+  flex-wrap: wrap;
   color: var(--soft);
+  font-size: 14px;
+  line-height: 1.3;
   letter-spacing: -0.014em;
+}
+.pg-film-download {
+  font-weight: 650;
+  color: var(--paper);
+  gap: 0.18em;
+  min-height: 32px;
+  white-space: nowrap;
+}
+.pg-film-download svg {
+  width: 1em;
+  height: 1em;
+  color: var(--lime);
+}
+.pg-film-download:hover {
+  color: var(--lime);
 }
 .pg-film .pg-start {
   font-size: 16px;
@@ -156,14 +211,19 @@
 .pg-film-tall footer {
   flex-direction: column;
   align-items: stretch;
-  gap: 6px;
-  padding-block: 9px;
+  gap: 3px;
+  padding-block: 5px 10px;
   justify-content: center;
-  text-align: center;
   white-space: normal;
 }
-.pg-film-tall footer span {
+.pg-film-tall .pg-film-meta {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 6px;
   font-size: 12px;
+}
+.pg-film-tall .pg-film-download {
+  font-size: 13px;
 }
 .pg-film-tall header {
   gap: 8px;
@@ -171,15 +231,36 @@
 .pg-film-tall header h2 {
   font-size: 16px;
 }
-.pg-film-tall header button {
-  min-width: 39px;
-  height: 32px;
+.pg-film-tall .pg-film-lang {
+  padding-inline: 10px;
+  gap: 5px;
+  min-height: 36px;
   font-size: 13px;
 }
 .pg-film-tall header > button {
-  min-width: 34px;
-  width: 34px;
-  height: 34px;
+  min-width: 36px;
+  width: 36px;
+  height: 36px;
+}
+@container (max-width: 365px) {
+  .pg-film header .pg-film-lang span {
+    display: none;
+  }
+  .pg-film header .pg-film-lang b {
+    display: inline;
+  }
+}
+@container (max-width: 280px) {
+  .pg-film header .pg-film-lang svg:first-child {
+    display: none;
+  }
+  .pg-film header .pg-film-lang {
+    padding-inline: 9px;
+    gap: 2px;
+  }
+  .pg-film header h2 {
+    font-size: 14px;
+  }
 }
 @media (max-height: 640px) {
   .pg-film {
@@ -194,7 +275,8 @@
     font-size: 16px;
   }
   .pg-film-tall {
-    min-width: min(236px, 94vw);
+    --film-footer: 84px;
+    min-width: min(232px, 94vw);
   }
   .pg-film-tall header {
     gap: 4px;
@@ -202,10 +284,10 @@
   .pg-film-tall header h2 {
     font-size: 14px;
   }
-  .pg-film header button {
-    height: 30px;
-    min-width: 40px;
+  .pg-film-lang {
+    min-height: 34px;
     font-size: 13px;
+    padding-inline: 9px;
   }
   .pg-film header > button {
     width: 34px;
@@ -213,15 +295,25 @@
     min-width: 34px;
   }
   .pg-film footer {
-    padding-block: 6px;
+    padding-block: 5px;
     justify-content: center;
+    gap: 9px;
+  }
+  .pg-film-tall footer {
+    gap: 2px;
   }
   .pg-film footer span {
     display: none;
   }
+  .pg-film .pg-film-meta {
+    justify-content: center;
+    font-size: 13px;
+  }
   .pg-film .pg-start {
     min-height: 40px;
     font-size: 14px;
+    padding-inline: 0.85em;
+    gap: 0.4em;
   }
   .pg-film-tall .pg-start {
     padding-inline: 0.45em;
@@ -241,5 +333,73 @@
   }
   .pg-film .pg-start {
     font-size: min(4.25vw, 16px);
+  }
+}
+@container (max-width: 225px) {
+  .pg-film header h2 {
+    font-size: 13px;
+  }
+}
+/* A single toolbar leaves the rest of a short landscape screen for the picture. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 460px) {
+  .pg-film[open] {
+    --film-room: calc(100dvh - 66px);
+    --controls-space: clamp(18px, 53px - 7.5dvh, 30px);
+    display: grid;
+    width: min(96vw, max(400px, (var(--film-room) - var(--controls-space)) * 16 / 9));
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-rows: 54px auto;
+    column-gap: 8px;
+    align-items: center;
+  }
+  .pg-film header,
+  .pg-film footer {
+    display: contents;
+  }
+  .pg-film h2,
+  .pg-film-lang span {
+    display: none;
+  }
+  .pg-film-lang b {
+    display: inline;
+  }
+  .pg-film-lang {
+    grid-area: 1 / 1;
+    margin-left: 9px;
+    gap: 4px;
+    min-height: 37px;
+  }
+  .pg-film header > button {
+    grid-area: 1 / 4;
+    margin-right: 9px;
+    width: 37px;
+    height: 37px;
+  }
+  .pg-film-screen {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .pg-film-screen video {
+    /* Keep the poster dates clear of the native time and scrubber on a short screen. */
+    height: calc(56.25cqw + var(--controls-space));
+    max-height: var(--film-room);
+    object-position: center top;
+  }
+  .pg-film-play {
+    top: calc(48% - var(--controls-space) / 2);
+  }
+  .pg-film .pg-film-meta {
+    grid-area: 1 / 2;
+    font-size: clamp(12px, 1.8vw, 14px);
+  }
+  .pg-film .pg-start {
+    grid-area: 1 / 3;
+    font-size: clamp(12px, 1.9vw, 14px);
+    min-height: 37px;
+    padding-inline: 0.7em;
+  }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  .pg-film-lang svg:first-child {
+    display: none;
   }
 }
