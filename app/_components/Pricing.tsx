@@ -69,7 +69,7 @@ export default function Pricing({ locale, t, plans, billing, beta, standalone }:
       key,
       name,
       id,
-      available: !yearly || billing.yearly[key],
+      available: yearly ? billing.yearly[key] : billing.monthly[key],
       price: usd(yearly ? plan.monthlyEquivalentCents : plan.monthlyCents),
       reference: yearly ? usd(plan.monthlyCents) : null,
       comparison: yearly
@@ -167,7 +167,11 @@ export default function Pricing({ locale, t, plans, billing, beta, standalone }:
                   aria-busy={pending === offer.id}
                   onClick={() => start(offer.id)}
                 >
-                  {pending === offer.id ? t.pending : offer.available ? p.choose.replace("{plan}", offer.name) : p.previewPrice}
+                  {pending === offer.id
+                    ? t.pending
+                    : !offer.available
+                      ? yearly ? p.previewPrice : p.unavailable
+                      : p.choose.replace("{plan}", offer.name)}
                   {offer.available && <ArrowUpRight aria-hidden="true" />}
                 </button>
               )}
@@ -177,6 +181,11 @@ export default function Pricing({ locale, t, plans, billing, beta, standalone }:
         {error && <p role="alert" className="pg-error">{t.error}</p>}
         <div className="pg-price-note">
           <div>
+            {!billing.subscribed && !billing.monthly.basic && !billing.monthly.pro && (
+              <p><strong>{p.unavailableNote}</strong></p>
+            )}
+            <p>{p.scope}</p>
+            {!yearly && <p>{p.trial}</p>}
             <p>{preview && <strong>{p.previewNote} </strong>}{p.terms}</p>
             <p>{p.renewal}</p>
           </div>
@@ -199,6 +208,7 @@ export default function Pricing({ locale, t, plans, billing, beta, standalone }:
                 {offer.id && yearly && (
                   <p>{offer.comparison} · {offer.discount}{!offer.available && " · " + p.previewPrice}</p>
                 )}
+                {offer.id && !yearly && <p>{p.trial}</p>}
                 {featureList(offer, true)}
               </section>
             ))}

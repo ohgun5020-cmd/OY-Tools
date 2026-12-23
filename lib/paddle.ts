@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
 
 import { getAppUrl } from "@/lib/app-url"
+import { PIGER_WEB_URL } from "./links"
 import type { AuthUser } from "./auth"
 import type { BillingPlan, BillingPricePlan, YearlyAvailability } from "./pricing"
 
@@ -19,8 +20,7 @@ const defaultPaddlePriceIds: Record<BillingPlan, string> = {
   pro: "pri_01ksktgy40nsef59aed9s4g24p",
 }
 
-const billingSetupMessage =
-  "Paddle 결제 설정이 아직 완료되지 않았습니다. Railway 환경변수에 NEXT_PUBLIC_PADDLE_CLIENT_TOKEN을 추가해 주세요."
+const billingSetupMessage = "현재 새 구독 결제를 준비 중입니다."
 
 export function isBillingPlan(value: unknown): value is BillingPlan {
   return value === "basic" || value === "pro"
@@ -36,7 +36,16 @@ export function getPaddleEnvironment() {
 }
 
 export function getPaddleClientToken() {
-  return process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || process.env.PADDLE_CLIENT_TOKEN || null
+  const token = (process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || process.env.PADDLE_CLIENT_TOKEN)?.trim()
+  // A change in Paddle domain approval must never launch sales on its own.
+  if (getPaddleEnvironment() === "production" && (
+    process.env.PADDLE_CHECKOUT_MODE !== "public" ||
+    process.env.PADDLE_APPROVED_CHECKOUT_ORIGIN !== PIGER_WEB_URL ||
+    !token?.startsWith("live_") ||
+    !getPaddleApiKey()?.startsWith("pdl_live_") ||
+    !process.env.PADDLE_WEBHOOK_SECRET?.trim()
+  )) return null
+  return token || null
 }
 
 export function getPaddleApiKey() {
@@ -79,11 +88,15 @@ export function getBillingSetupError(plan: BillingPricePlan) {
 }
 
 export function getPricingOptions(user: Pick<AuthUser, "billingSubscriptionId" | "plan"> | null) {
+  const monthly = {
+    basic: !getBillingSetupError("basic"),
+    pro: !getBillingSetupError("pro"),
+  }
   const yearly: YearlyAvailability = {
     basic: !getBillingSetupError("basic_yearly"),
     pro: !getBillingSetupError("pro_yearly"),
   }
-  return { yearly, subscribed: Boolean(user?.billingSubscriptionId && isBillingPricePlan(user.plan)) }
+  return { monthly, yearly, subscribed: Boolean(user?.billingSubscriptionId && isBillingPricePlan(user.plan)) }
 }
 
 export function getPaddleCheckoutConfig(input: {

@@ -46,6 +46,9 @@ test("every locale can switch quotas and savings without leaving monthly limits 
     assert.match(plans.discount, /\{n\}/)
     assert.match(plans.total, /\{price\}/)
     assert.match(plans.total, /\{save\}/)
+    assert.match(plans.trial, /7/)
+    assert.match(plans.scope, /PIGER/)
+    assert.ok(plans.unavailable && plans.unavailableNote)
   }
 })
 
@@ -55,7 +58,7 @@ test("only distinct configured Paddle prices can open a yearly checkout", async 
   const hooks = registerHooks({
     resolve(specifier, context, nextResolve) {
       if (specifier === "@/lib/app-url") return { shortCircuit: true, url: appUrl }
-      if (context.parentURL === appUrl && specifier === "./links") {
+      if (specifier === "./links") {
         return { shortCircuit: true, url: new URL("../lib/links.ts", import.meta.url).href }
       }
       return nextResolve(specifier, context)
@@ -73,6 +76,22 @@ test("only distinct configured Paddle prices can open a yearly checkout", async 
   const checkout = (plan) => paddle.getPaddleCheckoutConfig({
     plan, userId: "test", email: "test@example.invalid", request: new Request("http://localhost"),
   })
+  const sandbox = process.env
+  process.env = { ...sandbox, PADDLE_ENVIRONMENT: "production", PADDLE_CLIENT_TOKEN: "live_fixture",
+    PADDLE_API_KEY: "pdl_live_fixture", PADDLE_WEBHOOK_SECRET: "fixture" }
+  const closed = { basic: false, pro: false }
+  assert.deepEqual(paddle.getPricingOptions(null).monthly, closed)
+  assert.throws(() => checkout("basic"))
+  process.env.PADDLE_APPROVED_CHECKOUT_ORIGIN = "https://pigerplugin.com"
+  assert.deepEqual(paddle.getPricingOptions(null).monthly, closed)
+  assert.throws(() => checkout("pro"))
+  process.env.PADDLE_CHECKOUT_MODE = "test"
+  assert.throws(() => checkout("basic"))
+  process.env.PADDLE_CHECKOUT_MODE = "public"
+  assert.deepEqual(paddle.getPricingOptions(null).monthly, { basic: true, pro: true })
+  delete process.env.PADDLE_API_KEY
+  assert.deepEqual(paddle.getPricingOptions(null).monthly, closed)
+  process.env = sandbox
   assert.throws(() => checkout("pro_yearly"))
   process.env.PADDLE_BASIC_YEARLY_PRICE_ID = "   "
   assert.equal(paddle.getPriceIdForPlan("basic_yearly"), null)
