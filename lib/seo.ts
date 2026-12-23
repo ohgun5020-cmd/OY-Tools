@@ -58,7 +58,7 @@ export const SEO_KEYWORDS = [
   "Figma plugin",
   "Figma PSD export",
   "PSD import",
-  "AI design review",
+  "layered PSD export",
   "AI typo check",
   "design cleanup",
   "editable Figma layers",
@@ -79,33 +79,33 @@ export const LOCALE_SEO: Record<
   }
 > = {
   ko: {
-    title: "PIGER | PSD·AI·PDF를 Figma 편집 파일로, Figma를 PSD로",
+    title: "PIGER | Figma를 레이어가 있는 PSD로, PSD를 Figma로",
     description:
-      "PIGER는 PSD, AI, EPS, PDF, PPTX, SVG를 Figma로 가져오고 Figma 작업을 PSD-ready 출력으로 변환하는 플러그인입니다.",
+      "피그마에서 선택한 프레임을 레이어가 있는 포토샵 PSD로 내보내세요. 지원되는 텍스트를 수정하고 PSD, AI, EPS, PDF, PPTX, SVG를 Figma로 가져올 수 있어요.",
     path: "/",
   },
   en: {
     title: "PIGER | PSD to Figma and Figma to PSD plugin",
     description:
-      "Import PSD, AI, EPS, PDF, PPTX, and SVG into Figma, export Figma work to PSD-ready files, and clean designs with AI checks.",
+      "Export Figma frames as layered PSDs with editable text where supported. Import PSD, AI, EPS, PDF, PPTX, and SVG files into Figma.",
     path: "/en",
   },
   ja: {
-    title: "PIGER | PSDをFigma編集データへ、FigmaをPSDへ",
+    title: "PIGER | Figmaからレイヤー付きPSDへ、PSDからFigmaへ",
     description:
-      "PSD、AI、EPS、PDF、PPTX、SVGをFigmaに取り込み、Figma作業をPSD-readyに書き出すデザインワークフロープラグインです。",
+      "Figmaのフレームをレイヤー付きPSDに書き出し、対応するテキストを編集できます。PSD、AI、EPS、PDF、PPTX、SVGの読み込みにも対応。",
     path: "/ja",
   },
   es: {
     title: "PIGER | PSD a Figma y Figma a PSD",
     description:
-      "Importa PSD, AI, EPS, PDF, PPTX y SVG en Figma, exporta trabajo de Figma a PSD y limpia diseños con checks IA.",
+      "Exporta marcos de Figma a PSD con capas y texto editable cuando sea compatible. Importa archivos PSD, AI, EPS, PDF, PPTX y SVG en Figma.",
     path: "/es",
   },
   "pt-br": {
     title: "PIGER | PSD para Figma e Figma para PSD",
     description:
-      "Importe PSD, AI, EPS, PDF, PPTX e SVG no Figma, exporte Figma para PSD e limpe designs com checks de IA.",
+      "Exporte quadros do Figma para PSD com camadas e texto editável quando compatível. Importe arquivos PSD, AI, EPS, PDF, PPTX e SVG no Figma.",
     path: "/pt-br",
   },
 }
@@ -113,13 +113,13 @@ export const LOCALE_SEO: Record<
 const FEATURE_LIST = [
   "PSD, AI, EPS, PDF, PPTX, and SVG import",
   "Editable Figma layer cleanup",
-  "Figma to PSD-ready export workflow",
+  "Layered PSD export with supported editable text and Smart Objects",
   "AI typo check and inline copy fixes",
-  "Design consistency review",
+  "One PSD per frame with optional PNG or JPG previews",
   "Image text extraction",
-  "Image upscale and extension",
+  "Color palettes and image sharpening",
   "Layer unlock, detach, split, and pixel cleanup tools",
-  "Prototype links, short links, and QR sharing tools",
+  "Video conversion to GIF and APNG",
 ]
 
 type MetadataOptions = {

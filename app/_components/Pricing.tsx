@@ -100,7 +100,7 @@ export default function Pricing({ locale, t, plans, billing, beta, standalone }:
   return (
     <section className="pg-pricing" id="pricing" aria-labelledby="pg-pricing-title">
       <div className="pg-container">
-        <p className="pg-index">{standalone ? "PIGER" : "02"}　/　{t.pricing}</p>
+        <p className="pg-index">{standalone ? "PIGER" : "03"}　/　{t.pricing}</p>
         <div className="pg-price-head">
           <Heading id="pg-pricing-title">
             {before}

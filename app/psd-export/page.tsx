@@ -1,30 +1,57 @@
 import type { Metadata } from "next"
 
 import { SeoLandingPage } from "@/app/_components/SeoLandingPage"
+import { appNames, fileGuide } from "@/app/_components/handoff-copy"
 import { FIGMA_PLUGIN_URL } from "@/lib/links"
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo"
 
 const path = "/psd-export"
 const pageUrl = absoluteUrl(path)
-const title = "PSD Export for Figma | PIGER"
+const title = "Export Figma designs to layered Photoshop PSD files | PIGER"
 const description =
-  "Export Figma work into PSD-ready files with PIGER. Clean layers, editable text, images, and effects before sending design work into a Photoshop workflow."
+  "Select a frame, group, or layer in Figma. PIGER exports a layered PSD so you can change the headline in Photoshop and keep the artwork in place."
 
 const faq = [
   {
-    question: "Can I export Figma designs to PSD with PIGER?",
+    question: "Can I change just the headline in Photoshop?",
     answer:
-      "PIGER focuses on preparing Figma work for PSD-ready export by organizing layers, text, images, and effects so the handoff is easier to edit in a Photoshop workflow.",
+      "Yes. Turn on Editable text in the Create tab and export your PSD. Supported text stays editable in Photoshop, so you can change the headline without touching the artwork or background.",
   },
   {
-    question: "What should I check before a PSD export?",
+    question: "Can I export a poster and a story together?",
     answer:
-      "Check layer names, locked layers, rasterized text, image crops, hidden layers, and effects. These are the details that often make PSD handoff slow or hard to edit.",
+      "Select both frames and click Create ZIP. You’ll get a separate PSD for each frame. Choose PSD + PNG to include a preview of each design.",
   },
   {
-    question: "Is this only for PSD files?",
+    question: "What can I edit when I bring a PSD back into Figma?",
     answer:
-      "PIGER also imports AI, EPS, PDF, PPTX, and SVG into Figma for export or review. PPTX slides are imported as images.",
+      "Choose Keep layers to edit supported text and groups separately. Some effects and text already flattened in the original come in as images.",
+  },
+  {
+    question: "Which other formats can I bring into Figma?",
+    answer:
+      "PIGER also imports AI, EPS, PDF, PPTX, and SVG files. Each PDF page or PPTX slide comes in as a single image.",
+  },
+  {
+    question: "Why do the line breaks look different?",
+    answer:
+      "Check that the same font and weight are installed. Include a PNG or JPG preview with the PSD to compare the result with the original design.",
+  },
+]
+
+const stepsTitle = "How to export from Figma to PSD"
+const howToSteps = [
+  {
+    title: "Select your design",
+    body: "Open PIGER in Figma and select a frame, group, or layer. Select multiple frames to get one PSD for each.",
+  },
+  {
+    title: "Choose what stays editable",
+    body: "Turn on Editable text for copy changes. Choose Smart Objects for compatible images you plan to resize.",
+  },
+  {
+    title: "Save the PSD or ZIP",
+    body: "Click Create PSD for a single file. For multiple designs or a bundle with previews, click Create ZIP.",
   },
 ]
 
@@ -38,7 +65,7 @@ export const metadata: Metadata = {
     "Figma PSD export",
     "Figma to PSD",
     "export Figma to PSD",
-    "PSD-ready export",
+    "layered PSD export",
     "Photoshop export from Figma",
   ],
   alternates: {
@@ -107,10 +134,10 @@ const jsonLd = {
       operatingSystem: "Web, Figma",
       description,
       featureList: [
-        "Figma to PSD-ready export workflow",
-        "PSD layer cleanup",
-        "Editable text preparation",
-        "Image and effect handoff checks",
+        "Layered Photoshop PSD export",
+        "Editable text where supported",
+        "Smart Objects for compatible images",
+        "Batch export with PNG or JPG previews",
       ],
       offers: {
         "@type": "Offer",
@@ -118,6 +145,17 @@ const jsonLd = {
         priceCurrency: "USD",
         url: FIGMA_PLUGIN_URL,
       },
+    },
+    {
+      "@type": "HowTo",
+      name: stepsTitle,
+      description,
+      step: howToSteps.map((step, index) => ({
+        "@type": "HowToStep",
+        position: index + 1,
+        name: step.title,
+        text: step.body,
+      })),
     },
     {
       "@type": "FAQPage",
@@ -134,59 +172,29 @@ const jsonLd = {
 }
 
 export default function PsdExportPage() {
+  const guide = fileGuide.en
   return (
     <SeoLandingPage
-      eyebrow="PSD export"
-      title={
-        <>
-          PSD export for Figma teams that still need Photoshop handoff
-        </>
-      }
+      locale="en"
+      eyebrow="Figma to Photoshop"
+      title="Export Figma designs as layered PSD files."
       description={description}
+      proofLabel="Try the sample PSD"
       proofPoints={[
-        "Targets the exact search intent behind 'psd export' and 'Figma to PSD'.",
-        "Explains the real workflow: layer cleanup, editable text, image checks, and export handoff.",
-        "Links directly to the PIGER Figma plugin so visitors can try the workflow.",
+        "Edit the headline and date separately.",
+        "Explore six text layers set in Arial Bold.",
+        "Toggle the sculpture and background independently.",
       ]}
-      featureTitle="What PIGER prepares before PSD export"
-      features={[
-        {
-          title: "Layer structure",
-          body: "Clean groups, unlock stuck layers, and make the file easier to inspect before it leaves Figma.",
-        },
-        {
-          title: "Editable text",
-          body: "Find text that may be rasterized or hard to reuse, then prepare it for a cleaner PSD-ready handoff.",
-        },
-        {
-          title: "Images and effects",
-          body: "Check image crops, extracted assets, shadows, and effects so the PSD export does not become a flat mystery file.",
-        },
-      ]}
-      stepsTitle="A cleaner Figma to PSD workflow"
-      steps={[
-        {
-          title: "Open the design in Figma",
-          body: "Start from the file your team already uses, whether it began as Figma work or an imported PSD/PDF asset.",
-        },
-        {
-          title: "Run cleanup checks",
-          body: "Use PIGER to prepare layers, text, images, and common handoff details before export.",
-        },
-        {
-          title: "Send a PSD-ready file",
-          body: "Move the work into a Photoshop-friendly workflow with less manual repair after export.",
-        },
-      ]}
-      comparisonTitle="PSD export is not just a file button"
-      comparisonIntro="Most failed PSD handoffs are caused by messy structure, not the extension itself. A useful export page should explain how those details are handled."
-      comparisonItems={[
-        "Searchers for 'psd export' usually need a practical path from Figma work to Photoshop editing.",
-        "A page that explains the workflow can rank better than a page that only repeats keywords.",
-        "Internal links, sitemap inclusion, and structured data help Google understand this page as a focused export workflow.",
-      ]}
+      featureTitle="What stays editable in the PSD?"
+      features={guide.supported.map(([title, body]) => ({ title, body }))}
+      stepsTitle={stepsTitle}
+      steps={howToSteps}
+      comparisonTitle="Use the sample in your app"
+      comparisonIntro="The title and sculpture sit on separate layers. Open the poster in your editor to change the copy or animate the artwork."
+      comparisonItems={appNames.map((title, index) => ({ title, body: guide.apps[index] }))}
       faq={faq}
       jsonLd={jsonLd}
+      finalCtaTitle="Try it with your own design."
     />
   )
 }

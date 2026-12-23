@@ -605,6 +605,13 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog, .pg-film)) {
   display: flex;
   align-items: baseline;
   gap: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pg-pricing:lang(ja),
+.pg-price-details:lang(ja) {
+  word-break: normal;
+  line-break: strict;
 }
 .pg-price-details li svg {
   align-self: start;
@@ -877,7 +884,7 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog, .pg-film)) {
     text-align: center;
   }
   .pg-demo {
-    aspect-ratio: 390/401;
+    aspect-ratio: 390/435;
   }
   .pg-formats .pg-container {
     display: block;

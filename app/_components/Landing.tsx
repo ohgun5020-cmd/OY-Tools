@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { ArrowUpRight, Copy, Image as ImageIcon, Layers, SpellCheck, X } from "lucide-react"
+import { ArrowUpRight, Copy, Image as ImageIcon, Layers, SpellCheck } from "lucide-react"
 import { FIGMA_PLUGIN_URL } from "@/lib/links"
 import type { LocaleCode } from "@/lib/seo"
 import type { LandingCopy } from "./landing-copy"
@@ -11,10 +11,12 @@ import BrandArrow from "./BrandArrow"
 import FormatGuide from "./FormatGuide"
 import ProductFilm from "./ProductFilm"
 import type { Guide } from "./format-copy"
+import ActionExamples from "./ActionExamples"
 import Modal from "./Modal"
 
 type Props = {
   locale: LocaleCode
+  sample: ReactNode
   t: LandingCopy
   catalog: typeof content.ko
   guide: Guide
@@ -28,13 +30,13 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
   const tools = [
     { icon: Layers, title: t.layers, info: t.layersInfo, groups: ["layers", "align", "share"] },
     { icon: SpellCheck, title: t.text, info: t.textInfo, groups: ["audit", "text"] },
-    { icon: ImageIcon, title: t.image, info: t.imageInfo, groups: ["image", "generate", "video"] },
+    { icon: ImageIcon, title: t.image, info: t.imageInfo, groups: ["image", "retouch", "video"] },
   ]
   const close = () => setWhich(null)
   return (
     <>
       <section id="features" className="pg-features pg-container">
-        <p className="pg-index">01　/　{t.features}</p>
+        <p className="pg-index">02　/　{t.features}</p>
         <h2>{t.tools}</h2>
         <div className="pg-feature-content">
           <div className="pg-chip-art">
@@ -72,26 +74,13 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
         </div>
       </section>
       {which !== null && (
-        <Modal title={tools[which].title} className="pg-overview" dismiss={close}>
-          <header>
-            <h2>{tools[which].title}</h2>
-            <button onClick={close} aria-label={t.close}>
-              <X />
-            </button>
-          </header>
-          {catalog.tools
-            .filter((block) => tools[which].groups.includes(block.group))
-            .map((block) => (
-              <section key={block.group}>
-                <h3>{block.title}</h3>
-                {block.actions.map((a) => (
-                  <p key={a.title}>
-                    <strong>{a.title}</strong>
-                    {a.description}
-                  </p>
-                ))}
-              </section>
-            ))}
+        <Modal title={tools[which].title} className="pg-overview pg-action-gallery" dismiss={close}>
+          <ActionExamples
+            title={tools[which].title}
+            t={t}
+            blocks={catalog.tools.filter((block) => tools[which].groups.includes(block.group))}
+            close={close}
+          />
           <a className="pg-start" href={FIGMA_PLUGIN_URL} target="_blank" rel="noreferrer">
             <AppLogo />
             {t.start}
@@ -103,7 +92,7 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
   )
 }
 
-export default function Landing({ locale, t, catalog, beta, guide, pricing }: Props) {
+export default function Landing({ locale, t, catalog, beta, guide, sample, pricing }: Props) {
   return (
     <>
       <div className="pg-hero" id="product">
@@ -134,11 +123,12 @@ export default function Landing({ locale, t, catalog, beta, guide, pricing }: Pr
         <ConversionDemo t={t} />
       </div>
       <FormatGuide t={t} guide={guide} catalog={catalog} />
+      {sample}
       <Features t={t} catalog={catalog} />
       {pricing}
       <section className="pg-container pg-pogae" id="pogae" aria-labelledby="pogae-title">
         <div>
-          <p className="pg-index">03　/　{t.pogae.category}</p>
+          <p className="pg-index">04　/　{t.pogae.category}</p>
           <h2 id="pogae-title">
             <svg viewBox="0 0 38 36" aria-hidden="true">
               <path d="M1 26 19 17 37 26 19 35Z" fill="#708aff" />

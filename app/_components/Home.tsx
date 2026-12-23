@@ -8,6 +8,7 @@ import { guides } from "./format-copy"
 import catalog from "./feature-catalog.json"
 import Landing from "./Landing"
 import Pricing from "./Pricing"
+import PsdSample from "./PsdSample"
 import SiteFrame from "./SiteFrame"
 import "./landing.css"
 import "./format-guide.css"
@@ -35,7 +36,15 @@ export default async function Home({ locale, pricingOnly = false }: { locale: Lo
       user={user ? { name: user.name, avatar: user.avatarUrl, admin: isAdminUser(user) } : null}
     >
       {pricingOnly ? pricing : (
-        <Landing locale={locale} t={t} guide={guides[locale]} catalog={catalog[locale]} beta={beta} pricing={pricing} />
+        <Landing
+          locale={locale}
+          t={t}
+          guide={guides[locale]}
+          catalog={catalog[locale]}
+          beta={beta}
+          sample={<PsdSample locale={locale} />}
+          pricing={pricing}
+        />
       )}
     </SiteFrame>
   )

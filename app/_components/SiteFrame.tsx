@@ -46,6 +46,9 @@ function Header({ locale, t, user, home }: Props & { home: string }) {
   const close = () => setOpen(false)
   const nav = (
     <>
+      <a href={home + "#sample"} onClick={close}>
+        {t.sample}
+      </a>
       <a href={home + "#features"} onClick={close}>
         {t.features}
       </a>

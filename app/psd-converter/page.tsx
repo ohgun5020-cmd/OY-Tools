@@ -1,14 +1,15 @@
 import type { Metadata } from "next"
 
 import { SeoLandingPage } from "@/app/_components/SeoLandingPage"
+import { appNames, fileGuide } from "@/app/_components/handoff-copy"
 import { FIGMA_PLUGIN_URL } from "@/lib/links"
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo"
 
 const path = "/psd-converter"
 const pageUrl = absoluteUrl(path)
-const title = "PSD Converter for Figma | PSD 변환·Figma PSD Export | PIGER"
+const title = "PSD를 Figma로 가져오고 다시 PSD로 내보내기 | PIGER"
 const description =
-  "PIGER는 PSD to Figma 변환과 Figma to PSD export 흐름을 돕는 Figma 플러그인입니다. PSD, AI, EPS, PDF, PPTX, SVG를 Figma로 가져올 수 있으며, PPTX는 슬라이드별 이미지로 가져옵니다."
+  "PIGER에서 PSD를 열고 원하는 레이어만 수정하세요. 작업을 마치면 프레임마다 PSD를 만들어 포토샵에서 이어서 편집할 수 있어요."
 
 const keywords = [
   "PSD Converter Figma",
@@ -28,53 +29,45 @@ const keywords = [
 
 const faq = [
   {
-    question: "PSD를 Figma로 변환하면 레이어와 텍스트를 다시 편집할 수 있나요?",
+    question: "포토샵에서 제목만 바꿀 수 있나요?",
     answer:
-      "PIGER는 PSD를 Figma에서 다시 다루기 쉬운 구조로 정리하는 데 집중합니다. 원본 PSD 상태에 따라 결과는 달라질 수 있지만, 레이어 구조, 텍스트, 이미지, 효과를 확인해 편집 가능한 작업 흐름을 만드는 것이 목표입니다.",
+      "네. 만들기 탭에서 ‘편집 가능한 텍스트’를 켜고 PSD를 만드세요. 지원되는 텍스트는 포토샵에서 그림과 배경을 그대로 둔 채 수정할 수 있어요.",
   },
   {
-    question: "Figma 디자인을 PSD로 export하는 용도로도 쓸 수 있나요?",
+    question: "포스터와 스토리를 한 번에 내보낼 수 있나요?",
     answer:
-      "네. Figma에서 정리한 작업물을 Photoshop 쪽으로 넘기기 전에 레이어, 텍스트, 이미지, 효과를 점검하고 PSD-ready 형태로 준비하는 흐름에 사용할 수 있습니다.",
+      "두 프레임을 함께 선택하고 ‘ZIP 만들기’를 누르세요. 프레임마다 PSD가 하나씩 생겨요. PSD + PNG를 고르면 미리보기 두 장도 함께 담겨요.",
   },
   {
-    question: "Photopea 같은 웹 변환기와 무엇이 다른가요?",
+    question: "PSD를 Figma로 다시 가져오면 어디까지 수정할 수 있나요?",
     answer:
-      "웹 변환기는 파일을 빠르게 열어보는 데 유용하지만, PIGER는 Figma 안에서 바로 레이어 정리, 텍스트 확인, 이미지 보정, 검수 작업까지 이어가는 플러그인형 워크플로우에 초점을 둡니다.",
+      "‘레이어 구조 유지’를 고르면 지원되는 텍스트와 그룹을 따로 편집할 수 있어요. 이미 합쳐진 글자나 일부 효과는 이미지로 들어와요.",
   },
   {
-    question: "PSD 말고 다른 디자인 파일도 가져올 수 있나요?",
+    question: "PSD 외에 어떤 파일을 가져올 수 있나요?",
     answer:
-      "PIGER는 PSD와 AI, EPS, PDF, PPTX, SVG를 Figma로 가져와 정리할 수 있습니다. PPTX는 슬라이드별 이미지로 가져옵니다.",
+      "AI, EPS, PDF, PPTX, SVG를 불러올 수 있어요. PDF는 페이지마다, PPTX는 슬라이드마다 이미지 한 장으로 들어와요.",
   },
   {
-    question: "PSD import와 PSD export 중 어느 쪽 검색어에 맞는 페이지인가요?",
+    question: "글꼴과 줄바꿈이 달라졌어요. 어떻게 확인하나요?",
     answer:
-      "이 페이지는 PSD to Figma, Photoshop to Figma, Figma to PSD, Figma PSD export처럼 양방향 변환을 찾는 사용자를 위해 구성했습니다. 핵심은 파일 확장자 변환보다 변환 후 편집 가능한 구조를 만드는 것입니다.",
-  },
-  {
-    question: "변환 전에 어떤 점을 확인하면 좋나요?",
-    answer:
-      "잠긴 레이어, 병합된 텍스트, 누락된 폰트, 너무 큰 이미지, 숨김 레이어, 그림자와 블러 효과를 먼저 확인하면 변환 후 수정 시간이 줄어듭니다.",
+      "원본에 쓴 글꼴과 굵기가 설치돼 있는지 확인하세요. 내보낼 때 미리보기를 함께 저장하면 포토샵에서 열었을 때 원본과 비교하기 쉬워요.",
   },
 ]
 
+const stepsTitle = "PSD를 Figma에서 수정하는 방법"
 const howToSteps = [
   {
-    title: "Figma에서 PIGER 플러그인 열기",
-    body: "Figma Community에서 PIGER를 실행하고 변환할 PSD 또는 디자인 파일을 준비합니다.",
+    title: "PSD 열기",
+    body: "Figma에서 PIGER를 실행한 뒤 가져오기 탭에서 PSD를 선택하세요. 샘플 파일로 먼저 해봐도 좋아요.",
   },
   {
-    title: "PSD 또는 디자인 파일 가져오기",
-    body: "PSD, AI, EPS, PDF, PPTX, SVG 같은 소스 파일을 Figma 작업 흐름으로 가져옵니다.",
+    title: "수정할 레이어 찾기",
+    body: "‘레이어 구조 유지’를 선택해 가져오세요. 샘플의 Loop 텍스트를 선택하고 원하는 제목을 입력해 보세요.",
   },
   {
-    title: "레이어와 텍스트 구조 확인",
-    body: "잠긴 레이어, 병합된 텍스트, 이미지 크롭, 효과를 확인하고 수정하기 쉬운 구조로 정리합니다.",
-  },
-  {
-    title: "Figma에서 수정하거나 PSD-ready로 전달",
-    body: "Figma에서 바로 편집하거나 Photoshop 전달을 위해 PSD export 전에 구조를 점검합니다.",
+    title: "다시 PSD로 저장하기",
+    body: "수정한 프레임을 선택하세요. 만들기 탭에서 텍스트와 이미지 설정을 확인한 뒤 ‘PSD 만들기’를 누르세요.",
   },
 ]
 
@@ -157,12 +150,10 @@ const jsonLd = {
       softwareRequirements: "Figma",
       description,
       featureList: [
-        "PSD to Figma conversion workflow",
-        "Figma to PSD export preparation",
-        "Photoshop PSD layer cleanup",
-        "Editable text and layer structure checks",
-        "AI, EPS, PDF, PPTX, and SVG import cleanup",
-        "Image, effect, and handoff review tools",
+        "PSD 레이어 가져오기",
+        "프레임별 PSD 내보내기",
+        "지원되는 텍스트와 그룹 유지",
+        "PNG 또는 JPG 미리보기와 ZIP 저장",
       ],
       offers: {
         "@type": "Offer",
@@ -173,10 +164,8 @@ const jsonLd = {
     },
     {
       "@type": "HowTo",
-      name: "PSD를 Figma에서 편집 가능한 구조로 변환하는 방법",
-      description:
-        "PIGER Figma 플러그인으로 PSD 파일을 가져오고 레이어, 텍스트, 이미지, 효과를 정리하는 기본 흐름입니다.",
-      totalTime: "PT5M",
+      name: stepsTitle,
+      description,
       step: howToSteps.map((step, index) => ({
         "@type": "HowToStep",
         position: index + 1,
@@ -199,72 +188,31 @@ const jsonLd = {
 }
 
 export default function PsdConverterPage() {
+  const guide = fileGuide.ko
   return (
     <SeoLandingPage
+      locale="ko"
       eyebrow="PSD Converter for Figma"
-      title={
-        <>
-          PSD 변환부터 Figma 편집,
-          <br />
-          PSD export 준비까지 한 흐름으로
-        </>
-      }
+      title="PSD를 Figma로 가져와 제목만 바꿔보세요."
       description={description}
-      primaryCta={{
-        label: "Figma에서 PIGER 열기",
-        href: FIGMA_PLUGIN_URL,
-        external: true,
-      }}
-      secondaryCta={{
-        label: "가격 보기",
-        href: "/pricing",
-      }}
-      proofLabel="Workflow coverage"
+      primaryCta={{ label: "Figma에서 PIGER 열기", href: FIGMA_PLUGIN_URL, external: true }}
+      secondaryCta={{ label: "요금제 보기", href: "/pricing" }}
+      proofLabel="샘플로 직접 확인하세요"
       proofPoints={[
-        "PSD to Figma import와 Figma to PSD export 검색 의도를 함께 다룹니다.",
-        "Figma 플러그인 안에서 변환, 정리, 검수, 전달 준비를 이어갈 수 있습니다.",
-        "PSD뿐 아니라 AI, EPS, PDF, PPTX, SVG 파일 정리 흐름까지 연결합니다.",
+        "제목과 날짜를 따로 수정해 보세요.",
+        "텍스트 레이어 6개에 Arial Bold를 썼어요.",
+        "그림과 배경을 각각 켜고 끌 수 있어요.",
       ]}
-      featureTitle="상위 검색 결과가 다루는 핵심 기능을 PIGER 흐름으로 정리"
-      features={[
-        {
-          title: "PSD to Figma",
-          body: "Photoshop PSD 파일을 Figma에서 다시 열고 수정하기 쉬운 구조로 가져오는 흐름을 제공합니다.",
-        },
-        {
-          title: "Figma to PSD",
-          body: "Figma 작업물을 Photoshop 협업으로 넘기기 전에 레이어, 텍스트, 이미지, 효과를 점검합니다.",
-        },
-        {
-          title: "레이어 구조 정리",
-          body: "복잡한 그룹, 잠긴 레이어, 숨김 요소, 이름 구조를 확인해 받은 파일도 다시 손대기 좋게 만듭니다.",
-        },
-        {
-          title: "편집 가능한 텍스트 확인",
-          body: "이미지처럼 굳어진 글자, 누락된 폰트, 수정하기 어려운 문구를 찾아 편집 가능한 흐름으로 정리합니다.",
-        },
-        {
-          title: "이미지와 효과 점검",
-          body: "크롭, 원본 이미지, 그림자, 블러, 투명도 같은 요소를 확인해 납품 후 재수정 시간을 줄입니다.",
-        },
-        {
-          title: "대체 파일까지 지원",
-          body: "PSD 외에도 AI, EPS, PDF, PPTX, SVG를 Figma 작업 흐름으로 가져와 정리할 수 있게 설계했습니다.",
-        },
-      ]}
-      stepsTitle="PSD Converter를 찾는 사용자가 실제로 필요한 단계"
+      featureTitle="PSD로 내보낼 때 유지되는 항목"
+      features={guide.supported.map(([title, body]) => ({ title, body }))}
+      stepsTitle={stepsTitle}
       steps={howToSteps}
-      comparisonTitle="웹 변환기보다 중요한 건 변환 후 편집 가능성"
-      comparisonIntro="검색 상위에는 단순 변환기, Figma Community 플러그인, YouTube 튜토리얼이 함께 나옵니다. PIGER 페이지는 그중 실무자가 실제로 비교하는 기준을 한 화면에서 설명하도록 보강했습니다."
-      comparisonItems={[
-        "빠른 미리보기만 필요하면 웹 변환기가 편할 수 있지만, Figma 안에서 계속 수정해야 한다면 플러그인 흐름이 더 자연스럽습니다.",
-        "PSD import만 설명하면 부족합니다. 실무에서는 가져온 뒤 텍스트를 고치고, 이미지를 교체하고, 다시 전달하는 단계가 이어집니다.",
-        "Figma to PSD export 검색자는 Photoshop 전달 품질을 걱정합니다. 그래서 export 전 레이어와 효과 점검 내용을 본문에 명확히 넣었습니다.",
-        "검색 결과 제목에 English query가 많이 섞여 있어 title, keyword, 본문에 PSD Converter, PSD to Figma, Figma to PSD 표현을 함께 배치했습니다.",
-      ]}
+      comparisonTitle="샘플 파일 활용하기"
+      comparisonIntro="포스터의 제목과 그림이 별도 레이어로 들어 있어요. 쓰는 앱에서 파일을 열고 원하는 부분부터 수정해 보세요."
+      comparisonItems={appNames.map((title, index) => ({ title, body: guide.apps[index] }))}
       faq={faq}
       jsonLd={jsonLd}
-      finalCtaTitle="PSD 파일 하나로 변환 품질과 편집 흐름을 바로 확인하세요."
+      finalCtaTitle="내 디자인으로 시작해 보세요."
     />
   )
 }
