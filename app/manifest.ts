@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 
-import { SITE_NAME, SITE_URL } from "@/lib/seo"
+import { SITE_ICONS, SITE_NAME, SITE_URL } from "@/lib/seo"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -17,13 +17,13 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["design", "productivity", "utilities"],
     icons: [
       {
-        src: "/icon.png",
+        src: SITE_ICONS.png,
         sizes: "128x128",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/apple-icon.png",
+        src: SITE_ICONS.apple,
         sizes: "128x128",
         type: "image/png",
         purpose: "any",

@@ -8,6 +8,15 @@ export type LocaleCode = "ko" | "en" | "ja" | "es" | "pt-br"
 export const SITE_URL = PIGER_WEB_URL
 export const SITE_NAME = "PIGER"
 
+// Use the same revision for browser tabs, shortcuts and installed app icons.
+const iconRevision = "d32091c8"
+export const SITE_ICONS = {
+  svg: `/icon.svg?v=${iconRevision}`,
+  png: `/icon.png?v=${iconRevision}`,
+  apple: `/apple-icon.png?v=${iconRevision}`,
+  color: "#00d348",
+}
+
 export const LOCALE_PATHS: Record<LocaleCode, string> = {
   ko: "/",
   en: "/en",
@@ -189,14 +198,17 @@ export function buildPigmaMetadata(locale: LocaleCode, options: MetadataOptions 
       images: [image],
     },
     icons: {
-      icon: [{ url: "/icon.png", type: "image/png", sizes: "128x128" }],
-      shortcut: [{ url: "/icon.png", type: "image/png", sizes: "128x128" }],
-      apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "128x128" }],
+      icon: [
+        { url: SITE_ICONS.png, type: "image/png", sizes: "128x128" },
+        { url: SITE_ICONS.svg, type: "image/svg+xml", sizes: "any" },
+      ],
+      shortcut: [{ url: SITE_ICONS.png, type: "image/png", sizes: "128x128" }],
+      apple: [{ url: SITE_ICONS.apple, type: "image/png", sizes: "128x128" }],
     },
     other: {
       "apple-mobile-web-app-title": SITE_NAME,
-      "msapplication-TileColor": "#005bff",
-      "msapplication-TileImage": "/icon.png",
+      "msapplication-TileColor": SITE_ICONS.color,
+      "msapplication-TileImage": SITE_ICONS.png,
       "product:category": "Figma plugin",
       "product:keywords": SEO_KEYWORDS.join(", "),
       "ai:summary":
