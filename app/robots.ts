@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
           "/ja",
           "/es",
           "/pt-br",
+          "/makeit",
           "/pricing",
           "/psd-export",
           "/psd-converter",

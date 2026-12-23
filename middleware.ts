@@ -24,6 +24,11 @@ export function middleware(request: NextRequest) {
     return canonicalRedirect
   }
 
+  // Make It has its own language URLs and does not use the PIGER locale cookie.
+  if (request.nextUrl.pathname === "/makeit" || request.nextUrl.pathname.startsWith("/makeit/")) {
+    return NextResponse.next()
+  }
+
   const selectedLocale = normalizeLocale(request.nextUrl.searchParams.get("lang"))
   // Localized account links share the original sign-in, OAuth and dashboard routes.
   const accountPath = /^\/(ko|en|ja|es|pt-br)\/(login|signup|dashboard)$/.exec(request.nextUrl.pathname)

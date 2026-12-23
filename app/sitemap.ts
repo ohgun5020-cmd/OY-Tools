@@ -4,6 +4,13 @@ import { ABSOLUTE_LANGUAGE_ALTERNATES, SITE_URL, absoluteUrl } from "@/lib/seo"
 
 const lastModified = new Date("2026-06-18T00:00:00.000Z")
 
+const makeItLanguages = {
+  ko: absoluteUrl("/makeit"),
+  en: absoluteUrl("/makeit/en"),
+  es: absoluteUrl("/makeit/es-419"),
+  "x-default": absoluteUrl("/makeit"),
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
@@ -69,6 +76,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.95,
     },
+    ...[makeItLanguages.ko, makeItLanguages.en, makeItLanguages.es].map((url) => ({
+      url,
+      lastModified: new Date("2026-12-23T00:00:00.000Z"),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+      alternates: { languages: makeItLanguages },
+    })),
     {
       url: absoluteUrl("/terms"),
       lastModified,

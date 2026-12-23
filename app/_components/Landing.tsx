@@ -357,6 +357,9 @@ export default function Landing({ locale, t, user, catalog, beta, guide }: Props
         <div>
           <a href="/psd-export">PSD Export</a>
           <a href="/psd-converter">PSD 변환</a>
+          <a href={locale === "ko" ? "/makeit" : locale === "es" ? "/makeit/es-419" : "/makeit/en"}>
+            {locale === "ko" ? "메이크잇컴퍼니" : "Make It Company"}
+          </a>
           <a href="#product">{t.product}</a>
           {!user && <a href="/signup">{t.signup}</a>}
           <a href="mailto:min.ai.labs@gmail.com">min.ai.labs@gmail.com</a>
