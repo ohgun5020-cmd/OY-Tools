@@ -1,0 +1,414 @@
+.pg-pricing {
+  background: var(--paper);
+  color: var(--ink);
+  --muted: #55584c;
+  --line: #b9bbae;
+}
+.pg-pricing:lang(ja) {
+  word-break: normal;
+  line-break: strict;
+}
+.pg-pricing .pg-container {
+  padding-block: clamp(40px, 3.2vw, 58px) clamp(26px, 2.1vw, 38px);
+}
+.pg-pricing .pg-index {
+  color: var(--muted);
+}
+.pg-price-head,
+.pg-price-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 36px;
+}
+.pg-price-head {
+  margin-block: clamp(16px, 1.2vw, 22px) clamp(34px, 2.7vw, 46px);
+}
+.pg-price-head :is(h1, h2) {
+  font-size: clamp(42px, 4.85vw, 82px);
+  line-height: 1.2;
+  letter-spacing: -0.06em;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.pg-price-head :is(h1, h2):is(:lang(en), :lang(es), :lang(pt)) {
+  font-size: clamp(39px, 3.8vw, 68px);
+}
+.pg-price-head mark {
+  display: inline-block;
+  position: relative;
+  white-space: nowrap;
+  padding-inline: 0.14em 0.18em;
+  margin-inline: 0.05em;
+  background: var(--lime);
+  color: inherit;
+  border: 2px solid;
+  font-weight: 750;
+  transform: rotate(-3deg);
+}
+.pg-price-head mark::before,
+.pg-price-head mark::after,
+.pg-price-head mark i::before,
+.pg-price-head mark i::after {
+  content: "";
+  position: absolute;
+  width: 0.145em;
+  height: 0.145em;
+  border: 2px solid;
+  background: var(--paper);
+}
+.pg-price-head mark::before,
+.pg-price-head mark::after {
+  top: calc(-0.0725em - 1px);
+}
+.pg-price-head mark i::before,
+.pg-price-head mark i::after {
+  bottom: calc(-0.0725em - 1px);
+}
+.pg-price-head mark::before,
+.pg-price-head mark i::before {
+  left: calc(-0.0725em - 1px);
+}
+.pg-price-head mark::after,
+.pg-price-head mark i::after {
+  right: calc(-0.0725em - 1px);
+}
+.pg-price-head mark svg {
+  position: absolute;
+  width: 0.5em;
+  right: -0.29em;
+  bottom: -0.39em;
+  transform: rotate(5deg);
+}
+.pg-period {
+  flex: none;
+  display: inline-flex;
+  border: 1px solid var(--line);
+  padding: 4px;
+  border-radius: 50px;
+  font-size: clamp(15px, 1.2vw, 21px);
+  font-weight: 600;
+}
+.pg-period button {
+  border-radius: inherit;
+  min-height: 2.9em;
+  padding-inline: 1.45em;
+}
+.pg-period button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pg-period button:not([aria-pressed="true"]):hover {
+  background: #ecebdc;
+}
+.pg-plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(14px, 1.45vw, 26px);
+}
+.pg-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span 5;
+  padding: clamp(22px, 2vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: clamp(14px, 1.25vw, 22px);
+  font-size: clamp(15px, 1.2vw, 20px);
+  --accent: var(--ink);
+}
+.pg-plan-pro {
+  --accent: var(--lime);
+  --line: #494b43;
+  --muted: #cccdc3;
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.pg-plan header {
+  position: relative;
+}
+.pg-plan h3 {
+  font-size: clamp(32px, 2.8vw, 46px);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  font-weight: 650;
+}
+.pg-plan header p {
+  margin-top: 0.45em;
+  line-height: 1.4;
+  color: var(--muted);
+  padding-right: 20%;
+  text-wrap: pretty;
+}
+.pg-plan header img {
+  position: absolute;
+  width: 21%;
+  right: -1%;
+  top: -5%;
+  transition: rotate 0.5s, scale 0.5s;
+}
+.pg-plan-basic header img {
+  width: 24%;
+  right: -3%;
+}
+@media (hover: hover) and (min-width: 1051px) {
+  .pg-plan:hover header img {
+    rotate: 12deg;
+    scale: 1.06;
+  }
+}
+.pg-plan-compact {
+  display: none;
+}
+.pg-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin-top: 1.55em;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 1.12em;
+}
+.pg-amount strong {
+  font-size: clamp(44px, 5.15vw, 84px);
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: var(--accent);
+  font-weight: 650;
+}
+.pg-amount s {
+  font-size: 1.32em;
+  margin-left: 0.15em;
+  text-decoration-thickness: 1.5px;
+}
+.pg-saving {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4em 0.6em;
+  margin-top: 0.7em;
+  color: var(--muted);
+  min-height: 1.85em;
+  font-size: 0.94em;
+}
+.pg-saving b {
+  color: var(--ink);
+  background: #dcd5ff;
+  font-weight: 700;
+  padding: 0.3em 0.65em;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.pg-plan-pro .pg-saving b {
+  background: var(--lime);
+}
+.pg-plan ul {
+  margin-block: 1.25em 1.45em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--line);
+  display: grid;
+  align-content: start;
+  gap: 0.5em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.pg-plan li {
+  display: flex;
+  gap: 0.55em;
+}
+.pg-plan li svg {
+  height: 1.45em;
+  width: 1.04em;
+  color: var(--accent);
+  stroke-width: 2.2;
+}
+.pg-plan-action,
+.pg-price-note button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  font-weight: 650;
+}
+.pg-plan-action {
+  margin-top: auto;
+  padding: 0.65em 1em;
+  min-height: 3.1em;
+  border: 1px solid var(--accent);
+  border-radius: 60px;
+}
+.pg-plan-pro .pg-plan-action {
+  background: var(--accent);
+  color: var(--ink);
+}
+.pg-plan-action:not(:disabled):hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pg-plan-pro .pg-plan-action:not(:disabled):hover {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+.pg-plan-action:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.pg-plan-action[aria-busy="true"] {
+  cursor: wait;
+}
+.pg-plan-action svg,
+.pg-price-note button svg {
+  width: 1.18em;
+  height: 1.18em;
+  transition: transform 0.2s;
+}
+.pg-price-note {
+  margin-top: clamp(22px, 1.75vw, 28px);
+  color: var(--muted);
+  font-size: clamp(14px, 1.03vw, 18px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.pg-price-note button {
+  flex: none;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 1.15em;
+}
+.pg-price-note button:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1050px) {
+  .pg-plan {
+    padding: 20px;
+  }
+  .pg-plan header p {
+    padding-right: 0;
+    margin-top: 1.15em;
+  }
+  .pg-plan header img {
+    width: 48px;
+    top: -5px;
+  }
+  .pg-saving {
+    font-size: 14px;
+  }
+}
+@media (max-width: 880px) {
+  .pg-pricing .pg-container {
+    padding-block: 34px 26px;
+  }
+  .pg-price-head,
+  .pg-price-note {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pg-price-head {
+    gap: 22px;
+    margin-bottom: 18px;
+  }
+  .pg-price-head :is(h1, h2),
+  .pg-price-head :is(h1, h2):is(:lang(en), :lang(es), :lang(pt)) {
+    font-size: clamp(35px, 9.85vw, 52px);
+    line-height: 1.28;
+  }
+  .pg-price-head mark,
+  .pg-price-head mark::before,
+  .pg-price-head mark::after,
+  .pg-price-head mark i::before,
+  .pg-price-head mark i::after {
+    border-width: 1px;
+  }
+  .pg-plans {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
+  .pg-plan {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-row: auto;
+    grid-template-rows: auto;
+    align-items: center;
+    padding: clamp(16px, 4.6vw, 24px);
+    font-size: 15px;
+  }
+  .pg-plan header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pg-plan h3 {
+    font-size: clamp(24px, 6.7vw, 32px);
+  }
+  .pg-plan header p,
+  .pg-plan > ul,
+  .pg-plan-free .pg-saving {
+    display: none;
+  }
+  .pg-plan header img {
+    position: static;
+    width: clamp(28px, 8vw, 38px);
+  }
+  .pg-amount {
+    margin-top: 0;
+    font-size: 14px;
+    gap: 0.35em;
+  }
+  .pg-amount strong {
+    font-size: clamp(30px, 8.2vw, 40px);
+  }
+  .pg-amount s {
+    order: -1;
+    font-size: 16px;
+  }
+  .pg-plan-compact,
+  .pg-plan-action,
+  .pg-saving {
+    grid-column: 1/-1;
+  }
+  .pg-plan-compact {
+    display: block;
+    line-height: 1.5;
+    margin-top: 8px;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .pg-saving {
+    margin-top: 8px;
+  }
+  .pg-plan-action {
+    margin-top: 14px;
+    min-height: 44px;
+  }
+  .pg-price-note {
+    gap: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .pg-plan header img {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .pg-pricing .pg-container {
+    padding-block: 24px;
+  }
+  .pg-price-head {
+    margin-block: 10px 14px;
+    gap: 18px;
+  }
+  .pg-period {
+    width: 100%;
+  }
+  .pg-period button {
+    flex: 1 0 auto;
+    padding-inline: 0.6em;
+  }
+  .pg-plan {
+    padding-block: 14px;
+  }
+  .pg-plan-action {
+    margin-top: 10px;
+  }
+}

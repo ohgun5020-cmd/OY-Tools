@@ -1,4 +1,5 @@
 import type { LocaleCode } from "@/lib/seo"
+import type { BillingPricePlan } from "@/lib/pricing"
 
 type PaddleCheckoutConfig = {
   provider: "paddle"
@@ -9,7 +10,7 @@ type PaddleCheckoutConfig = {
   customerEmail: string
   customData: {
     user_id: string
-    plan: "basic" | "pro"
+    plan: BillingPricePlan
   }
 }
 
@@ -108,14 +109,16 @@ async function openPaddleCheckout(checkout: PaddleCheckoutConfig, locale: Locale
   })
 }
 
-export async function checkout(plan: "basic" | "pro", locale: LocaleCode) {
+export async function checkout(plan: BillingPricePlan, locale: LocaleCode) {
   const response = await fetch("/api/billing/checkout", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ plan }),
   })
   if (response.status === 401) {
-    window.location.assign("/signup")
+    const period = plan.endsWith("_yearly") ? "yearly" : "monthly"
+    const next = "/pricing?billing=" + period
+    window.location.assign("/signup?next=" + encodeURIComponent(next))
     return
   }
   const data: PaddleCheckoutResponse = await response.json()

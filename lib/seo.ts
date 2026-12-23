@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { PIGER_WEB_URL } from "./links"
+import { paidPlans } from "./pricing"
 
 export type LocaleCode = "ko" | "en" | "ja" | "es" | "pt-br"
 
@@ -273,7 +274,7 @@ export function buildPigmaStructuredData(locale: LocaleCode) {
           url: pricingUrl,
           priceCurrency: "USD",
           lowPrice: "0",
-          highPrice: "5",
+          highPrice: String(paidPlans.pro.monthlyCents / 100),
           offerCount: "3",
           offers: [
             {
@@ -285,15 +286,15 @@ export function buildPigmaStructuredData(locale: LocaleCode) {
             },
             {
               "@type": "Offer",
-              name: "Basic",
-              price: "2",
+              name: paidPlans.basic.name,
+              price: String(paidPlans.basic.monthlyCents / 100),
               priceCurrency: "USD",
               url: pricingUrl,
             },
             {
               "@type": "Offer",
-              name: "Pro",
-              price: "5",
+              name: paidPlans.pro.name,
+              price: String(paidPlans.pro.monthlyCents / 100),
               priceCurrency: "USD",
               url: pricingUrl,
             },

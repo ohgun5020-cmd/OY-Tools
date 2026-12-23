@@ -244,7 +244,6 @@
         "features": [
           "잠긴 레이어 해제",
           "긴 프레임 나누기",
-          "월 50회 PSD 변환",
           "컴포넌트 해제",
           "숨긴 레이어 삭제",
           "가이드 전체 삭제",
@@ -262,7 +261,6 @@
         "name": "Pro",
         "features": [
           "Basic 기능 + AI까지",
-          "월 300회 PSD 변환",
           "오타 검수/직접 수정",
           "텍스트 번역",
           "디자인 읽기/검수",
@@ -523,7 +521,6 @@
         "features": [
           "Unlock Layers",
           "Split Long Frames",
-          "50 PSD conversions / month",
           "Detach Components",
           "Delete hidden layers",
           "Remove all guides",
@@ -541,7 +538,6 @@
         "name": "Pro",
         "features": [
           "Basic features + AI",
-          "300 PSD conversions / month",
           "Typo check / inline fix",
           "Translate Text",
           "Read / review designs",
@@ -802,7 +798,6 @@
         "features": [
           "ロック解除",
           "長いフレーム分割",
-          "月50回 PSD変換",
           "コンポーネント解除",
           "非表示レイヤー削除",
           "ガイド一括削除",
@@ -820,7 +815,6 @@
         "name": "Pro",
         "features": [
           "Basic機能 + AI",
-          "月300回 PSD変換",
           "誤字チェック/直接修正",
           "テキスト翻訳",
           "デザイン読解/チェック",
@@ -1081,7 +1075,6 @@
         "features": [
           "Desbloquear capas",
           "Cortar frames largos",
-          "50 conversiones PSD / mes",
           "Soltar componentes",
           "Borrar capas ocultas",
           "Quitar todas las guías",
@@ -1099,7 +1092,6 @@
         "name": "Pro",
         "features": [
           "Funciones Basic + IA",
-          "300 conversiones PSD / mes",
           "Check de typos / fix inline",
           "Traducir texto",
           "Leer / revisar diseños",
@@ -1360,7 +1352,6 @@
         "features": [
           "Desbloquear camadas",
           "Cortar frames longos",
-          "50 conversões PSD / mês",
           "Soltar componentes",
           "Apagar camadas ocultas",
           "Remover todas as guias",
@@ -1378,7 +1369,6 @@
         "name": "Pro",
         "features": [
           "Funções Basic + IA",
-          "300 conversões PSD / mês",
           "Check de typo / fix inline",
           "Traduzir texto",
           "Ler / revisar designs",

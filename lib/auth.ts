@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite"
 import { cookies, headers } from "next/headers"
 
 import { FREE_ACCOUNT_BETA_PERIOD_ACTIVE } from "./beta-flags"
+import { FREE_PSD_USAGE_LIMIT, paidPlans, type BillingPricePlan as PaidPlan } from "./pricing"
 import { isLocaleCode, type LocaleCode } from "./seo"
 
 export const SESSION_COOKIE = "pigma_session"
@@ -18,9 +19,7 @@ const paidPlanStatuses = new Set(["active", "on_trial", "trialing"])
 const paymentGraceStatuses = new Set(["past_due", "payment_failed"])
 const immediateRevokeStatuses = new Set(["canceled", "refunded", "chargeback", "chargeback_warning"])
 const PAYMENT_GRACE_DAYS = 3
-const FREE_PSD_USAGE_LIMIT = 5
 
-type PaidPlan = "basic" | "pro" | "basic_yearly" | "pro_yearly"
 type ManualPlan = "free" | PaidPlan | "admin"
 
 type UserRow = {
@@ -424,8 +423,8 @@ function getPsdQuotaConfig(user: Pick<AuthUser, "plan" | "createdAt">): PsdQuota
   if (paidPlan === "pro_yearly") {
     return {
       plan: "pro_yearly",
-      planLabel: "$5 연간 회원",
-      limit: 3600,
+      planLabel: "Pro 연간 회원",
+      limit: paidPlans.pro.yearlyExports,
       period: "year",
       freeBetaUnlimited: false,
     }
@@ -434,8 +433,8 @@ function getPsdQuotaConfig(user: Pick<AuthUser, "plan" | "createdAt">): PsdQuota
   if (paidPlan === "basic_yearly") {
     return {
       plan: "basic_yearly",
-      planLabel: "$2 연간 회원",
-      limit: 600,
+      planLabel: "Basic 연간 회원",
+      limit: paidPlans.basic.yearlyExports,
       period: "year",
       freeBetaUnlimited: false,
     }
@@ -445,7 +444,7 @@ function getPsdQuotaConfig(user: Pick<AuthUser, "plan" | "createdAt">): PsdQuota
     return {
       plan: "pro",
       planLabel: "$5 회원",
-      limit: 300,
+      limit: paidPlans.pro.monthlyExports,
       period: "month",
       freeBetaUnlimited: false,
     }
@@ -455,7 +454,7 @@ function getPsdQuotaConfig(user: Pick<AuthUser, "plan" | "createdAt">): PsdQuota
     return {
       plan: "basic",
       planLabel: "$2 회원",
-      limit: 50,
+      limit: paidPlans.basic.monthlyExports,
       period: "month",
       freeBetaUnlimited: false,
     }

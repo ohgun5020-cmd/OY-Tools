@@ -1,9 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
 
 import { getAppUrl } from "@/lib/app-url"
+import type { AuthUser } from "./auth"
+import type { BillingPlan, BillingPricePlan, YearlyAvailability } from "./pricing"
 
-export type BillingPlan = "basic" | "pro"
-export type BillingPricePlan = BillingPlan | "basic_yearly" | "pro_yearly"
+export type { BillingPlan, BillingPricePlan } from "./pricing"
 export type PaddlePortalAction = "overview" | "update-payment" | "cancel"
 
 const paddlePriceEnv: Record<BillingPricePlan, string> = {
@@ -46,8 +47,16 @@ export function getPaddleApiBaseUrl() {
   return getPaddleEnvironment() === "sandbox" ? "https://sandbox-api.paddle.com" : "https://api.paddle.com"
 }
 
-export function getPriceIdForPlan(plan: BillingPlan) {
-  return process.env[paddlePriceEnv[plan]] || defaultPaddlePriceIds[plan]
+function configuredPriceId(plan: BillingPricePlan) {
+  return process.env[paddlePriceEnv[plan]]?.trim() || (isBillingPlan(plan) ? defaultPaddlePriceIds[plan] : null)
+}
+
+export function getPriceIdForPlan(plan: BillingPricePlan) {
+  const priceId = configuredPriceId(plan)
+  if (!priceId || isBillingPlan(plan)) return priceId
+  // An annual selection must never open a monthly or ambiguous checkout.
+  const plans = Object.keys(paddlePriceEnv) as BillingPricePlan[]
+  return plans.some((key) => key !== plan && configuredPriceId(key) === priceId) ? null : priceId
 }
 
 export function getPlanForPriceId(priceId: string | null | undefined): BillingPricePlan | null {
@@ -56,8 +65,7 @@ export function getPlanForPriceId(priceId: string | null | undefined): BillingPr
   }
 
   for (const plan of Object.keys(paddlePriceEnv) as BillingPricePlan[]) {
-    const configuredPriceId = process.env[paddlePriceEnv[plan]] || (plan === "basic" || plan === "pro" ? defaultPaddlePriceIds[plan] : "")
-    if (configuredPriceId && configuredPriceId === priceId) {
+    if (getPriceIdForPlan(plan) === priceId) {
       return plan
     }
   }
@@ -65,18 +73,28 @@ export function getPlanForPriceId(priceId: string | null | undefined): BillingPr
   return null
 }
 
-export function getBillingSetupError() {
-  return getPaddleClientToken() ? null : billingSetupMessage
+export function getBillingSetupError(plan: BillingPricePlan) {
+  if (!getPaddleClientToken()) return billingSetupMessage
+  return getPriceIdForPlan(plan) ? null : "해당 요금제의 결제 가격이 설정되지 않았습니다."
+}
+
+export function getPricingOptions(user: Pick<AuthUser, "billingSubscriptionId" | "plan"> | null) {
+  const yearly: YearlyAvailability = {
+    basic: !getBillingSetupError("basic_yearly"),
+    pro: !getBillingSetupError("pro_yearly"),
+  }
+  return { yearly, subscribed: Boolean(user?.billingSubscriptionId && isBillingPricePlan(user.plan)) }
 }
 
 export function getPaddleCheckoutConfig(input: {
-  plan: BillingPlan
+  plan: BillingPricePlan
   userId: string
   email: string
   request: Request
 }) {
   const token = getPaddleClientToken()
-  if (!token) {
+  const priceId = getPriceIdForPlan(input.plan)
+  if (!token || !priceId) {
     throw new Error(billingSetupMessage)
   }
 
@@ -84,7 +102,7 @@ export function getPaddleCheckoutConfig(input: {
     provider: "paddle" as const,
     token,
     environment: getPaddleEnvironment(),
-    priceId: getPriceIdForPlan(input.plan),
+    priceId,
     successUrl: `${getAppUrl(input.request)}/dashboard?billing=success`,
     customerEmail: input.email,
     customData: {
