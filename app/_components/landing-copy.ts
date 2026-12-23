@@ -58,6 +58,11 @@ export const copy = {
     copied: "복사됨",
     instruction: "포스터를 드래그하거나 선택해 전환해 보세요.",
     product: "제품",
+    pogae: {
+      category: "Chrome 확장 프로그램",
+      intro: "웹페이지 전체나 필요한 부분만 복사해 Figma에서 레이어별로 편집하세요. PC와 모바일 화면도 한 번에 가져올 수 있어요.",
+      link: "Pogae 살펴보기",
+    },
   },
   en: {
     code: "EN",
@@ -108,6 +113,11 @@ export const copy = {
     copied: "Copied",
     instruction: "Drag or click the poster to switch views.",
     product: "Product",
+    pogae: {
+      category: "Chrome extension",
+      intro: "Copy a whole web page or just one section as editable Figma layers. Capture desktop and mobile layouts in one go.",
+      link: "Explore Pogae",
+    },
   },
   ja: {
     code: "JA",
@@ -158,6 +168,11 @@ export const copy = {
     copied: "コピーしました",
     instruction: "ポスターをドラッグまたはクリックして切り替えます。",
     product: "製品",
+    pogae: {
+      category: "Chrome 拡張機能",
+      intro: "ページ全体も、選んだ部分も、Figma にコピーしてレイヤーごとに編集できます。PC 版とモバイル版もまとめて取り込めます。",
+      link: "Pogae を見る（英語）",
+    },
   },
   es: {
     code: "ES",
@@ -208,6 +223,11 @@ export const copy = {
     copied: "Copiado",
     instruction: "Arrastra o pulsa el cartel para cambiar la vista.",
     product: "Producto",
+    pogae: {
+      category: "Extensión de Chrome",
+      intro: "Copia una página web o solo una sección como capas editables en Figma. Captura las versiones de escritorio y móvil a la vez.",
+      link: "Ver Pogae en inglés",
+    },
   },
   "pt-br": {
     code: "PT-BR",
@@ -258,6 +278,11 @@ export const copy = {
     copied: "Copiado",
     instruction: "Arraste ou toque no pôster para alternar a visualização.",
     product: "Produto",
+    pogae: {
+      category: "Extensão para Chrome",
+      intro: "Copie uma página da web inteira ou só uma seção como camadas editáveis no Figma. Capture as versões para computador e celular de uma só vez.",
+      link: "Ver Pogae em inglês",
+    },
   },
 }
 

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="664" height="352" viewBox="0 0 664 352">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#bebde5"/>
+    </pattern>
+    <!-- The Soft Form artwork used in the Pogae playground. -->
+    <g id="form" transform="rotate(-29)" stroke="#b9aeff" stroke-width="2.4" fill="#3b24db">
+      <ellipse cy="46" rx="84" ry="30"/>
+      <ellipse cy="34.5" rx="84" ry="30"/>
+      <ellipse cy="23" rx="84" ry="30"/>
+      <ellipse cy="11.5" rx="84" ry="30"/>
+      <ellipse rx="84" ry="30"/>
+      <ellipse cy="-11.5" rx="84" ry="30"/>
+      <ellipse cy="-23" rx="84" ry="30"/>
+      <ellipse cy="-34.5" rx="84" ry="30"/>
+      <ellipse cy="-46" rx="84" ry="30" fill="#edff70"/>
+      <ellipse cy="-46" rx="28" ry="10" stroke="none"/>
+    </g>
+    <g id="headline" font-weight="bold" font-size="59" letter-spacing="-3.6">
+      <text>Soft</text>
+      <text y="52">Form</text>
+    </g>
+    <rect id="handle" x="-3.5" y="-3.5" width="7" height="7" fill="white" stroke="#075fff" stroke-width="1.8"/>
+    <path id="menu" d="M0 0h13M0 5h13" stroke="#15152c" stroke-width="1.8"/>
+  </defs>
+  <rect width="664" height="352" fill="#e6e6ff"/>
+  <rect width="664" height="352" fill="url(#dots)"/>
+  <g font-family="Arial, sans-serif" font-weight="bold" fill="#15152c">
+    <g font-size="13" text-anchor="middle">
+      <text x="237" y="64">1440 px</text>
+      <text x="550" y="42">360 px</text>
+      <path d="M36 59H197M277 59H438M475 37H518M582 37H625" stroke="#757598"/>
+    </g>
+    <g stroke="#15152c" stroke-width="2.5">
+      <rect x="36" y="85" width="402" height="222" rx="13"/>
+      <rect x="36" y="81" width="402" height="222" rx="13" fill="#ffc5f5"/>
+      <path d="M36 115V94a13 13 0 0 1 13-13h376a13 13 0 0 1 13 13v21Z" fill="#fffdf7"/>
+      <rect x="475" y="63" width="150" height="244" rx="13"/>
+      <rect x="475" y="59" width="150" height="244" rx="13" fill="#ffc5f5"/>
+      <path d="M475 89V72a13 13 0 0 1 13-13h124a13 13 0 0 1 13 13v17Z" fill="#fffdf7"/>
+    </g>
+    <text x="53" y="103" font-size="13" letter-spacing="-.5">Index Studio</text>
+    <use href="#menu" x="407" y="96"/>
+    <text x="61" y="154" font-size="9">EXHIBITION　 /　 01</text>
+    <use href="#headline" x="60" y="218"/>
+    <use href="#form" transform="translate(329 209) scale(.89)"/>
+    <text x="488" y="78" font-size="11" letter-spacing="-.45">Index Studio</text>
+    <use href="#menu" x="598" y="71"/>
+    <text x="490" y="112" font-size="7">EXHIBITION　 /　 01</text>
+    <use href="#headline" transform="translate(489 149) scale(.7)"/>
+    <use href="#form" transform="translate(550 244) scale(.52)"/>
+    <rect x="54" y="167" width="150" height="112" fill="none" stroke="#075fff" stroke-width="2"/>
+    <use href="#handle" x="54" y="167"/>
+    <use href="#handle" x="204" y="167"/>
+    <use href="#handle" x="54" y="279"/>
+    <use href="#handle" x="204" y="279"/>
+    <path d="M183 254l34 16-14 5-4 14Z" fill="#075fff" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+</svg>

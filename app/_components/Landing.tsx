@@ -344,6 +344,25 @@ export default function Landing({ locale, t, user, catalog, beta, guide }: Props
       <FormatGuide t={t} guide={guide} catalog={catalog} />
       <Features t={t} catalog={catalog} />
       <Pricing locale={locale} t={t} beta={beta} catalog={catalog} />
+      <section className="pg-container pg-pogae" id="pogae" aria-labelledby="pogae-title">
+        <div>
+          <p className="pg-index">03　/　{t.pogae.category}</p>
+          <h2 id="pogae-title">
+            <svg viewBox="0 0 38 36" aria-hidden="true">
+              <path d="M1 26 19 17 37 26 19 35Z" fill="#708aff" />
+              <path d="M1 18 19 9 37 18 19 27Z" fill="#b1c0ff" />
+              <path d="M1 10 19 1 37 10 19 19Z" fill="#b7ff94" />
+            </svg>
+            Pogae
+          </h2>
+          <p className="pg-pogae-intro">{t.pogae.intro}</p>
+        </div>
+        <img src="/assets/pogae/layouts.svg" width="664" height="352" alt="" loading="lazy" />
+        <a className="pg-start" href={locale === "ko" ? "/pogae" : "/pogae?ui=en"} hrefLang={locale === "ko" ? "ko" : "en"}>
+          {t.pogae.link}
+          <ArrowUpRight aria-hidden="true" />
+        </a>
+      </section>
       <footer className="pg-container pg-footer">
         <a href="#top">
           <Wordmark />
