@@ -217,16 +217,16 @@
     ],
     "steps": [
       {
-        "title": "쓱 가져오기",
-        "description": "PSD, AI, EPS, PDF, PPTX, SVG를 불러옵니다."
+        "title": "파일 선택",
+        "description": "가져오기에서 원본 파일을 여세요."
       },
       {
-        "title": "착 정리하기",
-        "description": "레이어와 텍스트를 다루기 쉽게 정돈합니다."
+        "title": "레이어 확인",
+        "description": "가져온 디자인에서 수정할 부분을 찾으세요."
       },
       {
-        "title": "딱 보정하기",
-        "description": "검수, 오타 수정, 이미지 보정을 필요한 만큼 적용합니다."
+        "title": "디자인 수정",
+        "description": "편집 가능한 문구를 고치거나 이미지를 보정하세요."
       },
       {
         "title": "내보내기",
@@ -235,28 +235,16 @@
     ],
     "cases": [
       {
-        "title": "묵은 PSD 살리기",
-        "description": "예전 원본을 Figma에서 다시 만질 때"
+        "title": "기존 PSD의 제목 바꾸기",
+        "description": "레이어 구조를 유지한 채 제목을 바꿔요."
       },
       {
-        "title": "외주 파일 정돈",
-        "description": "받은 파일을 팀 기준으로 정돈할 때"
+        "title": "전달받은 레이어 정리",
+        "description": "잠긴 레이어를 풀고 이름을 맞춰요."
       },
       {
-        "title": "급한 배너 갈아끼우기",
-        "description": "문구와 이미지만 빠르게 바꿔야 할 때"
-      },
-      {
-        "title": "레이어 이름 바꾸기",
-        "description": "여러 레이어 이름에서 같은 단어를 찾아 한 번에 바꿔요."
-      },
-      {
-        "title": "빠른 실행",
-        "description": "자주 쓰는 도구를 편집하기 탭 상단에 고정하세요."
-      },
-      {
-        "title": "내보내기",
-        "description": "프레임 하나는 PSD로, 여러 개는 ZIP으로 저장하세요."
+        "title": "배너 여러 크기로 내보내기",
+        "description": "완성한 프레임을 한 번에 선택해 ZIP으로 저장해요."
       }
     ],
     "plans": [
@@ -511,16 +499,16 @@
     ],
     "steps": [
       {
-        "title": "Bring It In",
-        "description": "Import PSD, AI, EPS, PDF, PPTX, and SVG files."
+        "title": "Choose a file",
+        "description": "Open the source file in Import."
       },
       {
-        "title": "Clean It Up",
-        "description": "Organize layers and text so they are easy to edit."
+        "title": "Check the layers",
+        "description": "Find the part of the imported design you want to change."
       },
       {
-        "title": "Tune What Matters",
-        "description": "Apply checks, typo fixes, and image cleanup only where needed."
+        "title": "Make your edits",
+        "description": "Update any editable text or adjust the images."
       },
       {
         "title": "Export",
@@ -529,28 +517,16 @@
     ],
     "cases": [
       {
-        "title": "Revive Old PSDs",
-        "description": "When old source files need new edits"
+        "title": "Update a PSD headline",
+        "description": "Keep the layers and change the title."
       },
       {
-        "title": "Clean Vendor Files",
-        "description": "When handoff files need team standards"
+        "title": "Organize a shared file",
+        "description": "Unlock layers and standardize their names."
       },
       {
-        "title": "Swap Rush Banners",
-        "description": "When only copy and images need a fast swap"
-      },
-      {
-        "title": "Rename layers",
-        "description": "Find and replace a word in several layer names at once."
-      },
-      {
-        "title": "Quick actions",
-        "description": "Pin frequently used tools to the top of the Edit tab."
-      },
-      {
-        "title": "Export",
-        "description": "Export one frame as a PSD or several as a ZIP."
+        "title": "Export banner sizes together",
+        "description": "Select the frames and download a ZIP."
       }
     ],
     "plans": [
@@ -805,16 +781,16 @@
     ],
     "steps": [
       {
-        "title": "サクッと取り込み",
-        "description": "PSD、AI、EPS、PDF、PPTX、SVGを取り込めます。"
+        "title": "ファイルを選択",
+        "description": "読み込みタブで元のファイルを開きます。"
       },
       {
-        "title": "いい感じに整理",
-        "description": "レイヤーとテキストを編集しやすい状態に整理します。"
+        "title": "レイヤーを確認",
+        "description": "読み込んだデザインから修正する箇所を選びます。"
       },
       {
-        "title": "必要な分だけ補正",
-        "description": "チェック、誤字修正、画像補正を必要なところだけ適用します。"
+        "title": "デザインを修正",
+        "description": "編集可能な文字を書き換えたり、画像を補正したりします。"
       },
       {
         "title": "書き出し",
@@ -823,28 +799,16 @@
     ],
     "cases": [
       {
-        "title": "眠ってたPSD復活",
-        "description": "昔の元データをFigmaでまた触りたい時"
+        "title": "PSDの見出しを変更",
+        "description": "レイヤーを保持して見出しを差し替えます。"
       },
       {
-        "title": "外注ファイル整理",
-        "description": "受け取ったファイルをチーム基準に整える時"
+        "title": "共有ファイルを整理",
+        "description": "ロックを解除し、レイヤー名を統一します。"
       },
       {
-        "title": "急ぎバナー差し替え",
-        "description": "文言と画像だけ急いで差し替えたい時"
-      },
-      {
-        "title": "レイヤー名を変更",
-        "description": "複数のレイヤー名に含まれる同じ文字を一括で置換します。"
-      },
-      {
-        "title": "クイック操作",
-        "description": "よく使うツールを編集タブの上部に固定します。"
-      },
-      {
-        "title": "書き出し",
-        "description": "1つのフレームはPSDに、複数ならZIPに保存できます。"
+        "title": "サイズ別のバナーを一括保存",
+        "description": "複数のフレームを選び、ZIPで保存します。"
       }
     ],
     "plans": [
@@ -1099,16 +1063,16 @@
     ],
     "steps": [
       {
-        "title": "Súbelo",
-        "description": "Importa archivos PSD, AI, EPS, PDF, PPTX y SVG."
+        "title": "Elige el archivo",
+        "description": "Abre el original en la pestaña Importar."
       },
       {
-        "title": "Déjalo clean",
-        "description": "Ordena capas y texto para editarlos sin drama."
+        "title": "Revisa las capas",
+        "description": "Localiza el elemento que quieres cambiar."
       },
       {
-        "title": "Ajusta lo clave",
-        "description": "Aplica checks, fixes de typos y limpieza de imagen solo donde toca."
+        "title": "Edita el diseño",
+        "description": "Corrige el texto editable o ajusta las imágenes."
       },
       {
         "title": "Exportar",
@@ -1117,28 +1081,16 @@
     ],
     "cases": [
       {
-        "title": "Revive PSDs viejos",
-        "description": "Cuando fuentes viejas piden edits nuevos"
+        "title": "Cambiar el título de un PSD",
+        "description": "Conserva las capas y edita el título."
       },
       {
-        "title": "Limpia archivos de vendors",
-        "description": "Cuando el handoff necesita estándar de equipo"
+        "title": "Ordenar un archivo compartido",
+        "description": "Desbloquea las capas y unifica sus nombres."
       },
       {
-        "title": "Cambia banners express",
-        "description": "Cuando solo copy e imágenes van con swap rápido"
-      },
-      {
-        "title": "Renombrar capas",
-        "description": "Busca y sustituye palabras en varios nombres de capa a la vez."
-      },
-      {
-        "title": "Acciones rápidas",
-        "description": "Fija tus herramientas favoritas en la parte superior de Editar."
-      },
-      {
-        "title": "Exportar",
-        "description": "Guarda un marco en PSD o varios en un ZIP."
+        "title": "Exportar varios tamaños de un anuncio",
+        "description": "Selecciona los marcos y guarda el ZIP."
       }
     ],
     "plans": [
@@ -1393,16 +1345,16 @@
     ],
     "steps": [
       {
-        "title": "Sobe o arquivo",
-        "description": "Importa PSD, AI, EPS, PDF, PPTX e SVG."
+        "title": "Escolha um arquivo",
+        "description": "Abra o original na aba Importar."
       },
       {
-        "title": "Deixa clean",
-        "description": "Organiza camadas e texto pra editar de boa."
+        "title": "Confira as camadas",
+        "description": "Localize o elemento que deseja alterar."
       },
       {
-        "title": "Ajusta o que importa",
-        "description": "Aplica checks, fixes de typo e limpeza de imagem só onde precisa."
+        "title": "Edite o design",
+        "description": "Corrija o texto editável ou ajuste as imagens."
       },
       {
         "title": "Exportar",
@@ -1411,28 +1363,16 @@
     ],
     "cases": [
       {
-        "title": "Revive PSD antigo",
-        "description": "Quando source antigo pede edit novo"
+        "title": "Alterar o título de um PSD",
+        "description": "Mantenha as camadas e troque o título."
       },
       {
-        "title": "Limpa arquivo de vendor",
-        "description": "Quando o handoff precisa padrão de time"
+        "title": "Organizar um arquivo compartilhado",
+        "description": "Desbloqueie as camadas e padronize os nomes."
       },
       {
-        "title": "Troca banner express",
-        "description": "Quando só copy e imagem precisam trocar rápido"
-      },
-      {
-        "title": "Renomear camadas",
-        "description": "Substitua um termo no nome de várias camadas de uma vez."
-      },
-      {
-        "title": "Ações rápidas",
-        "description": "Fixe as ferramentas mais usadas no topo da aba Editar."
-      },
-      {
-        "title": "Exportar",
-        "description": "Salve um quadro em PSD ou vários em um ZIP."
+        "title": "Exportar vários tamanhos de banner",
+        "description": "Selecione os quadros e salve o ZIP."
       }
     ],
     "plans": [

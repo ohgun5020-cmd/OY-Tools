@@ -64,16 +64,17 @@ export default function ActionExamples({ title, t, blocks, close }: Props) {
   const [track, setTrack] = useState({ id: "", run: 0 })
   const [paused, setPaused] = useState(true)
   const reduced = useRef(false)
-  const once = useRef(false)
+  const singleReplay = useRef("")
   const [inFront, setInFront] = useState(true)
   const done = useCallback(() => {
-    if (once.current || reduced.current) {
+    if (singleReplay.current || reduced.current) {
       setTrack(({ id, run }) => ({ id, run: run + 1 }))
-      once.current = false
+      singleReplay.current = ""
       setPaused(true)
       return
     }
     const ids = visible.current
+    if (!ids.length) return
     setTrack(({ id, run }) => ({ id: ids[(ids.indexOf(id) + 1) % ids.length] || "", run: run + 1 }))
   }, [])
 
@@ -85,7 +86,7 @@ export default function ActionExamples({ title, t, blocks, close }: Props) {
     function motion() {
       reduced.current = preference.matches
       setPaused(reduced.current)
-      once.current = false
+      singleReplay.current = ""
       if (reduced.current) setTrack(({ id, run }) => ({ id, run: run + 1 }))
     }
     function visibility() {
@@ -103,10 +104,15 @@ export default function ActionExamples({ title, t, blocks, close }: Props) {
       const upperEdge = top.getBoundingClientRect().bottom
       const ids = rows
         .filter((row) => {
-          const { top, bottom, height } = row.getBoundingClientRect()
+          // Replay remounts the illustration, so measure the current element on every scroll.
+          const { top, bottom, height } = row.querySelector(".pg-mini")!.getBoundingClientRect()
           return Math.min(lowerEdge, bottom) - Math.max(upperEdge, top) >= Math.min(height * 0.6, 100)
         })
         .map((row) => row.dataset.actionId!)
+      if (singleReplay.current && !ids.includes(singleReplay.current)) {
+        singleReplay.current = ""
+        setPaused(true)
+      }
       visible.current = ids
       setTrack((prev) =>
         ids.includes(prev.id) || prev.id === (ids[0] || "") ? prev : { id: ids[0] || "", run: prev.run + 1 },
@@ -134,6 +140,10 @@ export default function ActionExamples({ title, t, blocks, close }: Props) {
     const root = top.closest("dialog")!
     const row = root.querySelector<HTMLElement>('[data-action-id="' + first + '"]')
     if (!row) return
+    if (singleReplay.current || reduced.current) {
+      singleReplay.current = ""
+      setPaused(true)
+    }
     root.scrollTop += row.getBoundingClientRect().top - top.getBoundingClientRect().bottom - 2
     setTrack((prev) => ({ id: first, run: prev.run + 1 }))
   }
@@ -147,7 +157,7 @@ export default function ActionExamples({ title, t, blocks, close }: Props) {
           aria-label={paused ? t.play : t.pause}
           title={paused ? t.play : t.pause}
           onClick={() => {
-            once.current = false
+            singleReplay.current = paused && reduced.current ? track.id : ""
             setPaused(!paused)
           }}
         >
@@ -183,7 +193,7 @@ export default function ActionExamples({ title, t, blocks, close }: Props) {
                 data-playing={active && !paused && inFront}
                 onClick={(event) => {
                   if (!visible.current.includes(id)) event.currentTarget.scrollIntoView({ block: "center" })
-                  once.current = paused || once.current
+                  singleReplay.current = paused || reduced.current || singleReplay.current ? id : ""
                   setTrack((prev) => ({ id, run: prev.run + 1 }))
                   setPaused(false)
                 }}
