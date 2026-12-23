@@ -5,10 +5,21 @@
   const hero=$('#heroVideo'), viewer=$('#viewer'), player=$('#viewBody'), toggle=$('.reel-toggle'),clips=$$('.clip');
   const cards=$$('.piece'),filters=$$('.filters button'),work=$('#works');
   const navToggle=$('#menuToggle'),menu=$('#mobile-menu'), locale=$('#locale'), languages=$('#languages');
-  const media=['social','holiday','lg-birthday','lg-vx','homeplus','cinebeam','work-5',null];
+  const media=['social','holiday','lg-birthday','lg-vx','homeplus','cinebeam','monthly',null];
   const clipsSeen=new Set(),sound=$('#sound'),audioButtons=$$('#sound button'),timers=$$('.chapter');
   const modes=['ko','en','es'];
-  let stopped=reduced.matches,onView=true,current=-2,lang=ui.code,orientation=null;
+  const previewToggle=$('.preview-toggle'),saveData=!!navigator.connection?.saveData;
+  let previewsStopped=reduced.matches||saveData;
+  const revision='?v=m02';
+  const clipIndices=new Set([0,1,5,6]);
+  function updateToggle(){
+    const label=previewsStopped?previewToggle.dataset.play:previewToggle.dataset.pause;
+    previewToggle.setAttribute('aria-label',label);previewToggle.title=label;
+    previewToggle.classList.toggle('paused',previewsStopped);
+    work.classList.toggle('motion-off',previewsStopped)
+  }
+  previewToggle.onclick=()=>{previewsStopped=!previewsStopped;sync()};
+  let stopped=reduced.matches||saveData,onView=true,current=-2,lang=ui.code,orientation=null;
   function showNav(open){
     navToggle.setAttribute('aria-expanded',String(open));menu.hidden=!open;
     navToggle.querySelector('span').textContent=open?ui.close:ui.menu;
@@ -48,7 +59,8 @@
   function sync(){
     const ok=!document.hidden&&!viewer.open;
     if(ok&&onView&&!stopped)motion(hero);else hero.pause();
-    clips.forEach(c=>{if(ok&&clipsSeen.has(c)&&!reduced.matches&&!stopped)motion(c);else c.pause()});
+    clips.forEach(c=>{if(ok&&clipsSeen.has(c)&&!previewsStopped&&!c.closest('.piece').hidden)motion(c);else c.pause()});
+    updateToggle();
     decorate()
   }
   hero.addEventListener('playing',decorate);hero.addEventListener('pause',decorate);
@@ -60,12 +72,13 @@
     showNav(false);showLanguages(false);
     [hero,...clips].forEach((v,idx)=>{
       const suffix=mobile.matches?'-vertical':'';
-      v.poster='/assets/makeit/assets/'+['cover','social','robotics'][idx]+suffix+'.webp';
+      const p=idx<3?(['cover','social','robotics'][idx]+suffix+'.webp'):(v.dataset.poster);
+      if(p)v.poster='/assets/makeit/assets/'+p+(idx===2?'':revision);
       if(v.currentSrc&&source(v)!==v.currentSrc)v.load()
     });sync()
   }
   layout();mobile.addEventListener('change',layout);
-  reduced.addEventListener('change',()=>{stopped=reduced.matches;sync()});
+  reduced.addEventListener('change',()=>{stopped=previewsStopped=reduced.matches||saveData;sync()});
   toggle.onclick=()=>{stopped=!hero.paused;sync()};
   const observer=new IntersectionObserver(entries=>{for(const ent of entries){let visible=ent.isIntersecting&&ent.intersectionRatio>.08;if(ent.target===hero)onView=visible;else if(visible)clipsSeen.add(ent.target);else clipsSeen.delete(ent.target)}sync()},{threshold:[0,.09,.5]});
   [hero,...clips].forEach(v=>observer.observe(v));
@@ -74,7 +87,7 @@
     const f=b.dataset.filter;filters.forEach(q=>q.setAttribute('aria-pressed',String(b===q)));
     let count=0;cards.forEach(card=>{card.hidden=f!=='All'&&card.dataset.cat!==f;if(!card.hidden)count++});
     work.classList.toggle('filtered',f!=='All');work.classList.toggle('single',count===1);work.classList.toggle('pair',count===2);
-    $('#workStatus').textContent=b.textContent+' · '+count+' '+ui.altUi[9]
+    sync();$('#workStatus').textContent=b.textContent+' · '+count+' '+ui.altUi[9]
   }
   filters.forEach(button=>button.onclick=()=>filter(button));
   function clean(){
@@ -93,7 +106,7 @@
   }
   function draw(i,at=0,play=true,muted=false){
     clean();current=i;
-    const reel=i===-1,clip=i<2,portrait=reel&&orientation?orientation==='portrait':mobile.matches;
+    const reel=i===-1,clip=reel||clipIndices.has(i),portrait=reel&&orientation?orientation==='portrait':mobile.matches;
     const title=reel?ui.film:cards[i].querySelector('.work-name').textContent;
     $('#viewTitle').textContent=title;
     const group=cards.filter(c=>!c.hidden),pos=group.indexOf(cards[i]);
@@ -104,8 +117,12 @@
     if(clip){
       const v=document.createElement('video');v.controls=true;v.playsInline=true;v.loop=!reel;
       v.setAttribute('aria-label',title);v.muted=!reel||muted;
-      v.src=reel?'/assets/makeit/media/film-'+lang+'-'+(portrait?'portrait':'landscape')+'.mp4':'/assets/makeit/media/'+media[i]+(portrait?'_mo':'')+'.mp4';
-      v.poster='/assets/makeit/assets/'+(reel?'cover':i?'robotics':'social')+(portrait?'-vertical':'')+'.webp';
+      const film='film-'+lang+'-'+(portrait?'portrait':'landscape')+'.mp4';
+      const sourceName=reel?film:media[i]+(portrait&&i<2?'_mo':'')+'.mp4';
+      const still=reel?'cover':i===0?'social':i===1?'robotics':'';
+      const posterName=still?still+(portrait?'-vertical':'')+'.webp':i===5?'cinebeam.webp':'work-5.jpg';
+      v.src='/assets/makeit/media/'+sourceName+(i===1?'':revision);
+      v.poster='/assets/makeit/assets/'+posterName+(i===1?'':revision);
       v.addEventListener('error',()=>{if(!v.isConnected||!v.getAttribute('src'))return;
         const a=document.createElement('a');a.href=v.src;a.textContent=ui.altUi[10];a.className='retry';player.replaceChildren(a)
       });
@@ -125,7 +142,7 @@
       const plate=cards[i].querySelector('.art').cloneNode(true);
       plate.removeAttribute('aria-hidden');plate.classList.add('feature-type');plate.setAttribute('role','img');plate.setAttribute('aria-label',title);player.append(plate)
     }else{
-      const el=new Image();el.alt=title;el.src='/assets/makeit/assets/'+media[i]+(i===6?'.jpg':'.webp');
+      const el=new Image();el.alt=title;el.src='/assets/makeit/assets/'+media[i]+'.webp'+revision;
       if(i===2)el.classList.add('tall');player.append(el)
     }
   }

@@ -31,8 +31,8 @@
 <link rel="icon" href="/assets/makeit/assets/vision-2.png">
 <link rel="preload" href="/assets/makeit/fonts/Outfit-Latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/makeit/fonts/NotoSansKR.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/makeit/site.css">
-<script src="/assets/makeit/site.js" defer></script>
+<link rel="stylesheet" href="/assets/makeit/site.css?v=m02">
+<script src="/assets/makeit/site.js?v=m02" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -47,9 +47,9 @@
  <div class="hero" data-ui="Showreel">
   <h1 class="wordmark"><img width="1058.5" height="232.016" src="/assets/makeit/assets/wordmark.svg" alt="메이크잇컴퍼니" fetchpriority="high"></h1>
   <div class="reel" data-ui="Make it / Studio reel">
-   <video id="heroVideo" loop muted playsinline preload="metadata" poster="/assets/makeit/assets/cover.webp" aria-label="메이크잇컴퍼니 대표 작업을 담은 16초 쇼릴">
-    <source src="/assets/makeit/media/reel-portrait.mp4" media="(max-width: 700px)" type="video/mp4">
-    <source src="/assets/makeit/media/reel-landscape.mp4" type="video/mp4">
+   <video id="heroVideo" loop muted playsinline preload="metadata" poster="/assets/makeit/assets/cover.webp?v=m02" aria-label="메이크잇컴퍼니 대표 작업을 담은 16초 쇼릴">
+    <source src="/assets/makeit/media/reel-portrait.mp4?v=m02" media="(max-width: 700px)" type="video/mp4">
+    <source src="/assets/makeit/media/reel-landscape.mp4?v=m02" type="video/mp4">
    </video>
    <button type="button" class="open-reel" aria-label="선택 언어로 72초 회사 소개 영상 재생" aria-haspopup="dialog"><span><svg xmlns="http://www.w3.org/2000/svg" class="icon play" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></span></button>
    <div class="reel-meta"><button type="button" class="reel-toggle" aria-label="배경 영상 일시 정지"><svg xmlns="http://www.w3.org/2000/svg" class="icon pause" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon play" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button><button type="button" class="play-label" aria-haspopup="dialog"><span>회사 소개 영상</span><span class="duration">01:12</span></button></div>
@@ -62,11 +62,11 @@
   <a class="roundlink" href="#contact">문의하기 <svg xmlns="http://www.w3.org/2000/svg" class="icon arrow-up-right" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
  </section>
  <section class="collection" id="portfolio" data-ui="Portfolio">
-  <div class="work-bar"><h2>Explore Our Creations<sup>08</sup></h2><div role="group" class="filters" aria-label="포트폴리오 필터"><button type="button" aria-pressed="true" data-filter="All">전체</button><button type="button" aria-pressed="false" data-filter="Campaign">캠페인</button><button type="button" aria-pressed="false" data-filter="UI/UX">UI/UX</button><button type="button" aria-pressed="false" data-filter="Content">콘텐츠</button></div></div>
+  <div class="work-bar"><h2>Explore Our Creations<sup>08</sup></h2><div class="work-controls"><div role="group" class="filters" aria-label="포트폴리오 필터"><button type="button" aria-pressed="true" data-filter="All">전체</button><button type="button" aria-pressed="false" data-filter="Campaign">캠페인</button><button type="button" aria-pressed="false" data-filter="UI/UX">UI/UX</button><button type="button" aria-pressed="false" data-filter="Content">콘텐츠</button></div><button type="button" class="preview-toggle" aria-label="포트폴리오 미리보기 일시 정지" data-pause="포트폴리오 미리보기 일시 정지" data-play="포트폴리오 미리보기 재생"><svg xmlns="http://www.w3.org/2000/svg" class="icon pause" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon play" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button></div></div>
   <div class="works" id="works"><article class="piece feature" data-index="0" data-cat="Campaign" data-ui="Project / LG StanbyME 2 Social Campaign">
   <button type="button" class="work-btn" aria-label="LG StanbyME 2 Social Campaign 자세히 보기" aria-haspopup="dialog">
     <span class="art social" data-ui="Artwork">
-    <video class="clip" muted loop playsinline preload="none" poster="/assets/makeit/assets/social.webp" aria-label="LG 캠페인 웹페이지가 열린 노트북과 오렌지색 의자"><source media="(max-width: 700px)" src="/assets/makeit/media/social_mo.mp4" type="video/mp4"><source src="/assets/makeit/media/social.mp4" type="video/mp4"></video><span class="watch"><svg xmlns="http://www.w3.org/2000/svg" class="icon play" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></span>
+    <video class="clip" muted loop playsinline preload="none" poster="/assets/makeit/assets/social.webp?v=m02" aria-label="LG 캠페인 웹페이지가 열린 노트북과 오렌지색 의자"><source media="(max-width: 700px)" src="/assets/makeit/media/social_mo.mp4?v=m02" type="video/mp4"><source src="/assets/makeit/media/social.mp4?v=m02" type="video/mp4"></video><span class="watch"><svg xmlns="http://www.w3.org/2000/svg" class="icon play" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></span>
     </span>
     <span class="work-caption"><span class="work-info"><span class="work-name">LG StanbyME 2 Social Campaign</span><span class="category">캠페인</span></span><span class="go"><svg xmlns="http://www.w3.org/2000/svg" class="icon arrow-up-right" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span></span>
   </button></article>
@@ -80,35 +80,35 @@
 <article class="piece" data-index="2" data-cat="Campaign" data-ui="Project / LG Member Days 2025 Campaign">
   <button type="button" class="work-btn" aria-label="LG Member Days 2025 Campaign 자세히 보기" aria-haspopup="dialog">
     <span class="art member" data-ui="Artwork">
-    <span class="brandline"><img src="/assets/makeit/assets/lifesgood.webp" alt="Life’s Good." decoding="async" loading="lazy" ></span><span class="computer"><img src="/assets/makeit/assets/lg-monitor.webp" alt="" decoding="async" loading="lazy" ><span class="screen"><img src="/assets/makeit/assets/lg-birthday.webp" alt="LG 태국 37주년 캠페인 화면" decoding="async" loading="lazy" ></span></span>
+    <span class="brandline"><img src="/assets/makeit/assets/lifesgood.webp?v=m02" alt="Life’s Good." decoding="async" loading="lazy" ></span><span class="computer"><img src="/assets/makeit/assets/lg-monitor.webp?v=m02" alt="" decoding="async" loading="lazy" ><span class="screen"><img src="/assets/makeit/assets/lg-birthday.webp?v=m02" alt="LG 태국 37주년 캠페인 화면" decoding="async" loading="lazy" ></span></span>
     </span>
     <span class="work-caption"><span class="work-info"><span class="work-name">LG Member Days 2025 Campaign</span><span class="category">캠페인</span></span><span class="go"><svg xmlns="http://www.w3.org/2000/svg" class="icon arrow-up-right" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span></span>
   </button></article>
 <article class="piece" data-index="3" data-cat="Campaign" data-ui="Project / LG Home Appliances VX Campaign">
   <button type="button" class="work-btn" aria-label="LG Home Appliances VX Campaign 자세히 보기" aria-haspopup="dialog">
     <span class="art default" data-ui="Artwork">
-    <img src="/assets/makeit/assets/lg-vx.webp" alt="LG 가전 캠페인 웹사이트의 어두운 노트북 목업" decoding="async" loading="lazy" class="visual">
+    <img src="/assets/makeit/assets/lg-vx.webp?v=m02" alt="LG 가전 캠페인 웹사이트의 어두운 노트북 목업" decoding="async" loading="lazy" class="visual">
     </span>
     <span class="work-caption"><span class="work-info"><span class="work-name">LG Home Appliances VX Campaign</span><span class="category">캠페인</span></span><span class="go"><svg xmlns="http://www.w3.org/2000/svg" class="icon arrow-up-right" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span></span>
   </button></article>
 <article class="piece" data-index="4" data-cat="Campaign" data-ui="Project / Homeplus Paid Media">
   <button type="button" class="work-btn" aria-label="Homeplus Paid Media 자세히 보기" aria-haspopup="dialog">
     <span class="art phone" data-ui="Artwork">
-    <span class="plusword">Homeplus</span><span class="device"><img src="/assets/makeit/assets/homeplus.webp" alt="홈플러스 인스타그램 이벤트 화면" decoding="async" loading="lazy" ></span>
+    <span class="plusword">Homeplus</span><span class="device"><img src="/assets/makeit/assets/homeplus.webp?v=m02" alt="홈플러스 인스타그램 이벤트 화면" decoding="async" loading="lazy" ></span>
     </span>
     <span class="work-caption"><span class="work-info"><span class="work-name">Homeplus Paid Media</span><span class="category">캠페인</span></span><span class="go"><svg xmlns="http://www.w3.org/2000/svg" class="icon arrow-up-right" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span></span>
   </button></article>
 <article class="piece" data-index="5" data-cat="Content" data-ui="Project / LG Global Digital Content">
   <button type="button" class="work-btn" aria-label="LG Global Digital Content 자세히 보기" aria-haspopup="dialog">
     <span class="art default" data-ui="Artwork">
-    <img src="/assets/makeit/assets/cinebeam.webp" alt="햇빛이 비치는 나무 테이블 위의 LG 프로젝터" decoding="async" loading="lazy" class="visual">
+    <video class="clip cine" muted loop playsinline preload="none" poster="/assets/makeit/assets/cinebeam.webp?v=m02" data-poster="cinebeam.webp" aria-label="햇빛이 비치는 나무 테이블 위의 LG 프로젝터"><source src="/assets/makeit/media/cinebeam.mp4?v=m02" type="video/mp4"></video><span class="watch"><svg xmlns="http://www.w3.org/2000/svg" class="icon play" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></span>
     </span>
     <span class="work-caption"><span class="work-info"><span class="work-name">LG Global Digital Content</span><span class="category">콘텐츠</span></span><span class="go"><svg xmlns="http://www.w3.org/2000/svg" class="icon arrow-up-right" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span></span>
   </button></article>
 <article class="piece" data-index="6" data-cat="Content" data-ui="Project / Monthly LG October">
   <button type="button" class="work-btn" aria-label="Monthly LG October 자세히 보기" aria-haspopup="dialog">
     <span class="art month" data-ui="Artwork">
-    <img src="/assets/makeit/assets/work-5.jpg" alt="Monthly LG 10월호의 인테리어와 제품 소개" loading="lazy" decoding="async" class="monthly">
+    <video class="clip monthly" muted loop playsinline preload="none" poster="/assets/makeit/assets/work-5.jpg?v=m02" data-poster="work-5.jpg" aria-label="Monthly LG 10월호의 인테리어와 제품 소개"><source src="/assets/makeit/media/monthly.mp4?v=m02" type="video/mp4"></video><span class="watch"><svg xmlns="http://www.w3.org/2000/svg" class="icon play" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></span>
     </span>
     <span class="work-caption"><span class="work-info"><span class="work-name">Monthly LG October</span><span class="category">콘텐츠</span></span><span class="go"><svg xmlns="http://www.w3.org/2000/svg" class="icon arrow-up-right" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span></span>
   </button></article>
@@ -131,12 +131,12 @@
  </section>
  <section class="system" id="ai" data-ui="AI-driven Content System">
   <div class="duo">
-   <div class="ai-dark"><div class="ghost" aria-hidden="true">make it<sup>AI</sup></div><img src="/assets/makeit/assets/content-system.webp" alt="메이크잇 AI 콘텐츠 제작 시스템의 태블릿 화면" decoding="async" loading="lazy" ></div>
+   <div class="ai-dark"><div class="ghost" aria-hidden="true">make it<sup>AI</sup></div><img src="/assets/makeit/assets/content-system.webp?v=m02" alt="메이크잇 AI 콘텐츠 제작 시스템의 태블릿 화면" decoding="async" loading="lazy" ></div>
    <div class="ai-body"><div class="ai-title"><h2>AI-driven<br><em>Content System</em></h2><p>AI로 디지털 콘텐츠를 만들고, 확장하고, 운영합니다.</p></div>
     <div class="ai-items"><div class="ai-item"><span class="ai-number">01</span><div><h3>AI-Driven Content Creation &amp; Transformation Engine</h3><p>AI 기반 콘텐츠 생성·변형 시스템</p></div></div><div class="ai-item"><span class="ai-number">02</span><div><h3>Multi-Regional &amp; Persona-Based Content Scaling</h3><p>권역·페르소나별 콘텐츠 확장 구조</p></div></div><div class="ai-item"><span class="ai-number">03</span><div><h3>Operational Standards for Brand Consistency</h3><p>브랜드 일관성을 유지하는 운영 기준</p></div></div></div>
    </div>
   </div>
-  <div class="filmstrip" data-ui="AI / Examples"><img src="/assets/makeit/assets/coffee.webp" alt="스피커를 조작하는 모습" decoding="async" loading="lazy" ><img src="/assets/makeit/assets/kitchen.webp" alt="주방에서 스탠바이미로 레시피를 보는 모습" decoding="async" loading="lazy" ><img src="/assets/makeit/assets/studio.webp" alt="사진 편집용 모니터와 카메라" decoding="async" loading="lazy" ><img src="/assets/makeit/assets/fridge.webp" alt="주방에서 냉장고를 여는 모습" decoding="async" loading="lazy" ><img src="/assets/makeit/assets/wash.webp" alt="세탁실에서 빨래를 넣는 모습" decoding="async" loading="lazy" ></div>
+  <div class="filmstrip" data-ui="AI / Examples"><img src="/assets/makeit/assets/coffee.webp?v=m02" alt="스피커를 조작하는 모습" decoding="async" loading="lazy" ><img src="/assets/makeit/assets/kitchen.webp?v=m02" alt="주방에서 스탠바이미로 레시피를 보는 모습" decoding="async" loading="lazy" ><img src="/assets/makeit/assets/studio.webp?v=m02" alt="사진 편집용 모니터와 카메라" decoding="async" loading="lazy" ><img src="/assets/makeit/assets/fridge.webp?v=m02" alt="주방에서 냉장고를 여는 모습" decoding="async" loading="lazy" ><img src="/assets/makeit/assets/wash.webp?v=m02" alt="세탁실에서 빨래를 넣는 모습" decoding="async" loading="lazy" ></div>
  </section>
  <section id="vision" class="vision" data-ui="Vision">
   <div class="vision-lead"><h2><i></i>Vision</h2><h3>We build brands<br><em>that grow over time.</em></h3>
