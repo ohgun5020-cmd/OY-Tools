@@ -34,13 +34,21 @@ const nextConfig = {
     return makeItPages.map(({ path, file }) => ({ source: path, destination: makeItAssets + "/" + file }))
   },
   async headers() {
-    return [{
-      source: makeItAssets + "/:folder(media|assets|fonts)/:file*",
-      headers: [
-        { key: "Cache-Control", value: "public, max-age=86400, must-revalidate" },
-        { key: "X-Content-Type-Options", value: "nosniff" },
-      ],
-    }]
+    return [
+      // Shared portfolio links stay reachable, including by crawlers that
+      // need to read the noindex directive on previously indexed URLs.
+      ...["/makeit", makeItAssets, makeItPreview].map((prefix) => ({
+        source: prefix + "/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noimageindex" }],
+      })),
+      {
+        source: makeItAssets + "/:folder(media|assets|fonts)/:file*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, must-revalidate" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+    ]
   },
   images: {
     unoptimized: true,
