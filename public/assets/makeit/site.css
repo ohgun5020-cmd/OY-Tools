@@ -174,3 +174,111 @@ footer{padding:8.6vw var(--edge) 6vw}.contact-title h2{font-size:19px}.to-top{fo
 .pillars .lit canvas{opacity:1}
 @media(max-width: 700px){.pillars canvas{width:19.2vw}}
 @media(prefers-reduced-motion:reduce){.pillars canvas,.pillars img{transition:none}}
+
+/* Motion has no effect on the resting layout. */
+:root {
+  --settle:cubic-bezier(.19,.78,.24,1);
+  --flow:cubic-bezier(.34,.04,.16,1);
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* Keep native <details> and its exclusive group, including keyboard controls. */
+  @supports selector(details::details-content) and (transition-behavior:allow-discrete) {
+    .svc-list details::details-content {
+      display:grid;
+      grid-template-rows:0fr;
+      transition:grid-template-rows .52s var(--flow),content-visibility .52s allow-discrete;
+    }
+    .svc-list details[open]::details-content {grid-template-rows:1fr}
+    .svc-list .svc-detail {min-height:0;overflow:clip;padding-block:0}
+    .svc-detail h3 {padding-top:var(--svc-top,0px)}
+    .svc-detail ul {padding-bottom:var(--svc-bottom,2vw)}
+    @media (min-width:701px) and (max-width:1050px) {.svc-detail {--svc-top:1.18vw}}
+    @media (max-width:700px) {.svc-detail {--svc-top:3.7vw;--svc-bottom:6vw}}
+    .svc-detail :is(h3,li) {
+      opacity:0;
+      transform:translateY(-4px);
+      transition:opacity .25s ease-out,transform .31s ease-out;
+    }
+    details[open] .svc-detail :is(h3,li) {
+      opacity:1;
+      transform:none;
+      transition:transform .5s var(--settle),opacity .32s ease-out;
+      transition-delay:var(--step,55ms);
+    }
+    .svc-detail li:nth-child(1) {--step:90ms}
+    .svc-detail li:nth-child(2) {--step:123ms}
+    .svc-detail li:nth-child(3) {--step:156ms}
+    .svc-detail li:nth-child(4) {--step:189ms}
+  }
+  .svc-list .toggle {
+    position:relative;
+    isolation:isolate;
+    background:#eeefeb;
+    transition:color .24s,transform .42s var(--settle),background-color .32s;
+  }
+  .toggle::before {
+    content:"";position:absolute;inset:0;z-index:-1;
+    border-radius:50%;background:var(--black);
+    transform:scale(0);transition:transform .38s var(--flow);
+  }
+  .svc-list details[open] .toggle {background:#eeefeb;color:#fff}
+  .svc-list details[open] .toggle::before {transform:scale(1.005)}
+  .svc-list details .toggle .minus {display:none}
+  .svc-list details .toggle .plus {display:block}
+  .toggle .plus path:last-child {
+    transform-origin:12px 12px;
+    transition:transform .5s var(--flow),opacity .28s ease;
+  }
+  details[open] .toggle .plus path:last-child {transform:rotate(90deg);opacity:0}
+  .sname,.snum {transition:transform .52s var(--settle),color .35s}
+  .svc-list summary:active .toggle {transform:scale(.94)}
+  .rail a,.filters>button,.roundlink,.to-top,#locale,#menuToggle,#languages a {
+    transition:background-color .3s,color .25s,transform .48s var(--settle);
+  }
+  .nav-right .icon,.roundlink .icon,.to-top .icon,.jump .icon,.email .icon {
+    transition:transform .52s var(--settle),color .28s;
+  }
+  .reel .open-reel span {
+    transition:opacity .34s,transform .75s var(--flow),color .25s,background-color .28s;
+  }
+  .preview-toggle,.work-btn .go,.watch,.view-top button,.view-bottom button,.reel-toggle {
+    transition:background-color .3s,color .28s,transform .48s var(--settle);
+  }
+  .art>.visual,.art>.monthly,.clip,.computer,.device,.ai-dark img {
+    transition:transform .95s var(--settle);
+  }
+  .work-btn:active .go,.filters button:active,.rail button:active,.roundlink:active,
+  #prev:active,#next:active,#close:active {transform:scale(.965);transition-duration:.13s}
+  .screen-box>.tall {transform-origin:center top}
+  .works {align-content:start}
+  #mobile-menu,#languages {transform-origin:top}
+  @supports (transition-behavior:allow-discrete) {
+    #mobile-menu[hidden]:not(.navigating),#languages[hidden] {
+      pointer-events:none;opacity:0;transform:translateY(-5px);
+      transition:opacity .14s ease-in,transform .16s ease-in,display .16s allow-discrete;
+    }
+  }
+  #mobile-menu a {transition:color .25s}
+  dialog::backdrop {background:transparent}
+  @supports (transition-behavior:allow-discrete) {
+    dialog {
+      opacity:0;
+      transition:opacity .23s ease-out,overlay .23s allow-discrete,display .23s allow-discrete;
+    }
+    dialog[open] {opacity:1;transition:opacity .34s var(--settle)}
+    @starting-style {dialog[open]{opacity:0}}
+  }
+  @media (hover:hover) and (pointer:fine) {
+    .svc-list summary:hover .sname {transform:translateX(clamp(3px,.36vw,8px))}
+    .svc-list summary:hover .snum {color:var(--black)}
+    .svc-list details:not([open]) summary:hover .toggle {background:var(--lime)}
+    .svc-list summary:hover:not(:active) .toggle {transform:scale(1.055)}
+    .roundlink:hover .icon,.reach:hover .icon {transform:translate(2px,-2px)}
+    .to-top:hover .icon {transform:translateY(-3px)}
+    .work-btn:hover .watch {transform:scale(1.075)}
+    .work-btn:hover :is(.visual,.computer,.device,.clip,.monthly) {transform:scale(1.032)}
+    .email:hover .icon {transform:translate(5px,-5px)}
+    #close:hover .icon {transform:rotate(90deg)}
+    #close .icon {transition:transform .46s var(--settle)}
+  }
+}

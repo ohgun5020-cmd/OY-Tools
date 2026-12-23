@@ -20,19 +20,98 @@
   }
   previewToggle.onclick=()=>{previewsStopped=!previewsStopped;sync()};
   let stopped=reduced.matches||saveData,onView=true,current=-2,lang=ui.code,orientation=null;
+  // A single motion layer for entrances and changes of state. The DOM always
+  // holds the final layout, including during reduced motion and rapid reversals.
+  const ease='cubic-bezier(.19,.78,.24,1)';
+  const activeMotions=new Map();
+  const canMove=()=>!reduced.matches&&typeof Element.prototype.animate==='function';
+  function stopMotion(el){
+    activeMotions.get(el)?.cancel();
+    activeMotions.delete(el);
+  }
+  function animate(el,keyframes,duration,delay=0,easing=ease){
+    stopMotion(el);
+    if(!canMove())return;
+    const a=el.animate(keyframes,{duration,delay,easing,fill:'backwards'});
+    activeMotions.set(el,a);
+    a.onfinish=a.oncancel=()=>{if(activeMotions.get(el)===a)activeMotions.delete(el)};
+  }
+  reduced.addEventListener('change',()=>{
+    if(reduced.matches)for(const el of activeMotions.keys())stopMotion(el);
+  });
+  function rise(el,y,delay=0,duration=640,opacity=0){
+    animate(el,[{opacity,transform:'translateY('+y+'px)'},{opacity:1,transform:'none'}],duration,delay);
+  }
+  function presentNav(panel,open){
+    if(panel.hidden===!open)return;
+    if(open)panel.classList.remove('navigating');
+    panel.inert=!open;
+    panel.hidden=!open;
+    if(!open){stopMotion(panel);return}
+    rise(panel,-8,0,340);
+    panel.querySelectorAll('a').forEach((a,i)=>rise(a,9,40+i*32,390));
+  }
+  // Only animate the first entrance. No scroll interception or hidden content
+  // while the page is offscreen, loading or being linked to directly.
+  const revealPlan=new Map();
+  const revealOnce=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      if(!e.isIntersecting)continue;
+      const el=e.target,plan=revealPlan.get(el);
+      revealOnce.unobserve(el);
+      revealPlan.delete(el);
+      if(!plan||!canMove()||el.contains(document.activeElement))continue;
+      const [y,lag,duration,kind]=plan;
+      if(kind==='cover'){
+        const radius=getComputedStyle(el).borderTopLeftRadius;
+        animate(el,[{clipPath:'inset(0 0 12% 0 round '+radius+')',opacity:.58,transform:'translateY('+y+'px)'},
+                    {clipPath:'inset(0 0 0 0 round '+radius+')',opacity:1,transform:'none'}],duration,lag);
+      }else if(kind==='word'){
+        animate(el,[{opacity:.3,transform:'translateY(9%)',clipPath:'inset(0 0 18%)'},
+                    {opacity:1,transform:'none',clipPath:'inset(0 0 0)'}],duration,lag);
+      }else rise(el,y,lag,duration,.12);
+    }
+  },{threshold:0});
+  function introduce(selector,y,lag=0,duration=640,kind='',stagger=0){
+    $$(selector).forEach((el,i)=>{
+      if(el.hidden)return;
+      revealPlan.set(el,[y,lag+i*stagger,duration,kind]);
+      revealOnce.observe(el);
+    });
+  }
+  function introduceSections(){
+    if(!canMove())return;
+    introduce('.wordmark',0,0,800,'word');
+    introduce('.reel',16,55,740);
+    introduce('.about h2,.vision-lead h3',20,0,760);
+    introduce('.about p,.vision-lead p',13,72,650);
+    introduce('.about .roundlink',8,122,520);
+    introduce('.work-bar,.svc-head,.contact-title',13);
+    introduce('.piece .art',18,0,720,'cover');
+    introduce('.work-caption',9,45,510);
+    introduce('.svc-list summary .sname',10,12,580,'',32);
+    introduce('.ai-dark img',15,0,810);
+    introduce('.ai-title,.ai-item',12,0,670);
+    introduce('.filmstrip img',12,5,610,'',46);
+    introduce('.email,.info',12,25,690);
+    introduce('.end-word',0,0,810,'word');
+  }
   function showNav(open){
-    navToggle.setAttribute('aria-expanded',String(open));menu.hidden=!open;
+    navToggle.setAttribute('aria-expanded',String(open));presentNav(menu,open);
     navToggle.querySelector('span').textContent=open?ui.close:ui.menu;
     if(open)showLanguages(false)
   }
   function showLanguages(open){
-    locale.setAttribute('aria-expanded',String(open));languages.hidden=!open;
+    locale.setAttribute('aria-expanded',String(open));presentNav(languages,open);
     if(open)showNav(false)
   }
   locale.addEventListener('click',()=>showLanguages(languages.hidden));
   navToggle.addEventListener('click',()=>showNav(menu.hidden));
   document.addEventListener('click',e=>{
-    if(!menu.hidden&&!navToggle.contains(e.target))showNav(false);
+    if(!menu.hidden&&!navToggle.contains(e.target)){
+      menu.classList.toggle('navigating',Boolean(e.target.closest('#mobile-menu a')));
+      showNav(false);
+    }
     if(!languages.hidden&&!locale.contains(e.target))showLanguages(false)
   });
   document.addEventListener('keydown',ev=>{
@@ -83,13 +162,48 @@
   const observer=new IntersectionObserver(entries=>{for(const ent of entries){let visible=ent.isIntersecting&&ent.intersectionRatio>.08;if(ent.target===hero)onView=visible;else if(visible)clipsSeen.add(ent.target);else clipsSeen.delete(ent.target)}sync()},{threshold:[0,.09,.5]});
   [hero,...clips].forEach(v=>observer.observe(v));
   document.addEventListener('visibilitychange',sync);
-  function filter(b){
-    const f=b.dataset.filter;filters.forEach(q=>q.setAttribute('aria-pressed',String(b===q)));
-    let count=0;cards.forEach(card=>{card.hidden=f!=='All'&&card.dataset.cat!==f;if(!card.hidden)count++});
+  function filter(b,interactive=false){
+    const f=b.dataset.filter;
+    if(interactive&&b.getAttribute('aria-pressed')==='true')return;
+    const moving=interactive&&canMove();
+    const prior=new Map(),before=work.getBoundingClientRect();
+    for(const card of cards){
+      if(moving&&!card.hidden)prior.set(card,card.getBoundingClientRect());
+      stopMotion(card);
+      for(const el of card.querySelectorAll('.art,.work-caption')){
+        revealOnce.unobserve(el);revealPlan.delete(el);stopMotion(el);
+      }
+    }
+    stopMotion(work);
+    filters.forEach(q=>q.setAttribute('aria-pressed',String(b===q)));
+    let count=0;
+    cards.forEach(card=>{card.hidden=f!=='All'&&card.dataset.cat!==f;if(!card.hidden)count++});
     work.classList.toggle('filtered',f!=='All');work.classList.toggle('single',count===1);work.classList.toggle('pair',count===2);
-    sync();$('#workStatus').textContent=b.textContent+' · '+count+' '+ui.altUi[9]
+    sync();
+    $('#workStatus').textContent=b.textContent+' · '+count+' '+ui.altUi[9];
+    if(!moving)return;
+    const after=work.getBoundingClientRect();
+    // Reserve the visible part of the old grid while the next section settles.
+    const limit=Math.max(innerHeight-after.top,0)+120;
+    if(Math.min(before.height,after.height)<limit){
+      animate(work,[{height:Math.min(before.height,limit)+'px',overflow:'clip'},
+                    {height:Math.min(after.height,limit)+'px',overflow:'clip'}],460,0,'cubic-bezier(.31,.06,.2,1)');
+    }
+    let order=0;
+    for(const card of cards){
+      if(card.hidden)continue;
+      const old=prior.get(card),now=card.getBoundingClientRect();
+      if(now.top>innerHeight+120||now.bottom<0)continue;
+      const dx=old?old.left-now.left:0,dy=old?old.top-now.top:0;
+      // Preserve nearby positions without stretching images or flying in from
+      // distant grid rows on a narrow screen.
+      if(old&&Math.abs(dx)<now.width*1.15&&Math.abs(dy)<now.height*1.15&&Math.abs(old.width-now.width)<2){
+        if(Math.abs(dx)+Math.abs(dy)>1)
+          animate(card,[{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],520);
+      }else rise(card,16,Math.min(order++,4)*42,520,.05);
+    }
   }
-  filters.forEach(button=>button.onclick=()=>filter(button));
+  filters.forEach(button=>button.onclick=()=>filter(button,true));
   function clean(){
     const tag=player.querySelector('video');if(tag){tag.pause();tag.removeAttribute('src');tag.load()}
     player.replaceChildren();player.scrollTop=0
@@ -105,6 +219,7 @@
     }
   }
   function draw(i,at=0,play=true,muted=false){
+    const previous=current;
     clean();current=i;
     const reel=i===-1,clip=reel||clipIndices.has(i),portrait=reel&&orientation?orientation==='portrait':mobile.matches;
     const title=reel?ui.film:cards[i].querySelector('.work-name').textContent;
@@ -145,6 +260,15 @@
       const el=new Image();el.alt=title;el.src='/assets/makeit/assets/'+media[i]+'.webp'+revision;
       if(i===2)el.classList.add('tall');player.append(el)
     }
+    if(previous!==i){
+      const incoming=player.firstElementChild;
+      const dx=previous>=0&&i>=0?(i>previous?18:-18):0;
+      if(incoming)animate(incoming,[
+        {opacity:0,transform:'translate('+dx+'px,'+(dx?0:10)+'px) scale(.988)'},
+        {opacity:1,transform:'none'}
+      ],430);
+      rise($('#viewTitle'),6,15,330);
+    }
   }
   function open(i){
     if(!viewer.open){viewer.showModal();sync()}
@@ -170,11 +294,45 @@
   });
   $('#close').onclick=()=>viewer.close();
   viewer.addEventListener('close',()=>{
-    clean();current=-2;sync();
+    const last=player.firstElementChild;
+    player.querySelector('video')?.pause();
+    current=-2;sync();
+    // Let the native dialog finish fading before discarding its last frame.
+    if(canMove())setTimeout(()=>{if(!viewer.open&&player.firstElementChild===last)clean()},250);
+    else clean();
     if(/^#(?:film(?:-portrait|-landscape)?|project-0[1-8])$/.test(location.hash))history.replaceState(null,'',location.href.split('#')[0])
   });
   const details=$$('.svc-list details');
   details.forEach(d=>d.addEventListener('toggle',()=>{if(d.open)details.filter(q=>q!==d).forEach(q=>q.open=false)}));
+  // If closing a previous row would carry the chosen heading off screen,
+  // follow that row's real animated height. All ordinary scrolling stays native.
+  let pinnedFrame=0;
+  function releaseHeading(){
+    cancelAnimationFrame(pinnedFrame);
+    pinnedFrame=0;
+  }
+  for(const event of ['wheel','touchstart','pointerdown','keydown','resize']){
+    window.addEventListener(event,releaseHeading,{passive:true});
+  }
+  details.forEach((item,index)=>{
+    const heading=item.querySelector('summary');
+    heading.addEventListener('click',()=>{
+      releaseHeading();
+      if(!index||item.open)return;
+      const y=heading.getBoundingClientRect().top;
+      const loss=details.slice(0,index).reduce((sum,d)=>sum+d.getBoundingClientRect().height-
+        d.querySelector('summary').getBoundingClientRect().height-1,0);
+      if(y-loss>=24||loss<1)return;
+      const end=performance.now()+(reduced.matches?0:590);
+      const follow=now=>{
+        if(!item.open)return;
+        const diff=heading.getBoundingClientRect().top-y;
+        if(Math.abs(diff)>.5)window.scrollBy({top:diff,behavior:'instant'});
+        if(now<end)pinnedFrame=requestAnimationFrame(follow);
+      };
+      pinnedFrame=requestAnimationFrame(follow);
+    });
+  });
   function deepLink(){
     const match=location.hash.match(/^#film(?:-(portrait|landscape))?$/);
     if(match){orientation=match[1]||null;lang=ui.code;open(-1)}
@@ -188,6 +346,7 @@
       else if(task){const d=details[+task[1]-1];d.open=true;d.scrollIntoView({block:'center',behavior:'instant'})}
     }
   }
+  introduceSections();
   window.addEventListener('hashchange',deepLink);deepLink();
 })();
 
@@ -195,6 +354,53 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const {sin,cos,sqrt,abs,min,max,PI}=Math;
   const clamp=x=>min(1,max(0,x));
+  const strip=document.querySelector('.pillars');
+  if(!strip)return;
+  const compact=matchMedia('(max-width:700px), (hover:none) and (pointer:coarse)');
+  const marks=[];
+  const lead=200,showFor=980,fade=180;
+  let current=-1,next=0,visible=false,queued=0,finish=0;
+  const eligible=()=>compact.matches&&!reduced.matches&&!document.hidden&&!document.querySelector('#viewer[open]');
+  function resetSequence(){
+    clearTimeout(queued);clearTimeout(finish);
+    queued=finish=0;
+    if(current>=0)marks[current].leave();
+    current=-1;next=0;
+  }
+  function autoPlay(){
+    if(!eligible()||!visible||current>=0||queued||next>=marks.length)return;
+    // If a fast swipe already moved the active row above the viewport,
+    // continue with the next visible row instead of waiting offscreen.
+    while(next>0&&next<marks.length&&!marks[next].inView&&
+      marks[next].icon.getBoundingClientRect().bottom<=0)next++;
+    if(next>=marks.length)return;
+    const mark=marks[next];
+    // Wait for the actual mark, not just the start of the section. A reader
+    // can pause between rows without missing the second half of the sequence.
+    if(!mark.inView)return;
+    queued=setTimeout(()=>{
+      queued=0;
+      if(!eligible()||!visible)return;
+      if(!mark.inView){autoPlay();return}
+      current=next++;
+      mark.startAuto();
+      finish=setTimeout(()=>{
+        mark.leave();
+        current=-1;
+        finish=0;
+        autoPlay();
+      },showFor);
+    },next===0?lead:fade);
+  }
+  function stopAll(){
+    resetSequence();
+    marks.forEach(mark=>mark.leave());
+  }
+  function manualPlay(index){
+    stopAll();
+    next=marks.length;
+    marks[index].tap();
+  }
   const cycle=[4,3.2,3.6,4.8];
   // Grain in object space follows the cut faces instead of sparkling in screen space.
   function mineral(a,b,scale){
@@ -213,7 +419,7 @@
     if(!ctx)return;
     icon.after(canvas);
     const pixels=ctx.createImageData(size,size),data=pixels.data;
-    let x=0,y=0,u=0,v=0,start,frame,timer,active=false,last=-100;
+    let x=0,y=0,u=0,v=0,start,frame,timer,active=false,last=-100,rate=1;
     // Rounded face normals and a rotating reflection field, in local coordinates.
     function piece(cx,cy,r,angle,tilt,light,core=false){
       const cs=cos(angle),sn=sin(angle),stretch=cos(tilt);
@@ -320,17 +526,17 @@
       last=now;
       u+=(x-u)*weight;
       v+=(y-v)*weight;
-      render((now-start)/1000);
+      render((now-start)*rate/1000);
     }
     function move(e){
       const rect=card.getBoundingClientRect();
       x=2*(e.clientX-rect.left)/rect.width-1;
       y=2*(e.clientY-rect.top)/rect.height-1;
     }
-    function enter(e){
-      move(e);
+    function play(speed=1){
       clearTimeout(timer);
       if(active)return;
+      rate=speed;
       active=true;
       start=performance.now();
       last=start-16;
@@ -343,17 +549,57 @@
       cancelAnimationFrame(frame);
       card.classList.remove('lit');
     }
-    card.addEventListener('pointerenter',enter);
-    card.addEventListener('pointermove',move);
-    card.addEventListener('pointerleave',e=>{
-      if(e.pointerType==='touch')timer=setTimeout(leave,1400);
-      else leave();
+    const index=marks.length;
+    marks.push({
+      icon,leave,inView:false,
+      startAuto(){x=y=u=v=0;play(1.5)},
+      tap(){play();timer=setTimeout(leave,1400)}
     });
-    card.addEventListener('pointercancel',leave);
-    window.addEventListener('blur',leave);
+    // Swiping over a card must not count as a tap or abort the sequence.
+    card.addEventListener('pointerenter',e=>{
+      if(e.pointerType==='touch')return;
+      if(compact.matches){stopAll();next=marks.length}
+      move(e);play();
+    });
+    card.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')move(e)});
+    card.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')leave()});
+    card.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')leave()});
+    card.addEventListener('pointerup',e=>{
+      if(e.pointerType!=='touch'||!e.isPrimary)return;
+      move(e);manualPlay(index);
+    });
     reduced.addEventListener('change',()=>{
       cancelAnimationFrame(frame);
       if(active){last=-100;draw(performance.now())}
     });
   });
+  if(!marks.length)return;
+  const visibility=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      if(e.target===strip){
+        visible=e.isIntersecting;
+        if(!visible)stopAll();
+      }else{
+        const mark=marks.find(m=>m.icon===e.target);
+        mark.inView=e.isIntersecting&&e.intersectionRatio>=.88;
+      }
+    }
+    autoPlay();
+  },{threshold:[0,.88]});
+  visibility.observe(strip);
+  marks.forEach(mark=>visibility.observe(mark.icon));
+  const refresh=()=>{stopAll();autoPlay()};
+  compact.addEventListener('change',refresh);
+  reduced.addEventListener('change',()=>{if(compact.matches)refresh()});
+  function suspend(){
+    const resumeAt=current>=0?current:next;
+    stopAll();
+    next=resumeAt;
+  }
+  document.addEventListener('visibilitychange',()=>document.hidden?suspend():autoPlay());
+  window.addEventListener('blur',suspend);
+  window.addEventListener('focus',autoPlay);
+  window.addEventListener('pageshow',autoPlay);
+  const modal=document.querySelector('#viewer');
+  if(modal)new MutationObserver(()=>modal.open?suspend():autoPlay()).observe(modal,{attributes:true,attributeFilter:['open']});
 })();
