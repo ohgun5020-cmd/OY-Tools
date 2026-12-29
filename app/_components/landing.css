@@ -24,6 +24,12 @@ html:has(.pg-nav) {
   overflow: clip;
   word-break: keep-all;
 }
+.piger-site:lang(zh-CN) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  word-break: normal;
+  line-break: strict;
+  letter-spacing: 0;
+}
 .piger-site :where(a, button) {
   transition:
     color 0.18s,
@@ -228,9 +234,9 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog, .pg-film, .pg-galle
   font-size: clamp(24px, 2.5vw, 40px);
 }
 .pg-menu small {
-  width: 19%;
+  flex: 0 0 max(19%, 4.4em);
   color: var(--soft);
-  font-size: 16px;
+  font-size: clamp(14px, 4vw, 16px);
 }
 .pg-menu > nav svg {
   margin-left: auto;
@@ -336,10 +342,10 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog, .pg-film, .pg-galle
   display: none;
 }
 @media (max-width: 1100px) {
-  .piger-site:is(:lang(es), :lang(pt-br), :lang(ja)) .pg-start-full {
+  .piger-site:is(:lang(es), :lang(pt-br), :lang(ja), :lang(zh-CN)) .pg-start-full {
     display: none;
   }
-  .piger-site:is(:lang(es), :lang(pt-br), :lang(ja)) .pg-start-short {
+  .piger-site:is(:lang(es), :lang(pt-br), :lang(ja), :lang(zh-CN)) .pg-start-short {
     display: inline;
   }
 }

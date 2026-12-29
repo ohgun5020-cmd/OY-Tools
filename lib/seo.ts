@@ -2,8 +2,10 @@ import type { Metadata } from "next"
 
 import { PIGER_WEB_URL } from "./links"
 import { paidPlans } from "./pricing"
+import { LOCALE_PATHS, type LocaleCode } from "./locales"
 
-export type LocaleCode = "ko" | "en" | "ja" | "es" | "pt-br"
+export { LOCALE_PATHS, type LocaleCode }
+export { isLocaleCode } from "./locales"
 
 export const SITE_URL = PIGER_WEB_URL
 export const SITE_NAME = "PIGER"
@@ -17,20 +19,13 @@ export const SITE_ICONS = {
   color: "#00d348",
 }
 
-export const LOCALE_PATHS: Record<LocaleCode, string> = {
-  ko: "/",
-  en: "/en",
-  ja: "/ja",
-  es: "/es",
-  "pt-br": "/pt-br",
-}
-
 export const HTML_LANG: Record<LocaleCode, string> = {
   ko: "ko",
   en: "en",
   ja: "ja",
   es: "es",
   "pt-br": "pt-BR",
+  "zh-cn": "zh-CN",
 }
 
 const OPEN_GRAPH_LOCALES: Record<LocaleCode, string> = {
@@ -39,25 +34,22 @@ const OPEN_GRAPH_LOCALES: Record<LocaleCode, string> = {
   ja: "ja_JP",
   es: "es_ES",
   "pt-br": "pt_BR",
+  "zh-cn": "zh_CN",
 }
 
 export const LANGUAGE_ALTERNATES = {
-  "ko-KR": "/",
-  en: "/en",
-  "ja-JP": "/ja",
-  es: "/es",
-  "pt-BR": "/pt-br",
-  "x-default": "/en",
+  "ko-KR": LOCALE_PATHS.ko,
+  en: LOCALE_PATHS.en,
+  "ja-JP": LOCALE_PATHS.ja,
+  es: LOCALE_PATHS.es,
+  "pt-BR": LOCALE_PATHS["pt-br"],
+  "zh-CN": LOCALE_PATHS["zh-cn"],
+  "x-default": LOCALE_PATHS.en,
 } as const
 
-export const ABSOLUTE_LANGUAGE_ALTERNATES = {
-  "ko-KR": absoluteUrl("/"),
-  en: absoluteUrl("/en"),
-  "ja-JP": absoluteUrl("/ja"),
-  es: absoluteUrl("/es"),
-  "pt-BR": absoluteUrl("/pt-br"),
-  "x-default": absoluteUrl("/en"),
-} as const
+export const ABSOLUTE_LANGUAGE_ALTERNATES = Object.fromEntries(
+  Object.entries(LANGUAGE_ALTERNATES).map(([language, path]) => [language, absoluteUrl(path)]),
+)
 
 export const SEO_KEYWORDS = [
   "PIGER",
@@ -91,31 +83,37 @@ export const LOCALE_SEO: Record<
     title: "PIGER | Figma를 레이어가 있는 PSD로, PSD를 Figma로",
     description:
       "피그마에서 선택한 프레임을 레이어가 있는 포토샵 PSD로 내보내세요. 지원되는 텍스트를 수정하고 PSD, AI, EPS, PDF, PPTX, SVG를 Figma로 가져올 수 있어요.",
-    path: "/",
+    path: LOCALE_PATHS.ko,
   },
   en: {
     title: "PIGER | PSD to Figma and Figma to PSD plugin",
     description:
       "Export Figma frames as layered PSDs with editable text where supported. Import PSD, AI, EPS, PDF, PPTX, and SVG files into Figma.",
-    path: "/en",
+    path: LOCALE_PATHS.en,
   },
   ja: {
     title: "PIGER | Figmaからレイヤー付きPSDへ、PSDからFigmaへ",
     description:
       "Figmaのフレームをレイヤー付きPSDに書き出し、対応するテキストを編集できます。PSD、AI、EPS、PDF、PPTX、SVGの読み込みにも対応。",
-    path: "/ja",
+    path: LOCALE_PATHS.ja,
   },
   es: {
     title: "PIGER | PSD a Figma y Figma a PSD",
     description:
       "Exporta marcos de Figma a PSD con capas y texto editable cuando sea compatible. Importa archivos PSD, AI, EPS, PDF, PPTX y SVG en Figma.",
-    path: "/es",
+    path: LOCALE_PATHS.es,
   },
   "pt-br": {
     title: "PIGER | PSD para Figma e Figma para PSD",
     description:
       "Exporte quadros do Figma para PSD com camadas e texto editável quando compatível. Importe arquivos PSD, AI, EPS, PDF, PPTX e SVG no Figma.",
-    path: "/pt-br",
+    path: LOCALE_PATHS["pt-br"],
+  },
+  "zh-cn": {
+    title: "PIGER | Figma 转 PSD，PSD 导入 Figma",
+    description:
+      "用 PIGER 将 Figma 画框导出为分层 PSD，保留支持的可编辑文本和智能对象。也可以把 PSD、AI、EPS、PDF、PPTX 和 SVG 文件导入 Figma。",
+    path: LOCALE_PATHS["zh-cn"],
   },
 }
 
@@ -130,6 +128,28 @@ const FEATURE_LIST = [
   "Layer unlock, detach, split, and pixel cleanup tools",
   "Video conversion to GIF and APNG",
 ]
+
+function searchTerms(locale: LocaleCode) {
+  return locale === "zh-cn"
+    ? ["PIGER", "Figma 插件", "Figma 转 PSD", "PSD 导入 Figma", "导出分层 PSD", "可编辑文本", "图层整理", "AI 文字校对"]
+    : SEO_KEYWORDS
+}
+
+function features(locale: LocaleCode) {
+  return locale === "zh-cn"
+    ? [
+        "将 PSD、AI、EPS、PDF、PPTX 和 SVG 导入 Figma",
+        "整理可编辑的 Figma 图层",
+        "导出分层 PSD，保留支持的可编辑文本和智能对象",
+        "检查并修正错别字",
+        "每个画框导出一份 PSD，可附带 PNG 或 JPG 预览",
+        "从图片提取文字和颜色",
+        "锐化图片，调整色调",
+        "解锁图层，分离组件，拆分长画框，对齐到整数像素",
+        "将视频转为 GIF 或 APNG",
+      ]
+    : FEATURE_LIST
+}
 
 type MetadataOptions = {
   includeAlternates?: boolean
@@ -148,12 +168,12 @@ export function buildPigmaMetadata(locale: LocaleCode, options: MetadataOptions 
     applicationName: SITE_NAME,
     title: seo.title,
     description: seo.description,
-    keywords: SEO_KEYWORDS,
+    keywords: searchTerms(locale),
     authors: [{ name: SITE_NAME, url: SITE_URL }],
     creator: SITE_NAME,
     publisher: SITE_NAME,
-    category: "Design tools",
-    classification: "Figma plugin, PSD conversion, AI design workflow",
+    category: locale === "zh-cn" ? "设计工具" : "Design tools",
+    classification: locale === "zh-cn" ? "Figma 插件、PSD 转换、AI 辅助设计" : "Figma plugin, PSD conversion, AI design workflow",
     manifest: "/manifest.webmanifest",
     robots: {
       index: true,
@@ -187,7 +207,7 @@ export function buildPigmaMetadata(locale: LocaleCode, options: MetadataOptions 
           url: image,
           width: 1200,
           height: 630,
-          alt: "PIGER PSD to Figma and Figma to PSD plugin",
+          alt: locale === "zh-cn" ? "PIGER · 在 Figma 和 PSD 之间转换设计稿" : "PIGER PSD to Figma and Figma to PSD plugin",
         },
       ],
     },
@@ -210,10 +230,10 @@ export function buildPigmaMetadata(locale: LocaleCode, options: MetadataOptions 
       "msapplication-TileColor": SITE_ICONS.color,
       "msapplication-TileImage": SITE_ICONS.png,
       "product:category": "Figma plugin",
-      "product:keywords": SEO_KEYWORDS.join(", "),
+      "product:keywords": searchTerms(locale).join(", "),
       "ai:summary":
         "PIGER is a Figma plugin and web workflow for PSD to Figma conversion, Figma to PSD export, editable layer cleanup, AI typo checks, and design automation.",
-      "ai:features": FEATURE_LIST.join("; "),
+      "ai:features": features(locale).join("; "),
     },
   }
 }
@@ -275,12 +295,12 @@ export function buildPigmaStructuredData(locale: LocaleCode) {
         image: absoluteUrl("/opengraph-image"),
         description: seo.description,
         applicationCategory: "DesignApplication",
-        applicationSubCategory: "Figma plugin for PSD conversion and AI design cleanup",
+        applicationSubCategory: locale === "zh-cn" ? "用于 PSD 转换和 AI 辅助整理的 Figma 插件" : "Figma plugin for PSD conversion and AI design cleanup",
         operatingSystem: "Web, Figma",
         softwareRequirements: "Figma",
         inLanguage: Object.values(HTML_LANG),
-        keywords: SEO_KEYWORDS.join(", "),
-        featureList: FEATURE_LIST,
+        keywords: searchTerms(locale).join(", "),
+        featureList: features(locale),
         offers: {
           "@type": "AggregateOffer",
           url: pricingUrl,
@@ -319,10 +339,6 @@ export function buildPigmaStructuredData(locale: LocaleCode) {
 
 export function absoluteUrl(path: string) {
   return new URL(path, SITE_URL).toString()
-}
-
-export function isLocaleCode(value: string | null | undefined): value is LocaleCode {
-  return value === "ko" || value === "en" || value === "ja" || value === "es" || value === "pt-br"
 }
 
 export function stringifyJsonLd(value: unknown) {

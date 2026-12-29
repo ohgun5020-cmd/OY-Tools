@@ -32,7 +32,7 @@ type PaddleApi = {
       settings: {
         displayMode: "overlay"
         theme: "light"
-        locale: "ko" | "en" | "ja" | "es" | "pt-BR"
+        locale: "ko" | "en" | "ja" | "es" | "pt-BR" | "zh-Hans"
         successUrl: string
         variant: "one-page"
       }
@@ -99,7 +99,7 @@ async function openPaddleCheckout(checkout: PaddleCheckoutConfig, locale: Locale
     settings: {
       displayMode: "overlay",
       theme: "light",
-      locale: locale === "pt-br" ? "pt-BR" : locale,
+      locale: locale === "pt-br" ? "pt-BR" : locale === "zh-cn" ? "zh-Hans" : locale,
       successUrl: checkout.successUrl,
       variant: "one-page",
     },

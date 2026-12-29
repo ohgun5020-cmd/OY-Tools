@@ -20,6 +20,11 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+.piger-account:lang(zh-CN) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.piger-account:lang(zh-CN),
 .piger-account:lang(ja) {
   word-break: normal;
   line-break: strict;

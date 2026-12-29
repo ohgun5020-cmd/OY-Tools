@@ -59,6 +59,16 @@ const copy = {
     note: "Demonstração animada.",
     fallback: "Abrir MP4",
   },
+  "zh-cn": {
+    watch: "40 秒演示",
+    title: "如何使用 PIGER",
+    voice: "视频语言",
+    play: "播放视频",
+    retry: "点击重试",
+    loading: "正在加载视频",
+    note: "视频模拟了实际操作流程。",
+    fallback: "打开 MP4",
+  },
 } satisfies Record<LocaleCode, object>
 
 const tracks = Object.keys(languages) as LocaleCode[]
@@ -82,7 +92,7 @@ export default function ProductFilm({ locale, t }: Props) {
   const request = useRef(0)
   const l = copy[locale]
   const stem = film ? base + film.voice + (film.portrait ? "-vertical" : "") : ""
-  const src = stem + (film?.voice === "pt-br" ? ".mp4?v=4" : ".mp4?v=3")
+  const src = stem + (film?.voice === "pt-br" || film?.voice === "zh-cn" ? ".mp4?v=4" : ".mp4?v=3")
   const isOpen = film !== null
 
   // Only an actual 'playing' event dismisses the recovery UI. Old requests

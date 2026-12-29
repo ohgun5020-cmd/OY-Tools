@@ -80,7 +80,7 @@ export default function Landing({ locale, t, catalog, beta, guide, sample, prici
     <>
       <div className="pg-hero" id="product">
         <div className="pg-intro">
-          <h1 aria-label={locale === "pt-br" ? "PIGER · Do Figma ao PSD" : "PIGER · Figma to PSD"}>
+          <h1 aria-label={locale === "zh-cn" ? "PIGER · Figma 转 PSD" : locale === "pt-br" ? "PIGER · Do Figma ao PSD" : "PIGER · Figma to PSD"}>
             <span>FIG</span>
             <img className="pg-bloom" src="/assets/piger/bloom.webp" alt="" width="410" height="410" />
             <img className="pg-spring" src="/assets/piger/spring.webp" alt="" width="470" height="470" />

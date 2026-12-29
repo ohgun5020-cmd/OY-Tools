@@ -41,4 +41,12 @@ export const previewCopy = {
     allText: "Veja as 32 ferramentas de edição ou pesquise pelo nome.",
     hoverText: "Passe o cursor sobre uma ferramenta para ver uma explicação rápida e um exemplo.",
   },
+  "zh-cn": {
+    title: "插件预览", open: "放大查看", close: "关闭",
+    light: "浅色", dark: "深色", home: "PSD 转换", layers: "导出选项",
+    edit: "按类别查看", all: "查看全部", hover: "悬停预览",
+    editText: "把常用工具固定到收藏夹，拖动即可调整顺序。",
+    allText: "一屏查看 32 个编辑工具，也能按名称搜索。",
+    hoverText: "将鼠标悬停在工具上，就能看到简短说明和操作演示。",
+  },
 } satisfies Record<LocaleCode, Record<string, string>>

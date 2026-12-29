@@ -1768,5 +1768,359 @@
         ]
       }
     ]
+  },
+  "zh-cn": {
+    "tools": [
+      {
+        "group": "layers",
+        "title": "整理结构",
+        "actions": [
+          {
+            "id": "unlock",
+            "title": "一键解锁所有图层",
+            "description": "选中画框，即可解锁其中所有被锁定的图层，无需逐个查找。"
+          },
+          {
+            "id": "detach",
+            "title": "批量分离组件和实例",
+            "description": "将所选画框内的组件和实例转为普通画框，嵌套的组件和实例也会一并分离。"
+          },
+          {
+            "id": "split",
+            "title": "导出 PSD 前拆分长画框",
+            "description": "高度达到 10,000 像素的画框在转换时可能出错。先分段导出，原画框会完整保留。"
+          },
+          {
+            "id": "rename",
+            "title": "查找并替换图层名称",
+            "description": "在多个图层名称中查找相同的文字。先预览新名称，再批量修改勾选的图层。"
+          },
+          {
+            "id": "autolayout",
+            "title": "批量移除自动布局",
+            "description": "接手的设计不方便调整？一次移除所选画框及其所有子画框的自动布局。"
+          },
+          {
+            "id": "hidden",
+            "title": "删除所有隐藏图层",
+            "description": "清除所选画框中已隐藏的图层，减小文件大小，不用逐个查看图层的可见状态。"
+          },
+          {
+            "id": "guides",
+            "title": "只清除选中画框的参考线",
+            "description": "一次移除水平和垂直标尺参考线，保留嵌套画框里的参考线和布局网格。"
+          }
+        ]
+      },
+      {
+        "group": "align",
+        "title": "对齐与尺寸",
+        "actions": [
+          {
+            "id": "pixel",
+            "title": "对齐到整数像素",
+            "description": "将坐标、尺寸和自动布局间距中的小数统一取整，无需逐项输入。"
+          },
+          {
+            "id": "button",
+            "title": "让按钮适应文字长度",
+            "description": "根据字号和文字长度计算上下左右的内边距，自动调整按钮宽高。"
+          },
+          {
+            "id": "round",
+            "title": "自动调整圆角",
+            "description": "根据每个图形的宽高和比例，自动设置合适的圆角半径。"
+          },
+          {
+            "id": "skew",
+            "title": "调整倾斜和旋转角度",
+            "description": "水平或垂直倾斜所选图形，也可以旋转。先在画布上预览，再应用更改。"
+          },
+          {
+            "id": "swatches",
+            "title": "统一相近的颜色",
+            "description": "将相似的颜色归为一组，统一替换为使用次数最多的颜色，方便开发时核对色值。"
+          }
+        ]
+      },
+      {
+        "group": "share",
+        "title": "快捷操作",
+        "actions": [
+          {
+            "id": "pin",
+            "title": "固定常用工具",
+            "description": "点按图钉，把常用工具放在编辑页顶部，下次就能直接使用。"
+          },
+          {
+            "id": "comments",
+            "title": "将评论和回复复制到相同位置",
+            "description": "从原画框复制评论，再粘贴到新设计中。评论和回复会出现在相同的相对位置，原评论保持不变。"
+          }
+        ]
+      },
+      {
+        "group": "audit",
+        "title": "检查错字",
+        "actions": [
+          {
+            "id": "proof",
+            "title": "保留原文，先检查错别字",
+            "description": "选中画框，让 AI 找出可能的错别字并给出修改建议。在结果面板或开发模式的注释中查看。"
+          },
+          {
+            "id": "fix",
+            "title": "自动修正所选文本",
+            "description": "AI 会找出画框里的错别字，在文字图层中直接修正，并列出修改记录。"
+          },
+          {
+            "id": "clear",
+            "title": "只删除校对注释",
+            "description": "选中已校对的画框，清除 PIGER 检查或修正错别字时添加的注释，保留修改后的文字。"
+          }
+        ]
+      },
+      {
+        "group": "text",
+        "title": "编辑文本",
+        "actions": [
+          {
+            "id": "translate",
+            "title": "一次翻译整个画框",
+            "description": "选中画框和目标语言，直接在原来的文字图层中替换标题和按钮文案。"
+          },
+          {
+            "id": "leading",
+            "title": "按语言和字号调整行高",
+            "description": "选中行距过大或过小的段落，根据字符类型和字号自动计算合适的行高。"
+          },
+          {
+            "id": "highlight",
+            "title": "只强调选中的字词",
+            "description": "拖动选中一句话里的关键词，添加背景色、下划线或删除线，也可以更改文字颜色。"
+          },
+          {
+            "id": "textstyle",
+            "title": "统一细微的文字样式差异",
+            "description": "找出正文中 15.9 和 16 像素这类细小差别，统一字号、行高和文字颜色。"
+          },
+          {
+            "id": "selecttext",
+            "title": "选中画框内的所有文字",
+            "description": "只选择画框及其子图层中的文字，方便批量更改字体和样式，不影响图片和图形。"
+          }
+        ]
+      },
+      {
+        "group": "image",
+        "title": "管理图片",
+        "actions": [
+          {
+            "id": "save",
+            "title": "去重并保存原图",
+            "description": "同一张图片在画框里用了多次，也只提取一份原图。可以单独下载，或全部打包为 ZIP。"
+          },
+          {
+            "id": "colors",
+            "title": "从图片生成调色板",
+            "description": "选择图片或画框，在旁边生成主色、搭配色和强调色。选好颜色就能直接用于设计。"
+          },
+          {
+            "id": "crop",
+            "title": "让边界贴合可见图像",
+            "description": "透明留白影响对齐时，将图片边界收紧到可见内容，图像在画布上的位置保持不变。"
+          },
+          {
+            "id": "ocr",
+            "title": "将图片中的文字转为可编辑文本",
+            "description": "核对从海报或截图中识别出的文字，再生成一个文字图层，直接编辑，无需重新输入。"
+          },
+          {
+            "id": "original",
+            "title": "恢复图片原始尺寸",
+            "description": "读取原图的宽高，恢复图片尺寸，并显示之前被裁掉的部分。"
+          }
+        ]
+      },
+      {
+        "group": "retouch",
+        "title": "图片调整",
+        "actions": [
+          {
+            "id": "sharpen",
+            "title": "让轮廓和纹理更清晰",
+            "description": "边缘模糊时锐化轮廓，表面细节不足时增强纹理。可按需选择低、中、高三档强度。"
+          },
+          {
+            "id": "tone",
+            "title": "调整图片的亮度和色彩",
+            "description": "偏暗的照片可以平衡亮度，偏色的照片可以校正白平衡。工具会根据图片自动调整。"
+          },
+          {
+            "id": "merge",
+            "title": "合并为 PNG，保留原图层",
+            "description": "选中叠放的图片和文字，按当前布局生成一个新的 PNG 图层，原图层仍可编辑。"
+          },
+          {
+            "id": "reference",
+            "title": "用图片或文字查找设计参考",
+            "description": "从 AI 根据图片或文案推荐的英文关键词中选择一个，在浏览器中查看 Dribbble、Behance 或 Pinterest 搜索结果。"
+          }
+        ]
+      },
+      {
+        "group": "video",
+        "title": "视频转换",
+        "actions": [
+          {
+            "id": "gif",
+            "title": "将视频转为循环 GIF",
+            "description": "从电脑中选择 MP4、MOV 等视频文件，下载保持原始分辨率、可循环播放的 GIF。"
+          },
+          {
+            "id": "apng",
+            "title": "将视频转为动态 PNG",
+            "description": "选择本地视频，将多个画面按原始分辨率保存为一张 APNG 动图。下载文件的扩展名为 .png。"
+          }
+        ]
+      }
+    ],
+    "artwork": {
+      "frame": "画框 01",
+      "headline": "标题",
+      "image": "图片",
+      "button": "按钮",
+      "card": "活动卡片",
+      "live": "演出",
+      "buy": "购票 ↗",
+      "poster": "海报",
+      "draft": "初稿",
+      "originalHeight": "12,000 px",
+      "partHeight": "4,000 px",
+      "smallButton": {
+        "label": "确定",
+        "width": 83,
+        "height": 44
+      },
+      "largeButton": {
+        "label": "立即购票",
+        "width": 140,
+        "height": 55
+      },
+      "unlock": {
+        "command": "全部解锁",
+        "result": "已解锁 3 个"
+      },
+      "detach": {
+        "command": "全部分离",
+        "result": "已分离 3 个"
+      },
+      "autolayout": {
+        "command": "全部移除",
+        "result": "已移除 3 个"
+      },
+      "hidden": {
+        "command": "删除 2 个",
+        "result": "已删除 2 个"
+      },
+      "demo": {
+        "decimal": ".",
+        "final": "定稿",
+        "quick": "快捷操作",
+        "pinTool": "提取颜色",
+        "copy": "复制",
+        "paste": "粘贴",
+        "typo": "立即购漂",
+        "correct": "立即购票",
+        "review": "检查错字",
+        "fix": "自动修正",
+        "corrected": "已修正",
+        "clear": "删除注释",
+        "cleared": "已删除",
+        "source": "EN",
+        "target": "ZH",
+        "sourceTitle": "Live music",
+        "sourceButton": "Book now",
+        "show": "现场音乐",
+        "book": "立即购票",
+        "day": "周六晚",
+        "place": "环形舞台",
+        "offer": "仅限今天",
+        "discount": "限时半价",
+        "detail": "锐化轮廓",
+        "strength": "中",
+        "brightness": "平衡亮度",
+        "search": "搜索",
+        "bounds": {
+          "discount": 132,
+          "show": 105,
+          "day": 62,
+          "book": 79
+        }
+      }
+    },
+    "steps": [
+      {
+        "title": "选择文件",
+        "description": "在“导入文件”中打开原文件。"
+      },
+      {
+        "title": "查看图层",
+        "description": "在导入的设计中找到要调整的部分。"
+      },
+      {
+        "title": "修改设计",
+        "description": "修改可编辑的文字，或调整图片效果。"
+      },
+      {
+        "title": "导出",
+        "description": "将单个画框保存为 PSD，或将多个画框打包成 ZIP。"
+      }
+    ],
+    "cases": [
+      {
+        "title": "更换 PSD 中的标题",
+        "description": "修改标题，同时保留图层结构。"
+      },
+      {
+        "title": "整理交接的图层",
+        "description": "解锁图层并统一命名。"
+      },
+      {
+        "title": "导出多种尺寸的横幅",
+        "description": "一次选中所有成品画框，打包为 ZIP。"
+      }
+    ],
+    "plans": [
+      {
+        "name": "Free",
+        "features": [
+          "导出可编辑文本",
+          "按画框批量保存 PSD",
+          "附带 PNG 或 JPG 预览"
+        ]
+      },
+      {
+        "name": "Basic",
+        "features": [
+          "整理图层并重命名",
+          "拆分长画框",
+          "对齐到整数像素",
+          "调整按钮尺寸和圆角",
+          "从图片提取颜色",
+          "将视频转为 GIF 或 APNG"
+        ]
+      },
+      {
+        "name": "Pro",
+        "features": [
+          "包含 Basic 编辑工具",
+          "检查并修正错别字",
+          "翻译文案",
+          "从图片提取文字",
+          "搜索参考图片"
+        ]
+      }
+    ]
   }
 }

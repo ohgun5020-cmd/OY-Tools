@@ -19,7 +19,7 @@ function Wordmark() {
 function Account({ user, t }: Pick<Props, "user" | "t">) {
   return user ? (
     <>
-      {user.admin && <a href="/admin">Admin</a>}
+      {user.admin && <a href="/admin">{t.code === "ZH" ? "管理后台" : "Admin"}</a>}
       <a className="pg-login" href="/dashboard" title={t.dashboard}>
         {user.avatar && <img src={user.avatar} alt="" width="24" height="24" referrerPolicy="no-referrer" />}
         <span>{user.name || t.dashboard}</span>
@@ -127,6 +127,7 @@ export default function SiteFrame({
 }: Props & { pricingOnly: boolean; children: ReactNode }) {
   const home = pricingOnly ? LOCALE_PATHS[locale] : ""
   const portuguese = locale === "pt-br"
+  const chinese = locale === "zh-cn"
   return (
     <main className="piger-site" id="top" lang={locale}>
       <Header locale={locale} t={t} user={user} home={home} />
@@ -142,15 +143,17 @@ export default function SiteFrame({
           <a href="mailto:min.ai.labs@gmail.com">{t.contact}</a>
         </nav>
         <div>
-          <a href="/psd-export" hrefLang="en">{portuguese ? "Exportar PSD (inglês)" : "PSD Export"}</a>
-          <a href="/psd-converter" hrefLang="ko">{portuguese ? "Converter PSD (coreano)" : "PSD 변환"}</a>
+          <a href="/psd-export" hrefLang="en">{chinese ? "导出 PSD（英文）" : portuguese ? "Exportar PSD (inglês)" : "PSD Export"}</a>
+          <a href="/psd-converter" hrefLang="ko">{chinese ? "转换 PSD（韩文）" : portuguese ? "Converter PSD (coreano)" : "PSD 변환"}</a>
           <a href={home + "#product"}>{t.product}</a>
           {!user && <a href="/signup">{t.signup}</a>}
           <a href="mailto:min.ai.labs@gmail.com">min.ai.labs@gmail.com</a>
         </div>
         <small>© PIGER</small>
-        <p lang={portuguese ? "pt-BR" : "en"}>
-          {portuguese
+        <p lang={chinese ? "zh-CN" : portuguese ? "pt-BR" : "en"}>
+          {chinese
+            ? "PIGER 是独立产品，与 Figma、Adobe 及其关联公司无隶属关系，也未获其背书或赞助。"
+            : portuguese
             ? "O PIGER é um produto independente, sem vínculo, apoio ou patrocínio da Figma, da Adobe ou de empresas relacionadas."
             : "PIGER is an independent product and is not affiliated with, endorsed by, or sponsored by Figma, Adobe, or any related companies."}
         </p>

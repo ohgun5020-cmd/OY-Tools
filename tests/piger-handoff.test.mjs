@@ -1,3 +1,4 @@
+import { languages } from "../app/_components/landing-copy.ts"
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -32,14 +33,22 @@ function verifySample(filename, dateLayer) {
     pos += 4
     // Layer mask, blending ranges and the padded Pascal layer name.
     for (let j = 0; j < 2; j++) pos += 4 + file.readUInt32BE(pos)
-    const name = file.toString("ascii", pos + 1, pos + 1 + file[pos])
+    let name = file.toString("ascii", pos + 1, pos + 1 + file[pos])
     pos += Math.ceil((1 + file[pos]) / 4) * 4
+    let textLayer = false
     while (pos + 12 <= next) {
       const key = file.toString("ascii", pos + 4, pos + 8)
       const size = file.readUInt32BE(pos + 8)
-      if (key === "TySh" && size > 0) editable.push(name)
+      if (key === "TySh" && size > 0) textLayer = true
+      // Photoshop stores non-ASCII layer names in a separate Unicode record.
+      if (key === "luni" && size >= 4) {
+        const units = file.readUInt32BE(pos + 12)
+        assert.ok(4 + units * 2 <= size)
+        name = new TextDecoder("utf-16be").decode(file.subarray(pos + 16, pos + 16 + units * 2))
+      }
       pos += 12 + size + (size % 2)
     }
+    if (textLayer) editable.push(name)
     assert.ok(next <= end)
     pos = next
   }
@@ -57,11 +66,16 @@ test("the Brazilian sample preserves all editable labels, including location and
   for (const label of ["Evento", "Cidade", "Marca"]) assert.ok(editable.includes(label))
 })
 
+test("the Simplified Chinese PSD has editable titles, location and date", () => {
+  const editable = verifySample("loop-01-zh-cn.psd", "日期")
+  for (const label of ["活动", "城市", "标记", "期号"]) assert.ok(editable.includes(label))
+})
+
 test("each language offers the same public examples and plans", () => {
   const groups = ["layers", "align", "share", "audit", "text", "image", "retouch", "video"]
   const order = catalog.ko.tools.flatMap(({ actions }) => actions.map(({ id }) => id))
   assert.equal(new Set(order).size, 33)
-  for (const locale of ["ko", "en", "ja", "es", "pt-br"]) {
+  for (const locale of Object.keys(languages)) {
     const { tools, plans } = catalog[locale]
     assert.deepEqual(
       tools.map(({ group }) => group),
@@ -106,7 +120,7 @@ test("localized layer demos keep the frame totals and button examples consistent
 })
 
 test("localized artwork includes usable copy and geometry for each text example", () => {
-  const language = { ko: "KO", en: "EN", ja: "JA", es: "ES", "pt-br": "PT-BR" }
+  const language = { ko: "KO", en: "EN", ja: "JA", es: "ES", "pt-br": "PT-BR", "zh-cn": "ZH" }
   for (const [locale, { artwork: { demo } }] of Object.entries(catalog)) {
     assert.deepEqual(Object.keys(demo).sort(), Object.keys(catalog.ko.artwork.demo).sort(), locale)
     for (const [key, value] of Object.entries(demo)) {

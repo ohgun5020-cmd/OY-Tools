@@ -128,6 +128,7 @@ const labels: Record<string, string> = {
   ja: "일본어",
   es: "스페인어",
   "pt-br": "포르투갈어 (브라질)",
+  "zh-cn": "중국어 (간체)",
 }
 
 export function ActivityPanel(state: ActivityState) {

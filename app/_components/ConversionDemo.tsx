@@ -235,7 +235,7 @@ export default function ConversionDemo({ t, locale, beta }: { t: LandingCopy; lo
           {art.layers} <Menu />
         </div>
         <div>
-          Normal <ChevronDown />
+          {art.normal} <ChevronDown />
           <span>{art.opacity}　100%</span>
         </div>
         {art.names.map((name, i) => (

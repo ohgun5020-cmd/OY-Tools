@@ -12,6 +12,7 @@ const langLabels: Record<string, string> = {
   ja: "일본어",
   es: "스페인어",
   "pt-br": "포르투갈어 (BR)",
+  "zh-cn": "중국어 (간체)",
 }
 const types = { release: "릴리스", update: "업데이트", notice: "공지", maintenance: "점검" }
 const levels = { info: "일반", success: "성공", warning: "주의", critical: "긴급" }
@@ -340,7 +341,7 @@ function Editor({ initial, versionOnly, notify, url }: Props & { initial: Notice
                       <i />
                       게시 후 플러그인에 표시
                     </button>
-                    <strong>{finished} / 5개 언어 작성 완료</strong>
+                    <strong>{finished} / {codes.length}개 언어 작성 완료</strong>
                   </div>
                   <details>
                     <summary>공지 ID와 링크 설정</summary>

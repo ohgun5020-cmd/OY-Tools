@@ -1,3 +1,4 @@
+import { languages } from "../app/_components/landing-copy.ts"
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -28,7 +29,7 @@ function panel(name) {
 }
 
 const heights = { home: 212, standard: 212, layers: 430, edit: 395, all: 560, hover: 560 }
-for (const lang of ["ko", "en", "ja", "es", "pt-br"]) {
+for (const lang of Object.keys(languages)) {
   test(lang + " has full-size light and dark customer views, both quotas and four hover poses", () => {
     for (const theme of ["light", "dark"]) {
       const base = lang + "-" + theme + "-"

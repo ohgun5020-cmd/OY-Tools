@@ -1,18 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server"
-
-type LocaleCode = "ko" | "en" | "ja" | "es" | "pt-br"
+import { LOCALE_PATHS, LOCALES, type LocaleCode } from "./lib/locales"
 
 const LOCALE_COOKIE = "pigma-locale"
 const LEGACY_HOSTS = new Set(["oy-tools-production.up.railway.app"])
 const CANONICAL_HOST = "pigerplugin.com"
-const LOCALE_PATHS: Record<LocaleCode, string> = {
-  ko: "/",
-  en: "/en",
-  ja: "/ja",
-  es: "/es",
-  "pt-br": "/pt-br",
-}
-const SUPPORTED_LOCALES = Object.keys(LOCALE_PATHS) as LocaleCode[]
 const FIXED_LOCALE_PATHS: Record<string, LocaleCode> = {
   "/psd-export": "en",
   "/psd-converter": "ko",
@@ -30,10 +21,16 @@ export function middleware(request: NextRequest) {
   }
 
   const selectedLocale = normalizeLocale(request.nextUrl.searchParams.get("lang"))
+  const readOnly = request.method === "GET" || request.method === "HEAD"
+  if (readOnly && /^\/zh(?:-hans|-cn)?$/i.test(request.nextUrl.pathname) && request.nextUrl.pathname !== "/zh-cn") {
+    const locale = selectedLocale || "zh-cn"
+    return redirectWithLocale(request, locale, LOCALE_PATHS[locale], true)
+  }
   // Localized account links share the original sign-in, OAuth and dashboard routes.
-  const accountPath = /^\/(ko|en|ja|es|pt-br)\/(login|signup|dashboard)$/.exec(request.nextUrl.pathname)
-  if (accountPath && (request.method === "GET" || request.method === "HEAD")) {
-    return redirectWithLocale(request, selectedLocale || (accountPath[1] as LocaleCode), "/" + accountPath[2], true)
+  const accountPath = /^\/([^/]+)\/(login|signup|dashboard)$/.exec(request.nextUrl.pathname)
+  const accountLocale = accountPath && normalizeLocale(accountPath[1])
+  if (readOnly && accountPath && accountLocale) {
+    return redirectWithLocale(request, selectedLocale || accountLocale, "/" + accountPath[2], true)
   }
   if (selectedLocale) {
     const pathname = shouldUseLocaleHomePath(request.nextUrl.pathname)
@@ -114,7 +111,7 @@ function setLocaleCookie(response: NextResponse, locale: LocaleCode) {
 }
 
 function getLocaleFromPath(pathname: string): LocaleCode | null {
-  return SUPPORTED_LOCALES.find((locale) => LOCALE_PATHS[locale] === pathname) || null
+  return LOCALES.find((locale) => LOCALE_PATHS[locale] === pathname) || null
 }
 
 function shouldUseLocaleHomePath(pathname: string) {
@@ -133,7 +130,7 @@ function pickLocaleFromAcceptLanguage(header: string | null): LocaleCode {
       const quality = Number.parseFloat(qValue.replace("q=", ""))
       return { tag: tag.toLowerCase(), quality: Number.isFinite(quality) ? quality : 1 }
     })
-    .filter(({ tag }) => tag.length > 0)
+    .filter(({ tag, quality }) => tag.length > 0 && quality > 0)
     .sort((a, b) => b.quality - a.quality)
 
   for (const { tag } of preferredLanguages) {
@@ -162,6 +159,10 @@ function normalizeLocale(value: string | undefined | null): LocaleCode | null {
 
   if (locale === "es" || locale.startsWith("es-")) {
     return "es"
+  }
+
+  if (locale === "zh" || locale.startsWith("zh-")) {
+    return "zh-cn"
   }
 
   if (locale === "pt" || locale.startsWith("pt-")) {

@@ -3,20 +3,25 @@ import type { LocaleCode } from "@/lib/seo"
 export const SAMPLE_PSD = "/assets/piger/Loop_01.psd"
 
 const poster = {
+  "zh-cn": {
+    sample: "/assets/piger/loop-01-zh-cn.psd", nextTitle: "Flux",
+    frame: "海报", festival: "音乐节", city: "首尔", location: "韩国首尔", dates: "9月12–14日", story: "快拍",
+    layers: "图层", normal: "正常", opacity: "不透明度", names: ["Loop", "图片", "信息", "背景"],
+  },
   default: {
     sample: SAMPLE_PSD, nextTitle: "Live",
     frame: "Poster", festival: "SOUND FESTIVAL", city: "SEOUL", location: "SEOUL, KR", dates: "09.12—14", story: "Story",
-    layers: "Layers", opacity: "Opacity", names: ["Loop", "Sculpture", "Info", "Background"],
+    layers: "Layers", normal: "Normal", opacity: "Opacity", names: ["Loop", "Sculpture", "Info", "Background"],
   },
   "pt-br": {
     sample: "/assets/piger/loop-01-pt-br.psd", nextTitle: "Flux",
     frame: "Cartaz", festival: "FESTIVAL DE MÚSICA", city: "SEUL", location: "SEUL, COREIA", dates: "12–14 SET", story: "Destaque",
-    layers: "Camadas", opacity: "Opacidade", names: ["Loop", "Imagem", "Informações", "Fundo"],
+    layers: "Camadas", normal: "Normal", opacity: "Opacidade", names: ["Loop", "Imagem", "Informações", "Fundo"],
   },
 }
 
 export function posterCopy(locale: LocaleCode) {
-  return locale === "pt-br" ? poster[locale] : poster.default
+  return locale === "pt-br" || locale === "zh-cn" ? poster[locale] : poster.default
 }
 
 type FileGuide = {
@@ -128,6 +133,22 @@ export const fileGuide = {
       "Importe como composição, mantendo o tamanho das camadas. Anime o título e a escultura separadamente em Loop_01.",
       "Importe camadas individuais para editar cada uma como um clipe. Mescle todas para usar uma imagem única.",
       "Importe o PSD na página Fusion. Ajuste a posição e a escala das camadas para montar a composição.",
+    ],
+  },
+  "zh-cn": {
+    layers: "6 个文字图层",
+    keep: "哪些内容可以编辑？",
+    supported: [
+      ["文字", "开启“保留文本编辑功能”，即可直接修改支持的文字。若设备上缺少原字体，换行位置可能改变。"],
+      ["图片", "支持的图片可以保留为智能对象，也可以保存为位图。"],
+      ["组与效果", "保留支持的图层组和混合模式，复杂效果可能合并为图片。"],
+      ["隐藏图层", "导出时可以排除隐藏图层，或让它们在 PSD 中保持隐藏。"],
+    ],
+    apps: [
+      "展开 Loop_01 组，用文字工具修改 Loop。要更改日期，请打开“信息”组中的“日期”图层。",
+      "选择“合成 — 保持图层大小”导入。在 Loop_01 合成中，分别为标题和图形添加动画。",
+      "选择“各个图层”导入，可将选中的图层分别作为剪辑编辑。若只需一张图片，请合并所有图层。",
+      "在 Fusion 页面导入 PSD，分别调整各图层的位置和大小，完成合成。",
     ],
   },
 } satisfies Record<LocaleCode, FileGuide>

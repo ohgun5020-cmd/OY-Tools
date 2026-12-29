@@ -20,7 +20,7 @@ export default function PsdSample({ locale }: { locale: LocaleCode }) {
               <Download aria-hidden="true" /> {t.download}
               <span>{locale === "pt-br" ? "2,7 MB" : "2.7 MB"}</span>
             </a>
-            <small>1080 × 1350 px　·　{guide.layers}　·　Arial Bold</small>
+            <small>1080 × 1350 px　·　{guide.layers}　·　Arial Bold{locale === "zh-cn" && " / 微软雅黑"}</small>
           </div>
           <div className="pg-stack-art" aria-hidden="true">
             <div className="pg-plates">

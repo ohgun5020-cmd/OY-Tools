@@ -182,6 +182,26 @@ export const guides = {
       ],
     },
   },
+  "zh-cn": {
+    title: "导入文件",
+    sample: "效果示例",
+    toggle: "试试显示或隐藏图层",
+    color: "试试更换颜色",
+    prev: "上一个",
+    next: "下一个",
+    start: "在 Figma 中打开 PIGER。",
+    choose: "在“导入文件”中选择 {ext} 文件。",
+    cta: "在 Figma 中打开",
+    layers: ["文字", "图片", "背景"],
+    formats: {
+      PSD: ["逐层编辑", "将文字和图片分别导入不同图层。部分效果可能会转为位图。"],
+      AI: ["将插画导入为矢量图", "将以 PDF 兼容模式保存的 AI 文件的第一页转换为矢量图。部分效果可能会以位图形式导入。"],
+      EPS: ["复用标志和图形", "优先转换为矢量图。根据文件结构，也可能使用内嵌的预览图。"],
+      PDF: ["每页一张图", "每页的文字和图形会合并为一张图片，按页放入 Figma。"],
+      PPTX: ["按顺序导入幻灯片", "每张幻灯片会按演示顺序导入为图片。如需修改文字，请先编辑原文件，再重新导入。"],
+      SVG: ["直接编辑路径和颜色", "将 SVG 导入为 Figma 矢量图。你可以移动图标的锚点，也可以更改填充颜色。"],
+    },
+  },
 } satisfies Record<LocaleCode, object>
 export type Guide = typeof guides.ko
 export type FormatName = keyof Guide["formats"]

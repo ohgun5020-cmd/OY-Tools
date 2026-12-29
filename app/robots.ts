@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 
-import { SITE_URL } from "@/lib/seo"
+import { LOCALE_PATHS, SITE_URL } from "@/lib/seo"
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -9,10 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: [
           "/",
-          "/en",
-          "/ja",
-          "/es",
-          "/pt-br",
+          ...Object.values(LOCALE_PATHS).filter((path) => path !== "/"),
           "/pricing",
           "/psd-export",
           "/psd-converter",

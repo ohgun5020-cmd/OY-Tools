@@ -1,3 +1,4 @@
+import { languages } from "../app/_components/landing-copy.ts"
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -6,7 +7,7 @@ const media = (name) => readFileSync(new URL("../public/assets/piger/demo/" + na
 const duration = 40
 
 // These are the site exports from FFmpeg. Check their headers without a system FFmpeg dependency.
-for (const language of ["ko", "en", "ja", "es", "pt-br"]) {
+for (const language of Object.keys(languages)) {
   test(language + " has two seekable demo videos on the same timeline and timed subtitles", () => {
     for (const portrait of [false, true]) {
       const name = language + (portrait ? "-vertical" : "")
