@@ -1,0 +1,194 @@
+{
+  "terms": {
+    "title": "Terms of Service",
+    "intro": "These terms explain how you may use PIGER, our PSD to Figma-ready conversion and design workflow service.",
+    "sections": [
+      {
+        "heading": "Agreement to these terms",
+        "paras": [
+          "By creating an account, purchasing a plan, or using PIGER, you agree to these Terms of Service. If you do not agree, you must not use the service.",
+          "PIGER provides software tools for converting, organizing, reviewing, and preparing design-related files for editable design workflows."
+        ]
+      },
+      {
+        "heading": "Accounts and eligibility",
+        "paras": [
+          "You are responsible for keeping your account information accurate and for protecting your login credentials. You must notify us if you believe your account has been accessed without permission.",
+          "You may use PIGER only if you have the legal authority to enter into this agreement and comply with applicable laws."
+        ]
+      },
+      {
+        "heading": "Subscriptions and billing",
+        "paras": [
+          "Paid plans are billed according to the price and billing period shown at checkout. Prices are listed in USD unless otherwise stated. Taxes may be added where required.",
+          "Payments are processed by our payment provider, such as Paddle. We do not store full payment card details on our servers. Your subscription may renew automatically until you cancel it."
+        ]
+      },
+      {
+        "heading": "Acceptable use",
+        "paras": [
+          "You agree not to use PIGER to:"
+        ],
+        "bullets": [
+          "Violate any law, regulation, intellectual property right, privacy right, or contract.",
+          "Upload files that contain malware, harmful code, or content you do not have the right to use.",
+          "Attempt to disrupt, reverse engineer, overload, or gain unauthorized access to the service.",
+          "Use automated scraping, resale, or abuse patterns that harm the service or other users."
+        ]
+      },
+      {
+        "heading": "Your content",
+        "paras": [
+          "You keep ownership of files, designs, text, images, and other content you upload to PIGER. You grant us permission to process that content only as needed to provide, secure, troubleshoot, and improve the service.",
+          "You are responsible for ensuring that you have the rights and permissions needed to upload and process your content through PIGER."
+        ]
+      },
+      {
+        "heading": "Service changes and availability",
+        "paras": [
+          "We may change, suspend, or discontinue parts of the service as we improve PIGER. We try to keep the service available, but we do not guarantee uninterrupted or error-free operation."
+        ]
+      },
+      {
+        "heading": "Disclaimers and limitation of liability",
+        "paras": [
+          "PIGER is provided on an \"as is\" and \"as available\" basis. To the maximum extent permitted by law, we disclaim warranties of merchantability, fitness for a particular purpose, and non-infringement.",
+          "To the maximum extent permitted by law, PIGER will not be liable for indirect, incidental, special, consequential, or punitive damages, or for loss of profits, data, or business opportunities."
+        ]
+      },
+      {
+        "heading": "Contact",
+        "paras": [
+          "Questions about these terms can be sent to min.ai.labs@gmail.com."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "This policy explains what information PIGER collects, how we use it, and the choices you have.",
+    "sections": [
+      {
+        "heading": "Information we collect",
+        "paras": [
+          "We collect information you provide directly, including your name, email address, account details, and plan selection.",
+          "When you connect Figma for comment transfer, PIGER processes the OAuth authorization code, account ID and access token. The server keeps a pending connection in memory for up to four minutes. The plugin stores an encrypted connection on your device until you disconnect or the authorization expires. You can also revoke access in your Figma account settings.",
+          "The comment tool reads file geometry and comments directly from Figma. It posts the comments and replies you select under your connected account, with the original authors’ names in the text. PIGER’s connection server does not receive your files or comments. The plugin saves temporary pin locations and identifiers locally for up to one hour of use. It clears them after a successful paste or when you choose Clear, and discards expired data when you next open the tool.",
+          "If you upload files or design assets, we process those files to provide conversion, cleanup, review, and related design workflow features.",
+          "We also collect limited technical information such as device type, browser type, IP address, log data, session data, and usage events needed to operate and secure the service."
+        ]
+      },
+      {
+        "heading": "How we use information",
+        "paras": [
+          "We use information to:"
+        ],
+        "bullets": [
+          "Create and manage user accounts.",
+          "Provide file conversion, design review, and workflow features.",
+          "Process subscriptions, payments, invoices, and billing support.",
+          "Protect the service from fraud, abuse, unauthorized access, and security incidents.",
+          "Improve reliability, performance, and product quality.",
+          "Communicate with you about service updates, support, and account notices."
+        ]
+      },
+      {
+        "heading": "Payments",
+        "paras": [
+          "Payments are handled by our payment provider, such as Paddle. Payment providers may collect billing details, tax information, and payment method information according to their own privacy policies. We do not store full card numbers on our servers."
+        ]
+      },
+      {
+        "heading": "Cookies and similar technologies",
+        "paras": [
+          "We may use cookies or similar technologies to keep you signed in, remember preferences, measure product performance, and protect the service. You can control cookies through your browser settings, but some features may not work correctly without them."
+        ]
+      },
+      {
+        "heading": "Sharing information",
+        "paras": [
+          "We do not sell your personal information. We share information only with service providers who help us operate PIGER, such as hosting, authentication, analytics, customer support, and payment processing providers.",
+          "We may also disclose information if required by law, to enforce our terms, to protect users, or as part of a business transfer such as a merger, acquisition, or asset sale."
+        ]
+      },
+      {
+        "heading": "Data retention",
+        "paras": [
+          "We keep personal information for as long as needed to provide the service, comply with legal obligations, resolve disputes, enforce agreements, and maintain business records. Uploaded files may be deleted or retained according to the product workflow and operational needs."
+        ]
+      },
+      {
+        "heading": "Security",
+        "paras": [
+          "We use reasonable technical and organizational safeguards to protect information. No online service is completely secure, so we cannot guarantee absolute security."
+        ]
+      },
+      {
+        "heading": "Your rights",
+        "paras": [
+          "Depending on where you live, you may have rights to access, correct, delete, restrict, or export your personal information. You may also have the right to object to certain processing. To make a request, contact us at min.ai.labs@gmail.com."
+        ]
+      },
+      {
+        "heading": "Contact",
+        "paras": [
+          "Questions about this Privacy Policy can be sent to min.ai.labs@gmail.com."
+        ]
+      }
+    ]
+  },
+  "refund-policy": {
+    "title": "Refund Policy",
+    "intro": "This policy explains how refunds and cancellations work for PIGER subscriptions and digital services.",
+    "sections": [
+      {
+        "heading": "Subscription cancellations",
+        "paras": [
+          "You may cancel a paid subscription at any time. After cancellation, your paid access remains available until the end of the current billing period unless otherwise stated at checkout or by the payment provider."
+        ]
+      },
+      {
+        "heading": "Refund eligibility",
+        "paras": [
+          "Because PIGER is a digital SaaS product, completed billing periods are generally non-refundable once the service has been made available. We may consider refunds in the following cases:"
+        ],
+        "bullets": [
+          "A duplicate charge was made by mistake.",
+          "A technical issue prevented access to paid features and we could not resolve it in a reasonable time.",
+          "A first-time purchase refund is requested within 14 days and the account has not had substantial usage.",
+          "A renewal refund is requested within 7 days of renewal and the renewed period has not had substantial usage."
+        ]
+      },
+      {
+        "heading": "Non-refundable cases",
+        "paras": [
+          "Refunds are generally not available for:"
+        ],
+        "bullets": [
+          "Change of mind after substantial use of the service.",
+          "Failure to cancel before a renewal date.",
+          "Unused time remaining in a billing period after cancellation.",
+          "Accounts suspended or terminated for violating our Terms of Service."
+        ]
+      },
+      {
+        "heading": "How to request a refund",
+        "paras": [
+          "To request a refund, contact min.ai.labs@gmail.com with the email address used for purchase, the order or invoice number if available, and a short explanation of the issue. We may ask for additional details to verify the request."
+        ]
+      },
+      {
+        "heading": "Processing time",
+        "paras": [
+          "Approved refunds are returned to the original payment method through the payment provider. Processing times depend on the provider, card network, and bank, and may take several business days."
+        ]
+      },
+      {
+        "heading": "Contact",
+        "paras": [
+          "Questions about refunds or cancellations can be sent to min.ai.labs@gmail.com."
+        ]
+      }
+    ]
+  }
+}

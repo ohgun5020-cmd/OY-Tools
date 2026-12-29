@@ -28,7 +28,7 @@ export const HTML_LANG: Record<LocaleCode, string> = {
   "zh-cn": "zh-CN",
 }
 
-const OPEN_GRAPH_LOCALES: Record<LocaleCode, string> = {
+export const OPEN_GRAPH_LOCALES: Record<LocaleCode, string> = {
   ko: "ko_KR",
   en: "en_US",
   ja: "ja_JP",

@@ -14,6 +14,7 @@ import {
   type LocaleCode,
 } from "@/lib/seo"
 
+import { matchPolicyPath } from "@/lib/policy-paths"
 import "./globals.css"
 
 export const metadata: Metadata = buildPigmaMetadata("ko", { includeAlternates: false })
@@ -21,7 +22,8 @@ export const metadata: Metadata = buildPigmaMetadata("ko", { includeAlternates: 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const requestHeaders = await headers()
   const locale = getLayoutLocale(requestHeaders.get("x-pigma-locale"))
-  const isKoreanHome = locale === "ko" && requestHeaders.get("x-pigma-route-path") === "/"
+  const path = requestHeaders.get("x-pigma-route-path") || ""
+  const isKoreanHome = locale === "ko" && path === "/"
 
   return (
     <html lang={HTML_LANG[locale]}>
@@ -43,11 +45,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             ))}
           </>
         ) : null}
-        <script
-          id="pigma-structured-data"
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: stringifyJsonLd(buildPigmaStructuredData(locale)) }}
-        />
+        {!matchPolicyPath(path) && (
+          <script
+            id="pigma-structured-data"
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: stringifyJsonLd(buildPigmaStructuredData(locale)) }}
+          />
+        )}
       </head>
       <body>
         <Script src="https://www.googletagmanager.com/gtag/js?id=AW-18249310477" strategy="afterInteractive" />

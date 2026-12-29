@@ -1,0 +1,194 @@
+{
+  "terms": {
+    "title": "Termos de Uso",
+    "intro": "Estes termos explicam como usar o PIGER, nosso serviço de conversão de arquivos PSD para um formato compatível com o Figma e de apoio aos fluxos de trabalho de design.",
+    "sections": [
+      {
+        "heading": "Aceitação dos termos",
+        "paras": [
+          "Ao criar uma conta, adquirir um plano ou usar o PIGER, você concorda com estes Termos de Uso. Se não concordar, não use o serviço.",
+          "O PIGER oferece ferramentas de software para converter, organizar, revisar e preparar arquivos de design para edição."
+        ]
+      },
+      {
+        "heading": "Contas e requisitos de uso",
+        "paras": [
+          "Você é responsável por manter os dados da sua conta corretos e proteger suas credenciais de acesso. Se suspeitar que alguém acessou sua conta sem autorização, você deverá nos avisar.",
+          "Para usar o PIGER, você precisa ter capacidade legal para celebrar este contrato e respeitar a legislação aplicável."
+        ]
+      },
+      {
+        "heading": "Assinaturas e cobranças",
+        "paras": [
+          "Os planos pagos são cobrados de acordo com o preço e o período de cobrança informados na finalização da compra. Salvo indicação em contrário, os preços são apresentados em dólares americanos (USD). Poderão ser acrescentados impostos quando exigidos.",
+          "Os pagamentos são processados por um prestador de serviços de pagamento, como a Paddle. Não armazenamos os dados completos do seu cartão em nossos servidores. Sua assinatura poderá ser renovada automaticamente até que você a cancele."
+        ]
+      },
+      {
+        "heading": "Uso aceitável",
+        "paras": [
+          "Você concorda em não usar o PIGER para as seguintes finalidades."
+        ],
+        "bullets": [
+          "Violar leis, regulamentos, direitos de propriedade intelectual, direitos de privacidade ou contratos.",
+          "Enviar arquivos que contenham programas maliciosos, códigos nocivos ou conteúdo que você não tenha o direito de usar.",
+          "Tentar interromper o serviço, fazer engenharia reversa, sobrecarregá-lo ou acessá-lo sem autorização.",
+          "Recorrer à coleta automatizada de dados, à revenda ou a outras práticas abusivas que prejudiquem o serviço ou outros usuários."
+        ]
+      },
+      {
+        "heading": "Seu conteúdo",
+        "paras": [
+          "Você mantém a propriedade dos arquivos, designs, textos, imagens e demais conteúdos que envia ao PIGER. Você nos autoriza a processar esse conteúdo apenas na medida necessária para prestar o serviço, garantir sua segurança, solucionar problemas e aprimorá-lo.",
+          "Você é responsável por garantir que tem os direitos e as permissões necessários para enviar e processar seu conteúdo pelo PIGER."
+        ]
+      },
+      {
+        "heading": "Alterações e disponibilidade do serviço",
+        "paras": [
+          "À medida que aprimoramos o PIGER, podemos alterar, suspender ou descontinuar partes do serviço. Buscamos manter o serviço disponível, mas não garantimos que ele funcione sem interrupções ou erros."
+        ]
+      },
+      {
+        "heading": "Isenção de garantias e limitação de responsabilidade",
+        "paras": [
+          "O PIGER é fornecido no estado em que se encontra e conforme a disponibilidade. Na máxima extensão permitida por lei, não oferecemos garantias de comercialização, adequação a uma finalidade específica ou não violação de direitos de terceiros.",
+          "Na máxima extensão permitida por lei, o PIGER não se responsabiliza por danos indiretos, incidentais, especiais, consequenciais ou punitivos, nem pela perda de lucros, dados ou oportunidades de negócios."
+        ]
+      },
+      {
+        "heading": "Contato",
+        "paras": [
+          "Se tiver dúvidas sobre estes termos, escreva para min.ai.labs@gmail.com."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Política de Privacidade",
+    "intro": "Esta política explica quais informações o PIGER coleta, como as usamos e quais são as suas opções.",
+    "sections": [
+      {
+        "heading": "Informações que coletamos",
+        "paras": [
+          "Coletamos as informações que você fornece diretamente, como nome, e-mail, dados da conta e plano escolhido.",
+          "Quando você conecta o Figma para transferir comentários, o PIGER processa o código de autorização OAuth, o ID da conta e o token de acesso. O servidor mantém a conexão pendente na memória por até 4 minutos. O plugin armazena os dados de conexão criptografados no seu dispositivo até que você se desconecte ou a autorização expire. Você também pode revogar o acesso nas configurações da sua conta do Figma.",
+          "A ferramenta de comentários lê os dados geométricos do arquivo e os comentários diretamente do Figma. Ela publica os comentários e as respostas que você selecionar pela conta conectada e inclui no texto os nomes dos autores originais. O servidor de conexão do PIGER não recebe seus arquivos nem seus comentários. O plugin salva localmente as posições e os identificadores dos marcadores temporários por até 1 hora de uso. Ele apaga essas informações quando a colagem é concluída com sucesso ou quando você seleciona “Limpar”. Os dados expirados são descartados na próxima vez que você abre a ferramenta.",
+          "Se você enviar arquivos ou recursos de design, nós os processaremos para oferecer funções de conversão, limpeza, revisão e outras tarefas relacionadas ao fluxo de trabalho de design.",
+          "Também coletamos um conjunto limitado de informações técnicas necessárias para operar e proteger o serviço, como tipo de dispositivo e de navegador, endereço IP, registros de atividade, dados de sessão e eventos de uso."
+        ]
+      },
+      {
+        "heading": "Como usamos as informações",
+        "paras": [
+          "Usamos as informações para as seguintes finalidades."
+        ],
+        "bullets": [
+          "Criar e gerenciar contas de usuários.",
+          "Oferecer recursos de conversão de arquivos, revisão de designs e fluxo de trabalho.",
+          "Gerenciar assinaturas, pagamentos, faturas e solicitações de suporte sobre cobranças.",
+          "Proteger o serviço contra fraudes, uso indevido, acessos não autorizados e incidentes de segurança.",
+          "Melhorar a confiabilidade, o desempenho e a qualidade do produto.",
+          "Entrar em contato com você sobre atualizações do serviço, suporte e avisos da conta."
+        ]
+      },
+      {
+        "heading": "Pagamentos",
+        "paras": [
+          "Os pagamentos são gerenciados por um prestador de serviços de pagamento, como a Paddle. Esses prestadores podem coletar dados de cobrança, informações fiscais e dados da forma de pagamento de acordo com suas próprias políticas de privacidade. Não armazenamos números completos de cartões em nossos servidores."
+        ]
+      },
+      {
+        "heading": "Cookies e tecnologias semelhantes",
+        "paras": [
+          "Podemos usar cookies ou tecnologias semelhantes para manter sua sessão ativa, lembrar suas preferências, medir o desempenho do produto e proteger o serviço. Você pode gerenciar os cookies nas configurações do navegador, mas alguns recursos podem não funcionar corretamente sem eles."
+        ]
+      },
+      {
+        "heading": "Compartilhamento de informações",
+        "paras": [
+          "Não vendemos seus dados pessoais. Só compartilhamos informações com prestadores de serviços que nos ajudam a operar o PIGER, como os de hospedagem, autenticação, análise, atendimento ao cliente e processamento de pagamentos.",
+          "Também podemos divulgar informações quando exigido por lei, para fazer cumprir nossos termos, para proteger os usuários ou como parte de uma transferência de negócios, como fusão, aquisição ou venda de ativos."
+        ]
+      },
+      {
+        "heading": "Retenção de dados",
+        "paras": [
+          "Mantemos os dados pessoais pelo tempo necessário para prestar o serviço, cumprir obrigações legais, resolver disputas, fazer cumprir acordos e manter registros comerciais. Os arquivos enviados podem ser excluídos ou mantidos conforme o fluxo de trabalho do produto e as necessidades operacionais."
+        ]
+      },
+      {
+        "heading": "Segurança",
+        "paras": [
+          "Adotamos medidas técnicas e organizacionais razoáveis para proteger as informações. Nenhum serviço on-line é totalmente seguro, por isso não podemos garantir segurança absoluta."
+        ]
+      },
+      {
+        "heading": "Seus direitos",
+        "paras": [
+          "Dependendo de onde você mora, você pode ter o direito de acessar, corrigir, excluir ou exportar seus dados pessoais ou limitar o tratamento deles. Você também pode ter o direito de se opor a determinadas formas de tratamento. Para fazer uma solicitação, escreva para min.ai.labs@gmail.com."
+        ]
+      },
+      {
+        "heading": "Contato",
+        "paras": [
+          "Se tiver dúvidas sobre esta Política de Privacidade, escreva para min.ai.labs@gmail.com."
+        ]
+      }
+    ]
+  },
+  "refund-policy": {
+    "title": "Política de Reembolso",
+    "intro": "Esta política explica como funcionam os reembolsos e cancelamentos de assinaturas e serviços digitais do PIGER.",
+    "sections": [
+      {
+        "heading": "Cancelamento de assinaturas",
+        "paras": [
+          "Você pode cancelar uma assinatura paga a qualquer momento. Após o cancelamento, o acesso aos recursos pagos continua disponível até o fim do período de cobrança atual, salvo indicação em contrário na finalização da compra ou pelo prestador de serviços de pagamento."
+        ]
+      },
+      {
+        "heading": "Quando podemos considerar um reembolso",
+        "paras": [
+          "O PIGER é um produto digital de software como serviço (SaaS). Depois que o serviço é disponibilizado, os períodos de cobrança já encerrados geralmente não são reembolsáveis. Podemos considerar um reembolso nos seguintes casos."
+        ],
+        "bullets": [
+          "Houve uma cobrança em duplicidade por engano.",
+          "Um problema técnico impediu o acesso aos recursos pagos e não conseguimos resolvê-lo em um prazo razoável.",
+          "O reembolso da primeira compra é solicitado em até 14 dias após a compra e não houve uso significativo da conta.",
+          "O reembolso de uma renovação é solicitado em até 7 dias após a renovação e não houve uso significativo do serviço no período renovado."
+        ]
+      },
+      {
+        "heading": "Casos não reembolsáveis",
+        "paras": [
+          "Em geral, não concedemos reembolsos nas seguintes situações."
+        ],
+        "bullets": [
+          "Mudança de ideia após uso significativo do serviço.",
+          "Falta de cancelamento antes da data de renovação.",
+          "Tempo não utilizado que resta no período de cobrança após o cancelamento.",
+          "Suspensão ou encerramento da conta por violação dos nossos Termos de Uso."
+        ]
+      },
+      {
+        "heading": "Como solicitar um reembolso",
+        "paras": [
+          "Para solicitar um reembolso, escreva para min.ai.labs@gmail.com e informe o e-mail usado na compra, o número do pedido ou da fatura, se disponível, e uma breve descrição do problema. Podemos pedir mais detalhes para verificar a solicitação."
+        ]
+      },
+      {
+        "heading": "Prazo de processamento",
+        "paras": [
+          "Os reembolsos aprovados são feitos pelo prestador de serviços de pagamento na forma de pagamento original. O prazo depende do prestador, da bandeira do cartão e do banco e pode ser de vários dias úteis."
+        ]
+      },
+      {
+        "heading": "Contato",
+        "paras": [
+          "Se tiver dúvidas sobre reembolsos ou cancelamentos, escreva para min.ai.labs@gmail.com."
+        ]
+      }
+    ]
+  }
+}

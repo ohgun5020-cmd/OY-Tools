@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { matchPolicyPath, policyPath } from "./lib/policy-paths"
 import { LOCALE_PATHS, LOCALES, type LocaleCode } from "./lib/locales"
 
 const LOCALE_COOKIE = "pigma-locale"
@@ -22,6 +23,21 @@ export function middleware(request: NextRequest) {
 
   const selectedLocale = normalizeLocale(request.nextUrl.searchParams.get("lang"))
   const readOnly = request.method === "GET" || request.method === "HEAD"
+  // The original unprefixed URLs stay usable in plugin, email and checkout links.
+  // A localized link takes precedence over both the browser and a previous language choice.
+  const policy = readOnly && matchPolicyPath(request.nextUrl.pathname)
+  if (policy) {
+    const prefix = normalizeLocale(policy.prefix)
+    const locale = selectedLocale || prefix
+    if (locale && (!policy.prefix || prefix)) {
+      const pathname = policyPath(locale, policy.slug)
+      if (selectedLocale || pathname !== request.nextUrl.pathname) {
+        return redirectWithLocale(request, locale, pathname, true)
+      }
+      return nextWithLocale(request, locale)
+    }
+  }
+
   if (readOnly && /^\/zh(?:-hans|-cn)?$/i.test(request.nextUrl.pathname) && request.nextUrl.pathname !== "/zh-cn") {
     const locale = selectedLocale || "zh-cn"
     return redirectWithLocale(request, locale, LOCALE_PATHS[locale], true)

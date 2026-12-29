@@ -1,4 +1,7 @@
 import type { MetadataRoute } from "next"
+import { LOCALES } from "@/lib/locales"
+import { POLICY_SLUGS, policyPath } from "@/lib/policy-paths"
+import { policyAlternates } from "@/lib/policy-seo"
 
 import { ABSOLUTE_LANGUAGE_ALTERNATES, LOCALE_PATHS, absoluteUrl } from "@/lib/seo"
 
@@ -32,23 +35,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.95,
     },
-    {
-      url: absoluteUrl("/terms"),
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: absoluteUrl("/privacy"),
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: absoluteUrl("/refund-policy"),
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
+    ...POLICY_SLUGS.flatMap((slug) =>
+      LOCALES.map((locale) => ({
+        url: absoluteUrl(policyPath(locale, slug)),
+        lastModified: new Date("2026-12-29T00:00:00.000Z"),
+        changeFrequency: "yearly" as const,
+        priority: 0.3,
+        alternates: { languages: policyAlternates(slug) },
+      })),
+    ),
   ]
 }

@@ -5,6 +5,8 @@ import { ArrowUpRight, Check, ChevronDown, Globe, Menu, X } from "lucide-react"
 import { LOCALE_PATHS, type LocaleCode } from "@/lib/seo"
 import { languages, type LandingCopy } from "./landing-copy"
 import Modal from "./Modal"
+import { policyPath } from "@/lib/policy-paths"
+import { guideLabels, independence } from "./policies/labels"
 
 type Props = {
   locale: LocaleCode
@@ -126,8 +128,7 @@ export default function SiteFrame({
   children,
 }: Props & { pricingOnly: boolean; children: ReactNode }) {
   const home = pricingOnly ? LOCALE_PATHS[locale] : ""
-  const portuguese = locale === "pt-br"
-  const chinese = locale === "zh-cn"
+  const [exportLabel, converterLabel] = guideLabels[locale]
   return (
     <main className="piger-site" id="top" lang={locale}>
       <Header locale={locale} t={t} user={user} home={home} />
@@ -137,26 +138,20 @@ export default function SiteFrame({
           <Wordmark />
         </a>
         <nav>
-          <a href="/terms">{t.terms}</a>
-          <a href="/privacy">{t.privacy}</a>
-          <a href="/refund-policy">{t.refund}</a>
+          <a href={policyPath(locale, "terms")}>{t.terms}</a>
+          <a href={policyPath(locale, "privacy")}>{t.privacy}</a>
+          <a href={policyPath(locale, "refund-policy")}>{t.refund}</a>
           <a href="mailto:min.ai.labs@gmail.com">{t.contact}</a>
         </nav>
         <div>
-          <a href="/psd-export" hrefLang="en">{chinese ? "导出 PSD（英文）" : portuguese ? "Exportar PSD (inglês)" : "PSD Export"}</a>
-          <a href="/psd-converter" hrefLang="ko">{chinese ? "转换 PSD（韩文）" : portuguese ? "Converter PSD (coreano)" : "PSD 변환"}</a>
+          <a href="/psd-export" hrefLang="en">{exportLabel}</a>
+          <a href="/psd-converter" hrefLang="ko">{converterLabel}</a>
           <a href={home + "#product"}>{t.product}</a>
           {!user && <a href="/signup">{t.signup}</a>}
           <a href="mailto:min.ai.labs@gmail.com">min.ai.labs@gmail.com</a>
         </div>
         <small>© PIGER</small>
-        <p lang={chinese ? "zh-CN" : portuguese ? "pt-BR" : "en"}>
-          {chinese
-            ? "PIGER 是独立产品，与 Figma、Adobe 及其关联公司无隶属关系，也未获其背书或赞助。"
-            : portuguese
-            ? "O PIGER é um produto independente, sem vínculo, apoio ou patrocínio da Figma, da Adobe ou de empresas relacionadas."
-            : "PIGER is an independent product and is not affiliated with, endorsed by, or sponsored by Figma, Adobe, or any related companies."}
-        </p>
+        <p>{independence[locale]}</p>
       </footer>
     </main>
   )
