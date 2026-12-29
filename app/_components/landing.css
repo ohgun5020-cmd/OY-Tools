@@ -1,5 +1,6 @@
 @import "./conversion.css";
 @import "./pricing.css";
+@import "./plugin-preview.css";
 html:has(.pg-nav) {
   --pg-nav-height: clamp(72px, 5.97vw, 103px);
   scroll-padding-top: var(--pg-nav-height);
@@ -41,7 +42,7 @@ html:has(.pg-nav) {
 .piger-site :where(button) {
   letter-spacing: inherit;
 }
-body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog, .pg-film)) {
+body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog, .pg-film, .pg-gallery)) {
   overflow: hidden;
 }
 .pg-brand {
@@ -445,60 +446,6 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog, .pg-film)) {
   font-weight: 600;
   line-height: 1.14;
   margin-top: calc(18 * var(--unit));
-}
-.pg-feature-content {
-  display: grid;
-  grid-template-columns: 41.25% 1fr;
-  gap: 6.35%;
-  align-items: center;
-  margin-top: calc(27 * var(--unit));
-}
-.pg-chip-art {
-  position: relative;
-  aspect-ratio: 546/312;
-  overflow: hidden;
-  background: #c0b2ff;
-  border-radius: 14px;
-}
-.pg-chip-art > img {
-  position: absolute;
-  width: 70%;
-  left: 19.2%;
-  top: -14.75%;
-  transition: transform 0.7s;
-}
-.pg-chip-art:hover > img {
-  transform: rotate(12deg) scale(1.07);
-}
-.pg-chip-art button {
-  display: flex;
-  position: absolute;
-  align-items: center;
-  left: 53.8%;
-  top: 40.4%;
-  height: 20%;
-  background: var(--ink);
-  border-radius: 60px;
-  font-size: calc(21 * var(--unit));
-  font-weight: 600;
-  gap: 0.8em;
-  padding: 0 1.18em;
-  letter-spacing: 0;
-}
-.pg-chip-art svg:first-child {
-  position: absolute;
-  top: -48%;
-  left: -12%;
-  width: 1.9em;
-}
-.pg-chip-art i {
-  width: 1.33em;
-  height: 1.33em;
-  border-radius: 50%;
-  background: var(--lime);
-}
-.pg-chip-art svg:last-child {
-  width: 1em;
 }
 .pg-tool-list {
   border-bottom: 1px solid var(--border);
@@ -921,23 +868,6 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog, .pg-film)) {
   .pg-features:is(:lang(es), :lang(pt)) h2 {
     font-size: min(7.1vw, 46px);
   }
-  .pg-feature-content {
-    display: block;
-    margin-top: 28px;
-  }
-  .pg-chip-art {
-    border-radius: 8px;
-  }
-  .pg-chip-art button {
-    font-size: clamp(12px, 4vw, 22px);
-    height: 23.7%;
-    left: 48.5%;
-    top: 41.75%;
-    gap: 0.65em;
-  }
-  .pg-tool-list {
-    margin-top: 24px;
-  }
   .pg-tool-list button {
     font-size: 19px;
     min-height: 77px;
@@ -1000,10 +930,6 @@ body:has(dialog[open]:is(.pg-menu, .pg-overview, .fi-dialog, .pg-film)) {
   .pg-demo {
     border-radius: 12px;
     margin-bottom: 42px;
-  }
-  .pg-chip-art {
-    max-width: 550px;
-    margin: auto;
   }
 }
 @keyframes pg-spring {

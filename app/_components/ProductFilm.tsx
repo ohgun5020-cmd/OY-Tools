@@ -56,7 +56,7 @@ const copy = {
     play: "Reproduzir vídeo",
     retry: "Toque para tentar de novo",
     loading: "Carregando vídeo",
-    note: "Demonstração animada.",
+    note: "Demonstração animada. Interface do plugin em inglês.",
     fallback: "Abrir MP4",
   },
 } satisfies Record<LocaleCode, object>
@@ -82,7 +82,7 @@ export default function ProductFilm({ locale, t }: Props) {
   const request = useRef(0)
   const l = copy[locale]
   const stem = film ? base + film.voice + (film.portrait ? "-vertical" : "") : ""
-  const src = stem + ".mp4?v=2"
+  const src = stem + ".mp4?v=3"
   const isOpen = film !== null
 
   // Only an actual 'playing' event dismisses the recovery UI. Old requests

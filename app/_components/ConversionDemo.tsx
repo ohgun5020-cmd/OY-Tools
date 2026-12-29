@@ -16,6 +16,8 @@ import {
   Type,
 } from "lucide-react"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
+import type { LocaleCode } from "@/lib/seo"
+import { ExportPreview } from "./PluginPreview"
 import type { LandingCopy } from "./landing-copy"
 
 export function AppLogo({ ps = false }: { ps?: boolean }) {
@@ -34,7 +36,7 @@ export function AppLogo({ ps = false }: { ps?: boolean }) {
 const layerNames = ["Loop", "Sculpture", "Info", "Background"]
 const zoomSteps = [50, 65, 75, 86, 100, 115, 130]
 
-export default function ConversionDemo({ t }: { t: LandingCopy }) {
+export default function ConversionDemo({ t, locale, beta }: { t: LandingCopy; locale: LocaleCode; beta: boolean }) {
   const [ps, setPs] = useState(false)
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState("Loop")
@@ -101,6 +103,7 @@ export default function ConversionDemo({ t }: { t: LandingCopy }) {
         <AppLogo ps={ps} />
         Loop_01.{ps ? "psd" : "fig"}
         {ps && <span>{t.example}</span>}
+        {!ps && locale === "pt-br" && <span lang="pt-BR">UI em inglês</span>}
       </div>
       <div className="pg-zoom">
         <button disabled={!zoom} aria-label={t.zoomOut} onClick={() => setZoom(zoom - 1)}>
@@ -226,6 +229,7 @@ export default function ConversionDemo({ t }: { t: LandingCopy }) {
           PIGER
         </span>
       </div>
+      {!ps && <ExportPreview locale={locale} beta={beta} action={action} convert={toggle} />}
       <div className="pg-layers" aria-hidden={!ps} inert={!ps}>
         <div>
           Layers <Menu />

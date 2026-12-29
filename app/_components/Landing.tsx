@@ -1,12 +1,13 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { ArrowUpRight, Copy, Image as ImageIcon, Layers, SpellCheck } from "lucide-react"
+import { ArrowUpRight, Image as ImageIcon, Layers, SpellCheck } from "lucide-react"
 import { FIGMA_PLUGIN_URL } from "@/lib/links"
 import type { LocaleCode } from "@/lib/seo"
 import type { LandingCopy } from "./landing-copy"
 import type content from "./feature-catalog.json"
 import ConversionDemo, { AppLogo } from "./ConversionDemo"
+import { ToolPreview } from "./PluginPreview"
 import BrandArrow from "./BrandArrow"
 import FormatGuide from "./FormatGuide"
 import ProductFilm from "./ProductFilm"
@@ -24,9 +25,8 @@ type Props = {
   pricing: ReactNode
 }
 
-function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
+function Features({ t, catalog, locale, beta }: Pick<Props, "t" | "catalog" | "locale" | "beta">) {
   const [which, setWhich] = useState<number | null>(null)
-  const [color, setColor] = useState("#BBFF40")
   const tools = [
     { icon: Layers, title: t.layers, info: t.layersInfo, groups: ["layers", "align", "share"] },
     { icon: SpellCheck, title: t.text, info: t.textInfo, groups: ["audit", "text"] },
@@ -38,29 +38,7 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
       <section id="features" className="pg-features pg-container">
         <p className="pg-index">02　/　{t.features}</p>
         <h2>{t.tools}</h2>
-        <div className="pg-feature-content">
-          <div className="pg-chip-art">
-            <img src="/assets/piger/coil.webp" loading="lazy" alt="" width="800" height="800" />
-            <button
-              aria-label={t.copy}
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText("#BBFF40")
-                  setColor(t.copied)
-                  window.setTimeout(() => setColor("#BBFF40"), 1800)
-                } catch {
-                  window.prompt(t.copy, "#BBFF40")
-                }
-              }}
-            >
-              <svg viewBox="0 0 32 32" aria-hidden="true">
-                <path d="M2 2L29 21L16 22L8 30Z" fill="#10110f" stroke="white" strokeWidth="2" />
-              </svg>
-              <i />
-              <span aria-live="polite">{color}</span>
-              <Copy />
-            </button>
-          </div>
+        <ToolPreview locale={locale} beta={beta} t={t}>
           <div className="pg-tool-list">
             {tools.map(({ icon: Icon, title, info }, i) => (
               <button key={title} onClick={() => setWhich(i)} aria-haspopup="dialog">
@@ -71,7 +49,7 @@ function Features({ t, catalog }: Pick<Props, "t" | "catalog">) {
               </button>
             ))}
           </div>
-        </div>
+        </ToolPreview>
       </section>
       {which !== null && (
         <Modal
@@ -125,11 +103,11 @@ export default function Landing({ locale, t, catalog, beta, guide, sample, prici
           </div>
           <small>{beta ? t.beta : t.quota}</small>
         </div>
-        <ConversionDemo t={t} />
+        <ConversionDemo t={t} locale={locale} beta={beta} />
       </div>
       <FormatGuide t={t} guide={guide} catalog={catalog} />
       {sample}
-      <Features t={t} catalog={catalog} />
+      <Features t={t} catalog={catalog} locale={locale} beta={beta} />
       {pricing}
       <section className="pg-container pg-pogae" id="pogae" aria-labelledby="pogae-title">
         <div>
