@@ -8,6 +8,10 @@ import type { LandingCopy } from "./landing-copy"
 import type catalog from "./feature-catalog.json"
 import Modal from "./Modal"
 import { AppLogo } from "./ConversionDemo"
+import { posterCopy } from "./handoff-copy"
+import type { LocaleCode } from "@/lib/seo"
+
+type Poster = ReturnType<typeof posterCopy>
 
 const formats: FormatName[] = ["PSD", "AI", "EPS", "PDF", "PPTX", "SVG"]
 const examples = { PSD: "Loop", AI: "Orbit", EPS: "Spin", PDF: "Edition", PPTX: "Series", SVG: "Spark" }
@@ -18,7 +22,7 @@ const posters = [
   { name: "Coil", bg: "#bdafff", asset: "coil" },
 ]
 
-function LayerExample({ guide: g }: { guide: Guide }) {
+function LayerExample({ guide: g, art }: { guide: Guide; art: Poster }) {
   const [layers, setLayers] = useState([true, true, true])
   return (
     <>
@@ -33,7 +37,7 @@ function LayerExample({ guide: g }: { guide: Guide }) {
               Loop<sup>®</sup>
             </strong>
             <small>
-              SEOUL, KR <span>09.12—14</span>
+              {art.location} <span>{art.dates}</span>
             </small>
           </>
         )}
@@ -123,7 +127,7 @@ function VectorExample({ format, guide: g }: { format: "SVG" | "AI" | "EPS"; gui
   )
 }
 
-function PageExample({ slides, guide: g }: { slides: boolean; guide: Guide }) {
+function PageExample({ slides, guide: g, art }: { slides: boolean; guide: Guide; art: Poster }) {
   const [index, setIndex] = useState(0)
   const p = posters[index]
   return (
@@ -140,7 +144,7 @@ function PageExample({ slides, guide: g }: { slides: boolean; guide: Guide }) {
         <strong>{p.name}</strong>
         <img src={"/assets/piger/" + p.asset + ".webp"} alt="" />
         <small>
-          SEOUL, KR <span>09.12—14</span>
+          {art.location} <span>{art.dates}</span>
         </small>
       </div>
       <div className="fi-controls fi-pages">
@@ -156,8 +160,9 @@ function PageExample({ slides, guide: g }: { slides: boolean; guide: Guide }) {
   )
 }
 
-type Props = { t: LandingCopy; guide: Guide; catalog: typeof catalog.ko }
-export default function FormatGuide({ t, guide: g, catalog }: Props) {
+type Props = { locale: LocaleCode; t: LandingCopy; guide: Guide; catalog: typeof catalog.ko }
+export default function FormatGuide({ locale, t, guide: g, catalog }: Props) {
+  const art = posterCopy(locale)
   const [active, select] = useState<FormatName | null>(null)
   const close = () => select(null)
   return (
@@ -216,9 +221,9 @@ export default function FormatGuide({ t, guide: g, catalog }: Props) {
               </div>
               <div className="fi-stage">
                 {active === "PSD" ? (
-                  <LayerExample guide={g} />
+                  <LayerExample guide={g} art={art} />
                 ) : active === "PDF" || active === "PPTX" ? (
-                  <PageExample slides={active === "PPTX"} guide={g} />
+                  <PageExample slides={active === "PPTX"} guide={g} art={art} />
                 ) : (
                   <VectorExample format={active} guide={g} />
                 )}

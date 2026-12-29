@@ -2,6 +2,23 @@ import type { LocaleCode } from "@/lib/seo"
 
 export const SAMPLE_PSD = "/assets/piger/Loop_01.psd"
 
+const poster = {
+  default: {
+    sample: SAMPLE_PSD, nextTitle: "Live",
+    frame: "Poster", festival: "SOUND FESTIVAL", city: "SEOUL", location: "SEOUL, KR", dates: "09.12—14", story: "Story",
+    layers: "Layers", opacity: "Opacity", names: ["Loop", "Sculpture", "Info", "Background"],
+  },
+  "pt-br": {
+    sample: "/assets/piger/loop-01-pt-br.psd", nextTitle: "Flux",
+    frame: "Cartaz", festival: "FESTIVAL DE MÚSICA", city: "SEUL", location: "SEUL, COREIA", dates: "12–14 SET", story: "Destaque",
+    layers: "Camadas", opacity: "Opacidade", names: ["Loop", "Imagem", "Informações", "Fundo"],
+  },
+}
+
+export function posterCopy(locale: LocaleCode) {
+  return locale === "pt-br" ? poster[locale] : poster.default
+}
+
 type FileGuide = {
   layers: string
   keep: string

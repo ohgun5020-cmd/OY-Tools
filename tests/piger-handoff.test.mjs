@@ -7,8 +7,8 @@ const catalog = JSON.parse(read("app/_components/feature-catalog.json"))
 
 // Confirm that the sample is layered and still matches what the download offers.
 // Only walk the length-delimited layer records, never search compressed image data.
-test("Loop_01 is a 1080 × 1350 PSD with six editable type layers", () => {
-  const file = read("public/assets/piger/Loop_01.psd")
+function verifySample(filename, dateLayer) {
+  const file = read("public/assets/piger/" + filename)
   assert.equal(file.toString("ascii", 0, 4), "8BPS")
   assert.equal(file.readUInt16BE(4), 1)
   assert.equal(file.readUInt32BE(14), 1350)
@@ -44,7 +44,17 @@ test("Loop_01 is a 1080 × 1350 PSD with six editable type layers", () => {
     pos = next
   }
   assert.equal(editable.length, 6)
-  assert.ok(editable.includes("Loop") && editable.includes("Date"), editable.join(", "))
+  assert.ok(editable.includes("Loop") && editable.includes(dateLayer), editable.join(", "))
+  return editable
+}
+
+test("Loop_01 is a 1080 × 1350 PSD with six editable type layers", () => {
+  verifySample("Loop_01.psd", "Date")
+})
+
+test("the Brazilian sample preserves all editable labels, including location and date", () => {
+  const editable = verifySample("loop-01-pt-br.psd", "Data")
+  for (const label of ["Evento", "Cidade", "Marca"]) assert.ok(editable.includes(label))
 })
 
 test("each language offers the same public examples and plans", () => {

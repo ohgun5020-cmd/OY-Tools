@@ -20,14 +20,13 @@ const heights = { home: 212, layers: 430, edit: 395, all: 560, hover: 560 }
 // example quota tied to the site's existing beta flag, never to the visitor.
 function Capture({ locale, beta, screen, theme, eager }: Shot & { eager?: boolean }) {
   const labels = previewCopy[locale]
-  const lang = locale === "pt-br" ? "en" : locale
   const name = screen === "home" && !beta ? "standard" : screen
-  const src = `/assets/piger/panel/${lang}-${theme}-${name}`
+  const src = `/assets/piger/panel/${locale}-${theme}-${name}`
   const image = (
     <img
       className="pg-capture"
       src={src + ".webp"}
-      alt={`PIGER · ${labels[screen]} · ${labels[theme]}${labels.note ? " · " + labels.note : ""}`}
+      alt={`PIGER · ${labels[screen]} · ${labels[theme]}`}
       width={270}
       height={heights[screen]}
       loading={eager ? "eager" : "lazy"}
@@ -82,7 +81,6 @@ function Gallery({ locale, beta, screen: initial, theme: first, close }: Shot & 
           <div aria-live="polite">
             <span>{at + 1} / {screens.length}</span>
             <strong>{labels[screen]}</strong>
-            {labels.note && <small>{labels.note}</small>}
           </div>
           <button aria-label={labels[next]} onClick={() => select(next)}><ChevronRight /></button>
         </footer>
@@ -150,7 +148,6 @@ export function ToolPreview({ locale, beta, t, children }: Preview & { t: Landin
           <Capture {...{ locale, beta, screen, theme }} />
           <Maximize2 aria-hidden="true" />
         </button>
-        {labels.note && <small>{labels.note}</small>}
       </div>
       {children}
       {open && <Gallery {...{ locale, beta, screen, theme }} close={() => setOpen(false)} />}

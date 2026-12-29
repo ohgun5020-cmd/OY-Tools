@@ -394,7 +394,7 @@ export const copy = {
     hero: "Do Figma ao Photoshop.|Continue editando cada camada.",
     start: "Começar grátis no Figma",
     beta: "Contas gratuitas têm exportações de PSD ilimitadas na versão beta.",
-    toPsd: "Converter em PSD",
+    toPsd: "Criar PSD",
     original: "Ver original",
     import: "Importar",
     tools: "Menos trabalho repetitivo.",

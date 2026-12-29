@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Type,
 } from "lucide-react"
+import { posterCopy } from "./handoff-copy"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import type { LocaleCode } from "@/lib/seo"
 import { ExportPreview } from "./PluginPreview"
@@ -33,10 +34,10 @@ export function AppLogo({ ps = false }: { ps?: boolean }) {
   )
 }
 
-const layerNames = ["Loop", "Sculpture", "Info", "Background"]
 const zoomSteps = [50, 65, 75, 86, 100, 115, 130]
 
 export default function ConversionDemo({ t, locale, beta }: { t: LandingCopy; locale: LocaleCode; beta: boolean }) {
+  const art = posterCopy(locale)
   const [ps, setPs] = useState(false)
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState("Loop")
@@ -79,7 +80,7 @@ export default function ConversionDemo({ t, locale, beta }: { t: LandingCopy; lo
   function editTitle() {
     setActive(0)
     setHidden((old) => old.filter((index) => index !== 0))
-    setTitle("Live")
+    setTitle(art.nextTitle)
     setEditing(true)
   }
 
@@ -103,7 +104,6 @@ export default function ConversionDemo({ t, locale, beta }: { t: LandingCopy; lo
         <AppLogo ps={ps} />
         Loop_01.{ps ? "psd" : "fig"}
         {ps && <span>{t.example}</span>}
-        {!ps && locale === "pt-br" && <span lang="pt-BR">UI em inglês</span>}
       </div>
       <div className="pg-zoom">
         <button disabled={!zoom} aria-label={t.zoomOut} onClick={() => setZoom(zoom - 1)}>
@@ -157,12 +157,12 @@ export default function ConversionDemo({ t, locale, beta }: { t: LandingCopy; lo
           }}
         >
           <span className="pg-art-name">
-            {ps ? "Loop_01.psd  @ " + zoomSteps[zoom] + "%  (RGB/8)" : "01  /  Poster"}
+            {ps ? "Loop_01.psd  @ " + zoomSteps[zoom] + "%  (RGB/8)" : "01  /  " + art.frame}
           </span>
           <span className="pg-paper" style={{ background: hidden.includes(3) ? "transparent" : undefined }}>
             {!hidden.includes(2) && (
               <span className="pg-poster-top">
-                LOOP® <span>SOUND FESTIVAL</span>
+                LOOP® <span>{art.festival}</span>
               </span>
             )}
             {titleVisible && (
@@ -183,7 +183,7 @@ export default function ConversionDemo({ t, locale, beta }: { t: LandingCopy; lo
             )}
             {!hidden.includes(2) && (
               <span className="pg-poster-bottom">
-                SEOUL, KR <span>09.12—14</span>
+                {art.location} <span>{art.dates}</span>
               </span>
             )}
           </span>
@@ -195,7 +195,7 @@ export default function ConversionDemo({ t, locale, beta }: { t: LandingCopy; lo
           </span>
         </button>
         <button className="pg-story" onClick={toggle} aria-label={action} inert={ps} aria-hidden={ps}>
-          <span className="pg-art-name">02 / Story</span>
+          <span className="pg-art-name">02 / {art.story}</span>
           <span className="pg-paper">
             <span className="pg-poster-top">
               LOOP® <span>02 / 03</span>
@@ -212,7 +212,7 @@ export default function ConversionDemo({ t, locale, beta }: { t: LandingCopy; lo
               height="800"
             />
             <span className="pg-poster-bottom">
-              SEOUL <span>09.12—14</span>
+              {art.city} <span>{art.dates}</span>
             </span>
           </span>
         </button>
@@ -232,13 +232,13 @@ export default function ConversionDemo({ t, locale, beta }: { t: LandingCopy; lo
       {!ps && <ExportPreview locale={locale} beta={beta} action={action} convert={toggle} />}
       <div className="pg-layers" aria-hidden={!ps} inert={!ps}>
         <div>
-          Layers <Menu />
+          {art.layers} <Menu />
         </div>
         <div>
           Normal <ChevronDown />
-          <span>Opacity　100%</span>
+          <span>{art.opacity}　100%</span>
         </div>
-        {layerNames.map((name, i) => (
+        {art.names.map((name, i) => (
           <button
             key={name}
             aria-pressed={!hidden.includes(i)}

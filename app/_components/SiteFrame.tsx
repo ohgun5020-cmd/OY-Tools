@@ -126,6 +126,7 @@ export default function SiteFrame({
   children,
 }: Props & { pricingOnly: boolean; children: ReactNode }) {
   const home = pricingOnly ? LOCALE_PATHS[locale] : ""
+  const portuguese = locale === "pt-br"
   return (
     <main className="piger-site" id="top" lang={locale}>
       <Header locale={locale} t={t} user={user} home={home} />
@@ -141,16 +142,17 @@ export default function SiteFrame({
           <a href="mailto:min.ai.labs@gmail.com">{t.contact}</a>
         </nav>
         <div>
-          <a href="/psd-export">PSD Export</a>
-          <a href="/psd-converter">PSD 변환</a>
+          <a href="/psd-export" hrefLang="en">{portuguese ? "Exportar PSD (inglês)" : "PSD Export"}</a>
+          <a href="/psd-converter" hrefLang="ko">{portuguese ? "Converter PSD (coreano)" : "PSD 변환"}</a>
           <a href={home + "#product"}>{t.product}</a>
           {!user && <a href="/signup">{t.signup}</a>}
           <a href="mailto:min.ai.labs@gmail.com">min.ai.labs@gmail.com</a>
         </div>
         <small>© PIGER</small>
-        <p lang="en">
-          PIGER is an independent product and is not affiliated with, endorsed by, or sponsored by Figma, Adobe, or
-          any related companies.
+        <p lang={portuguese ? "pt-BR" : "en"}>
+          {portuguese
+            ? "O PIGER é um produto independente, sem vínculo, apoio ou patrocínio da Figma, da Adobe ou de empresas relacionadas."
+            : "PIGER is an independent product and is not affiliated with, endorsed by, or sponsored by Figma, Adobe, or any related companies."}
         </p>
       </footer>
     </main>

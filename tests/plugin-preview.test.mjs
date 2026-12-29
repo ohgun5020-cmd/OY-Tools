@@ -28,7 +28,7 @@ function panel(name) {
 }
 
 const heights = { home: 212, standard: 212, layers: 430, edit: 395, all: 560, hover: 560 }
-for (const lang of ["ko", "en", "ja", "es"]) {
+for (const lang of ["ko", "en", "ja", "es", "pt-br"]) {
   test(lang + " has full-size light and dark customer views, both quotas and four hover poses", () => {
     for (const theme of ["light", "dark"]) {
       const base = lang + "-" + theme + "-"

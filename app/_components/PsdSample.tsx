@@ -1,11 +1,12 @@
 import { Download, Plus } from "lucide-react"
 import type { LocaleCode } from "@/lib/seo"
-import { appNames, fileGuide, SAMPLE_PSD } from "./handoff-copy"
+import { appNames, fileGuide, posterCopy } from "./handoff-copy"
 import { copy } from "./landing-copy"
 import "./sample.css"
 
 export default function PsdSample({ locale }: { locale: LocaleCode }) {
   const t = copy[locale]
+  const art = posterCopy(locale)
   const guide = fileGuide[locale]
   return (
     <section className="pg-sample" id="sample" aria-labelledby="sample-title">
@@ -15,9 +16,9 @@ export default function PsdSample({ locale }: { locale: LocaleCode }) {
             <p className="pg-index">01　/　{t.sample}</p>
             <h2 id="sample-title">{t.sampleHeading}</h2>
             <p>{t.sampleIntro}</p>
-            <a href={SAMPLE_PSD} download="Loop_01.psd">
+            <a href={art.sample} download="Loop_01.psd">
               <Download aria-hidden="true" /> {t.download}
-              <span>2.7 MB</span>
+              <span>{locale === "pt-br" ? "2,7 MB" : "2.7 MB"}</span>
             </a>
             <small>1080 × 1350 px　·　{guide.layers}　·　Arial Bold</small>
           </div>
@@ -25,10 +26,10 @@ export default function PsdSample({ locale }: { locale: LocaleCode }) {
             <div className="pg-plates">
               <div className="pg-plate plate-paper">
                 <span>
-                  LOOP® <b>SOUND FESTIVAL</b>
+                  LOOP® <b>{art.festival}</b>
                 </span>
                 <span>
-                  SEOUL, KR <b>09.12—14</b>
+                  {art.location} <b>{art.dates}</b>
                 </span>
               </div>
               <div className="pg-plate plate-type">
