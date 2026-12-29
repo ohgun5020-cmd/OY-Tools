@@ -17,8 +17,8 @@
   overscroll-behavior: contain;
 }
 .pg-film::backdrop {
-  background: #080906cd;
-  backdrop-filter: blur(9px);
+  /* Keep the page dim without re-blurring it on every video frame. */
+  background: #080906ef;
 }
 .pg-film-tall {
   --film-header: 58px;
