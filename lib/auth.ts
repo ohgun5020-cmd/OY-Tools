@@ -254,6 +254,12 @@ function migrate(database: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS plugin_tokens_user_id_idx ON plugin_tokens(user_id);
     CREATE INDEX IF NOT EXISTS plugin_tokens_expires_at_idx ON plugin_tokens(expires_at);
 
+    CREATE TABLE IF NOT EXISTS plugin_view_preferences (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      mode TEXT NOT NULL CHECK(mode IN ('admin', 'customer')),
+      revision INTEGER NOT NULL CHECK(revision >= 1)
+    );
+
     CREATE TABLE IF NOT EXISTS plugin_active_hours (
       hour INTEGER NOT NULL,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -840,6 +846,34 @@ export function getUserByPluginAccessToken(token: string) {
   const access = getPluginAccess(token)
   access?.recordActivity()
   return access?.user ?? null
+}
+
+type PluginView = { mode: "admin" | "customer" | null; revision: number }
+
+export function getPluginView(userId: string): PluginView {
+  const row = getDb().prepare(
+    "SELECT mode, revision FROM plugin_view_preferences WHERE user_id = ?"
+  ).get(userId) as PluginView | undefined
+  return row ?? { mode: null, revision: 0 }
+}
+
+// A click replaces the account preference. An import or a retry may only
+// replace the version that device last saw, never a newer choice elsewhere.
+export function setPluginView(userId: string, mode: NonNullable<PluginView["mode"]>, ifRevision: number | null) {
+  const database = getDb()
+  const row = ifRevision !== null && ifRevision > 0
+    ? database.prepare(`
+        UPDATE plugin_view_preferences SET mode = ?, revision = revision + 1
+        WHERE user_id = ? AND revision = ?
+        RETURNING mode, revision
+      `).get(mode, userId, ifRevision)
+    : database.prepare(`
+        INSERT INTO plugin_view_preferences (user_id, mode, revision) VALUES (?, ?, 1)
+        ON CONFLICT(user_id) DO UPDATE SET mode = excluded.mode, revision = revision + 1
+        WHERE ? IS NULL
+        RETURNING mode, revision
+      `).get(userId, mode, ifRevision)
+  return row ? { saved: true, view: row as PluginView } : { saved: false, view: getPluginView(userId) }
 }
 
 export function cleanupExpiredPluginTokens() {

@@ -5,6 +5,7 @@ import { isAdminUser } from "@/lib/admin"
 import {
   authenticateEmailUser,
   createPluginAccessToken,
+  getPluginView,
   getPsdUsage,
   getUserById,
   isAuthInputError,
@@ -81,6 +82,7 @@ export async function POST(request: Request) {
           avatarUrl: user.avatarUrl,
           createdAt: user.createdAt,
           isAdmin: isAdminUser(user),
+          pluginView: isAdminUser(user) ? getPluginView(user.id) : undefined,
           entitlement: getPlanEntitlement(user),
           psdUsage: getPsdUsage(user),
         },

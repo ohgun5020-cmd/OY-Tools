@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 
 import { getPluginAppUrl } from "@/lib/app-url"
 import { isAdminUser } from "@/lib/admin"
-import { getPluginConnectionRequest, getPsdUsage } from "@/lib/auth"
+import { getPluginConnectionRequest, getPluginView, getPsdUsage } from "@/lib/auth"
 import { getPlanEntitlement } from "@/lib/plan-entitlements"
 
 export const runtime = "nodejs"
@@ -76,6 +76,7 @@ export async function GET(request: Request) {
         avatarUrl: result.user.avatarUrl,
         createdAt: result.user.createdAt,
         isAdmin: isAdminUser(result.user),
+        pluginView: isAdminUser(result.user) ? getPluginView(result.user.id) : undefined,
         entitlement: getPlanEntitlement(result.user),
         psdUsage: getPsdUsage(result.user),
       },
