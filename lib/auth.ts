@@ -798,7 +798,9 @@ export function createPluginAccessToken(userId: string, label = "Piger plugin"):
   }
 }
 
-export function getUserByPluginAccessToken(token: string) {
+// Authentication always reads the current token and plan. Callers that already
+// write a PSD event can include the activity marker in that same transaction.
+export function getPluginAccess(token: string) {
   const cleanedToken = String(token || "").trim()
   if (!cleanedToken) {
     return null
@@ -821,13 +823,23 @@ export function getUserByPluginAccessToken(token: string) {
     return null
   }
 
-  database.prepare("UPDATE plugin_tokens SET last_used_at = ? WHERE token_hash = ?").run(timestamp, tokenHash)
-  const hour = Math.floor(Date.parse(timestamp) / 3_600_000)
-  const activity = database
-    .prepare("INSERT OR IGNORE INTO plugin_active_hours (hour, user_id) VALUES (?, ?)")
-    .run(hour, row.id)
-  if (activity.changes) database.prepare("DELETE FROM plugin_active_hours WHERE hour < ?").run(hour - 23)
-  return toUser(row)
+  return {
+    user: toUser(row),
+    recordActivity() {
+      database.prepare("UPDATE plugin_tokens SET last_used_at = ? WHERE token_hash = ?").run(timestamp, tokenHash)
+      const hour = Math.floor(Date.parse(timestamp) / 3_600_000)
+      const activity = database
+        .prepare("INSERT OR IGNORE INTO plugin_active_hours (hour, user_id) VALUES (?, ?)")
+        .run(hour, row.id)
+      if (activity.changes) database.prepare("DELETE FROM plugin_active_hours WHERE hour < ?").run(hour - 23)
+    },
+  }
+}
+
+export function getUserByPluginAccessToken(token: string) {
+  const access = getPluginAccess(token)
+  access?.recordActivity()
+  return access?.user ?? null
 }
 
 export function cleanupExpiredPluginTokens() {
@@ -984,9 +996,15 @@ export function getPsdUsage(user: Pick<AuthUser, "id" | "plan" | "createdAt">): 
   return getPsdUsageWithDatabase(getDb(), user)
 }
 
+export function getUnlimitedPsdUsage(user: Pick<AuthUser, "id" | "plan" | "createdAt">) {
+  // A finite account is measured inside the reservation transaction only.
+  return getPsdQuotaConfig(user).limit === null ? getPsdUsage(user) : null
+}
+
 export function consumePsdUsage(
   user: Pick<AuthUser, "id" | "plan" | "createdAt">,
   input: { source?: string; idempotencyKey?: string | null; amount?: unknown } = {},
+  recordActivity?: () => void,
 ): PsdUsageConsumeResult {
   const database = getDb()
   const idempotencyKey = sanitizeIdempotencyKey(input.idempotencyKey)
@@ -1049,6 +1067,7 @@ export function consumePsdUsage(
         idempotencyKey,
         nowIso(),
       )
+    recordActivity?.()
     const nextUsage = getPsdUsageWithDatabase(database, user)
     database.exec("COMMIT")
     return {

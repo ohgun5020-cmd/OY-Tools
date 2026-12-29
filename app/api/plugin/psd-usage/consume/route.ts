@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { consumePsdUsage, getUserByPluginAccessToken } from "@/lib/auth"
+import { consumePsdUsage, getPluginAccess, getUnlimitedPsdUsage } from "@/lib/auth"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -10,6 +10,7 @@ function corsHeaders() {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Max-Age": "600",
     "Cache-Control": "no-store",
   }
 }
@@ -37,9 +38,10 @@ export async function OPTIONS() {
 }
 
 export async function POST(request: Request) {
-  const user = getUserByPluginAccessToken(getBearerToken(request))
+  const body = await readJsonBody(request)
+  const access = getPluginAccess(getBearerToken(request))
 
-  if (!user) {
+  if (!access) {
     return NextResponse.json(
       {
         ok: false,
@@ -52,15 +54,23 @@ export async function POST(request: Request) {
     )
   }
 
-  const body = await readJsonBody(request)
+  const { user } = access
   const idempotencyKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey : null
   const source = typeof body.source === "string" ? body.source : "plugin"
   const amount = body.amount
-  const result = consumePsdUsage(user, {
-    idempotencyKey,
-    source,
-    amount,
-  })
+  // The client flag only negotiates the protocol. Authorize against fresh
+  // server data on every click, including cached or previously unlimited users.
+  if (body.deferUnlimited === true && idempotencyKey?.trim() && idempotencyKey.length <= 200) {
+    const usage = getUnlimitedPsdUsage(user)
+    if (usage) {
+      return NextResponse.json(
+        { ok: true, recordOnSuccess: true, usage },
+        { headers: corsHeaders() },
+      )
+    }
+  }
+
+  const result = consumePsdUsage(user, { idempotencyKey, source, amount }, access.recordActivity)
 
   if (!result.allowed) {
     return NextResponse.json(

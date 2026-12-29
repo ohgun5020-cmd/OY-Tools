@@ -29,6 +29,7 @@ function webLinks(request: Request) {
     billing: `${appUrl}/dashboard#billing`,
     psdUsage: `${appUrl}/api/plugin/psd-usage`,
     psdUsageConsume: `${appUrl}/api/plugin/psd-usage/consume`,
+    psdUsageComplete: `${appUrl}/api/plugin/psd-usage/complete`,
     psdUsageRelease: `${appUrl}/api/plugin/psd-usage/release`,
     pricing: `${appUrl}/#pricing`,
     ai: `${appUrl}/api/plugin/ai`,
